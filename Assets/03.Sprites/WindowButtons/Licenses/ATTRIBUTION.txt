@@ -1,0 +1,11 @@
+Window button graphics
+
+Source: "macos-traffic-light-buttons-as-SVG" by lwouis
+https://github.com/lwouis/macos-traffic-light-buttons-as-SVG
+License: CC0 1.0 Universal (see macos-traffic-light-buttons-CC0.txt)
+
+The original images were adapted in part from "OSX Yosemite window buttons" by synetcon
+https://www.deviantart.com/synetcon/art/OSX-Yosemite-window-buttons-459868391
+License: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
+
+Files were renamed for this project; their contents are unmodified.
