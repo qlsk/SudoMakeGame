@@ -8,7 +8,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 기획 문서: `Docs/GDD.md`. 기능, 수치, 해금 조건은 이 문서를 기준으로 한다.
 - Unity `6000.3.22f1`, URP 2D Renderer(`Assets/15.Settings/UniversalRP.asset`, `Renderer2D.asset`).
-- 씬은 `Assets/00.Scenes/SampleScene.unity` 하나이며 빌드 설정에 등록된 씬도 이것 하나다.
+- 씬은 `Assets/00.Scenes/GameScene.unity` 하나이며 빌드 설정에 등록된 씬도 이것 하나다.
 - 화면은 가로 1920×1080 기준이다(Player 기본 해상도, `TerminalCanvas`의 Canvas Scaler 기준 해상도).
 
 ## 범위
@@ -38,12 +38,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Assets` 아래 폴더는 번호 접두사로 정리되어 있다(`00.Scenes`, `01.Scripts`, `02.Prefabs`, `03.Sprites`, … `15.Settings`, `16.Editors`, `19.ThirdParty`). 새 에셋은 용도에 맞는 기존 번호 폴더에 둔다. 스크립트는 `Assets/01.Scripts`, 밸런스 데이터는 `Assets/11.Data`에 둔다.
 - 서드파티 에셋은 `Assets/19.ThirdParty`에 둔다(예: `19.ThirdParty/TextMesh Pro`). 예외로 DOTween(무료 1.3.045)은 `Assets/Plugins/Demigiant`, 설정은 `Assets/Resources/DOTweenSettings.asset`에 있다.
 - 폰트나 이미지를 추가할 때는 라이선스와 출처 파일을 같은 위치의 `Licenses/` 폴더에 함께 넣는다(예: `Assets/12.Fonts/Licenses`, `Assets/03.Sprites/WindowButtons/Licenses`).
-- `SampleScene`의 루트 오브젝트는 `Main Camera`, `Global Light 2D`, `TerminalCanvas`(프리팹 인스턴스), `EventSystem`이다.
+- `GameScene`의 루트 오브젝트는 `Main Camera`, `Global Light 2D`, `TerminalCanvas`(프리팹 인스턴스), `EventSystem`이다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `obj`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동·이름 변경은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리해 GUID 참조가 깨지지 않게 한다.
 
 ## UI
 
 - 터미널 화면은 `Assets/02.Prefabs/TerminalCanvas.prefab`이다. 자식 구성: `Window` 아래 `TitleBar`(`Icon`, `Title`, `WindowButtons`의 `Minimize`/`Maximize`/`Close`), `TabBar`(`Tab`, `NewTab`), `Body`(`Output`, `InputLine`의 `Prompt`/`Input`).
+- 탭 바는 모양으로만 두고 탭은 1개로 고정한다. 동시 작업은 tmux식 화면 분할(pane)로 하며, `Body` 안에 pane을 최대 6개까지 띄운다. 규칙은 `Docs/GDD.md` 2장에 있다.
 - 이 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
 - uGUI와 TextMeshPro를 사용한다. 폰트는 `Assets/12.Fonts`의 `CascadiaMono SDF`이고, 한글은 대체 폰트로 등록된 `D2Coding SDF`가 맡는다. 기본 TMP 글꼴은 쓰지 않는다.
 - 트윈 연출은 DOTween을 쓴다.
@@ -52,7 +53,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 신형 Input System(`com.unity.inputsystem`) API를 쓴다. `UnityEngine.Input` 클래스(`Input.GetKeyDown` 등)는 쓰지 않는다.
 - 액션 파일은 `Assets/15.Settings/InputSystem_Actions.inputactions`다. `EventSystem`에는 `InputSystemUIInputModule`이 붙어 있다.
-- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
+- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키만 tmux 방식(Ctrl + B 다음 키)이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
 
 ## 코드 규칙
 
