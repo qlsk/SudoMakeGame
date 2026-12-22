@@ -37,6 +37,7 @@ public class TerminalManager : MonoBehaviour
     {
         _focusedTerminal = new TerminalSession();
         _terminalSessions.Add(_focusedTerminal);
+        LogPanes();
         // TODO: UI 분할
     }
 
@@ -54,6 +55,7 @@ public class TerminalManager : MonoBehaviour
         _terminalSessions.RemoveAt(index);
         _focusedTerminal = _terminalSessions[Mathf.Min(index, _terminalSessions.Count - 1)];
 
+        LogPanes();
         // TODO: UI 터미널 제거
     }
 
@@ -62,5 +64,12 @@ public class TerminalManager : MonoBehaviour
     {
         int index = _terminalSessions.IndexOf(_focusedTerminal);
         _focusedTerminal = _terminalSessions[(index + 1) % _terminalSessions.Count];
+        LogPanes();
+    }
+
+    // 테스트용: 터미널 개수와 포커스 위치를 출력한다
+    private void LogPanes()
+    {
+        Debug.Log($"pane {_terminalSessions.Count}개, 포커스 {_terminalSessions.IndexOf(_focusedTerminal)}");
     }
 }
