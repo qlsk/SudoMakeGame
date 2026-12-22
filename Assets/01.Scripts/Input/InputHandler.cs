@@ -8,7 +8,7 @@ using UnityEngine.InputSystem.Controls;
 [DefaultExecutionOrder(100)]
 public class InputHandler : MonoBehaviour
 {
-    public event Action KeyPressed; // 아무 키 입력 (code)
+    public event Action<Key> KeyPressed; // 아무 키 입력 (실행 중인 프로그램이 받음)
     public event Action SubmitRequested; // Enter - 명령어 실행
     public event Action AutoCompleteRequested; // Tab - 자동 완성
     public event Action HistoryPreviousRequested; // ↑ - 이전 명령어
@@ -116,7 +116,7 @@ public class InputHandler : MonoBehaviour
             // 실제 키가 아닌 IME 상태 값은 제외한다
             if (!key.synthetic && key.wasPressedThisFrame)
             {
-                KeyPressed?.Invoke();
+                KeyPressed?.Invoke(key.keyCode);
             }
         }
     }
