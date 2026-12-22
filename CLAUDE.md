@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 게임
 
-터미널 화면 하나에서 게임을 개발하는 PC용 2D 증분(incremental) 게임이다. `vim`에서 키를 눌러 코드를 쓰고, `make`로 빌드하고, `deploy`로 배포해 번 재화로 학습(`man`)과 업그레이드(`apt`)를 산다. 최종 목표는 관리자 암호를 찾아 `sudo make game`을 실행하는 것이다.
+터미널 화면 하나에서 게임을 개발하는 PC용 2D 증분(incremental) 게임이다. `code`에서 키를 눌러 코드를 쓰고, `build`로 빌드하고, `release`로 배포해 번 재화로 학습(`learn`)과 업그레이드(`upgrade`)를 산다. 최종 목표는 관리자 암호를 찾아 `sudo make game`을 실행하는 것이다.
 
 - 기획 문서: `Docs/GDD.md`. 기능, 수치, 해금 조건은 이 문서를 기준으로 한다.
 - Unity `6000.3.22f1`, URP 2D Renderer(`Assets/15.Settings/UniversalRP.asset`, `Renderer2D.asset`).
@@ -13,25 +13,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`vim`, `top`, `make`, `deploy`, `man`, `apt`, `gdb`, `agent`, `reboot`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
+- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `reboot`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
 - 만들지 않는 것: GDD의 "보류한 아이디어"(배포 후 버그 리포트).
 - 찍먹용과 푹먹용은 콘텐츠가 같고 밸런스 데이터(ScriptableObject)만 바꾼다. 버전별로 코드를 나누지 않는다.
 - 요청에 없는 기능은 추가하지 않는다.
 
 ## 용어
 
-기획의 용어는 GDD를 따른다. 게임 속 시스템은 실제 리눅스 명령어 이름을 쓴다.
+기획의 용어는 GDD를 따른다. 게임 프로그램은 역할이 바로 드러나는 영어 이름을 쓴다. 터미널 기본 명령어(`ls`, `cd`, `cat` 등), 암호 탐색 명령어(`ls -a`, `unzip`, `grep`), 최종 명령어 `sudo make game`은 실제 리눅스 명령어 그대로다.
 
 | 기획의 말 | 게임 속 이름 |
 | --- | --- |
-| 코드 작성 | `vim` |
-| 재화·능력치 확인 | `top` |
-| 빌드 | `make` |
-| 배포 | `deploy` |
-| 학습(1회성) | `man` |
-| 업그레이드(다회성) | `apt` |
-| 디버거 | `gdb` |
-| AI 자동화 | `agent` |
+| 코드 작성 | `code` |
+| 재화·능력치 확인 | `stats` |
+| 빌드 | `build` |
+| 배포 | `release` |
+| 학습(1회성) | `learn` |
+| 업그레이드(다회성) | `upgrade` |
+| 디버거 | `debug` |
+| AI 자동화 | `ai` |
 | 재부팅 | `reboot` |
 ## 파일 자리
 
