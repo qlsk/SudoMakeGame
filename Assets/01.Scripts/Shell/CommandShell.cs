@@ -40,8 +40,7 @@ public class CommandShell
         // 프로그램은 ./이름으로만 실행하고 맨 이름은 기본 명령어로만 찾음
         if (name.StartsWith(ExecutablePrefix, StringComparison.Ordinal))
         {
-            // TODO: 가상 파일 시스템이 생기면 실행 파일을 찾아 실행
-            session.AppendOutput($"bash: <noparse>{name}</noparse>: No such file or directory");
+            RunExecutable(session, name);
             return;
         }
 
@@ -54,6 +53,32 @@ public class CommandShell
 
         // 없는 명령어 안내
         session.AppendOutput($"bash: <noparse>{name}</noparse>: command not found");
+    }
+
+    // ./이름으로 현재 폴더의 실행 파일을 찾아 실행한다
+    private void RunExecutable(TerminalSession session, string path)
+    {
+        // 파일을 찾고 종류에 맞게 안내
+        VirtualFile file = session.FileSystem.Resolve(session.CurrentDirectory, path);
+        if (file == null)
+        {
+            session.AppendOutput($"bash: <noparse>{path}</noparse>: No such file or directory");
+            return;
+        }
+
+        if (file.IsDirectory)
+        {
+            session.AppendOutput($"bash: <noparse>{path}</noparse>: Is a directory");
+            return;
+        }
+
+        if (file.Type != VirtualFileType.Executable)
+        {
+            session.AppendOutput($"bash: <noparse>{path}</noparse>: Permission denied");
+            return;
+        }
+
+        // TODO: IProgram이 생기면 실행 파일에 맞는 프로그램 실행
     }
 
     // 명령어를 이름으로 찾을 수 있게 등록한다

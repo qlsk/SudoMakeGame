@@ -12,8 +12,14 @@ public class TerminalSession
     // 현재 실행중인 프로그램
     public IProgram CurrentProgram { get; private set; }
 
-    // 현재 경로(새 pane은 루트에서 시작)
-    public string CurrentPath { get; private set; } = "~";
+    // 파일을 찾을 가상 파일 시스템(모든 세션이 공유)
+    public VirtualFileSystem FileSystem { get; }
+
+    // 현재 폴더(새 pane은 루트에서 시작)
+    public VirtualFile CurrentDirectory { get; private set; }
+
+    // 프롬프트에 보일 현재 경로(예: ~/docs)
+    public string CurrentPath => FileSystem.GetPath(CurrentDirectory);
 
     // 출력된 줄 목록(오래된 줄부터)
     public IReadOnlyCollection<string> OutputLines => _outputLines;
@@ -28,9 +34,11 @@ public class TerminalSession
     // 명령어를 해석하고 실행하는 셸(모든 세션이 공유)
     private readonly CommandShell _shell;
 
-    public TerminalSession(CommandShell shell)
+    public TerminalSession(CommandShell shell, VirtualFileSystem fileSystem)
     {
         _shell = shell;
+        FileSystem = fileSystem;
+        CurrentDirectory = fileSystem.Root;
     }
 
     // 아웃풋 추가

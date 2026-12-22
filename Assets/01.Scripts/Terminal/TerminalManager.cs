@@ -25,6 +25,9 @@ public class TerminalManager : MonoBehaviour
     // 모든 세션이 함께 쓰는 명령어 셸
     private readonly CommandShell _shell = new();
 
+    // 모든 세션이 함께 쓰는 가상 파일 시스템
+    private readonly VirtualFileSystem _fileSystem = new();
+
     private void OnEnable()
     {
         _inputHandler.SubmitRequested += Submit;
@@ -64,7 +67,7 @@ public class TerminalManager : MonoBehaviour
 
         // pane 생성 후 새 세션 연결
         TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
-        pane.Bind(new TerminalSession(_shell));
+        pane.Bind(new TerminalSession(_shell, _fileSystem));
 
         // 활성 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
         bool isVerticalSplit = false;
