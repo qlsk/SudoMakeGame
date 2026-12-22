@@ -41,8 +41,8 @@ public class PaneLayout
         _leaves[newPane] = node.Second;
     }
 
-    // pane을 트리에서 빼고 형제가 그 자리를 채우게 한다
-    public void Remove(TerminalPane pane)
+    // pane을 트리에서 빼고 형제가 그 자리를 채우게 한 뒤, 포커스를 받을 pane을 돌려준다
+    public TerminalPane Remove(TerminalPane pane)
     {
         // 잎 찾기
         Node node = _leaves[pane];
@@ -53,11 +53,13 @@ public class PaneLayout
         if (parent == null)
         {
             _root = null;
-            return;
+            return null;
         }
 
-        // 형제 노드의 내용을 부모 자리로 올림
-        Node sibling = parent.First == node ? parent.Second : parent.First;
+        // 형제 안에서 닫힌 pane과 맞닿은 pane을 고름(형제가 뒤쪽이면 그 맨 앞, 앞쪽이면 그 맨 뒤)
+        bool isClosingFirst = parent.First == node;
+        Node sibling = isClosingFirst ? parent.Second : parent.First;
+        TerminalPane nextFocus = FindEdgePane(sibling, isClosingFirst);
         parent.Pane = sibling.Pane;
         parent.IsVerticalSplit = sibling.IsVerticalSplit;
         parent.First = sibling.First;
@@ -67,11 +69,23 @@ public class PaneLayout
         if (parent.IsLeaf)
         {
             _leaves[parent.Pane] = parent;
-            return;
+            return nextFocus;
         }
 
         parent.First.Parent = parent;
         parent.Second.Parent = parent;
+        return nextFocus;
+    }
+
+    // 노드 아래에서 맨 앞(또는 맨 뒤) 잎의 pane을 찾는다
+    private static TerminalPane FindEdgePane(Node node, bool isFront)
+    {
+        while (!node.IsLeaf)
+        {
+            node = isFront ? node.First : node.Second;
+        }
+
+        return node.Pane;
     }
 
     // 화면 위치 순서(왼쪽·위 → 오른쪽·아래)로 pane을 채운다

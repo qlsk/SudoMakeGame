@@ -84,15 +84,14 @@ public class TerminalManager : MonoBehaviour
 
         // 트리에서 제거하고 형제가 자리를 채움
         TerminalPane closingPane = _focusedPane;
-        int index = _panes.IndexOf(closingPane);
-        _layout.Remove(closingPane);
+        TerminalPane nextFocus = _layout.Remove(closingPane);
         _layout.Apply();
         _layout.CollectPanes(_panes);
         Destroy(closingPane.gameObject);
 
-        // 화면 순서상 같은 순번의 pane으로 포커스 이동
+        // 자리를 채운 형제 pane으로 포커스 이동
         _focusedPane = null;
-        Focus(_panes[Mathf.Min(index, _panes.Count - 1)]);
+        Focus(nextFocus);
     }
 
     // 포커싱 pane을 화면 위치상 다음 pane으로 변경
