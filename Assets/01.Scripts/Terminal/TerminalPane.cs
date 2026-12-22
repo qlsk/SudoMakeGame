@@ -12,12 +12,30 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private TMP_Text _outputText;
     [SerializeField] private TMP_Text _promptText;
     [SerializeField] private ScrollRect _outputScroll;
+    [SerializeField] private TMP_InputField _input;
+
+    // 활성 상태를 색으로 표시할 테두리 선(위, 아래, 왼쪽, 오른쪽)
+    [SerializeField] private Graphic[] _borderLines;
+    [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
+    [SerializeField] private Color _unfocusedBorderColor = new(0.188f, 0.212f, 0.239f, 1f);
 
     // 출력 문자열을 조립할 때 재사용하는 버퍼
     private readonly StringBuilder _outputBuilder = new();
 
     // 이 pane이 그리는 세션
     public TerminalSession Session { get; private set; }
+
+    // 키 입력을 받는 활성 pane인지 여부
+    public bool IsFocused { get; private set; }
+
+    private void LateUpdate()
+    {
+        // 마우스 클릭 등으로 입력창 포커스를 잃으면 다시 잡는다
+        if (IsFocused && !_input.isFocused)
+        {
+            ActivateInput();
+        }
+    }
 
     private void OnDestroy()
     {
@@ -38,6 +56,40 @@ public class TerminalPane : MonoBehaviour
         // 현재 상태로 화면 갱신
         RenderOutput();
         RenderPrompt();
+    }
+
+    // 활성 pane 여부를 바꾸고 테두리와 입력창에 반영한다
+    public void SetFocused(bool isFocused)
+    {
+        IsFocused = isFocused;
+
+        // 테두리 색 변경
+        Color borderColor = isFocused ? _focusedBorderColor : _unfocusedBorderColor;
+        foreach (Graphic line in _borderLines)
+        {
+            line.color = borderColor;
+        }
+
+        // 비활성 pane은 클릭으로도 선택되지 않게 막음
+        _input.interactable = isFocused;
+
+        // 활성 pane만 입력창을 켜서 캐럿을 보임
+        if (isFocused)
+        {
+            ActivateInput();
+        }
+        else
+        {
+            _input.DeactivateInputField();
+        }
+    }
+
+    // 입력창을 선택하고 입력을 받기 시작한다
+    private void ActivateInput()
+    {
+        // EventSystem에 선택돼야 키 입력이 들어옴
+        _input.Select();
+        _input.ActivateInputField();
     }
 
     // 연결된 세션의 이벤트 구독을 해제한다
