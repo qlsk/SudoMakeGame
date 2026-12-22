@@ -1224,6 +1224,7 @@ MonoBehaviour:
   _promptText: {fileID: 5069574663192908918}
   _outputScroll: {fileID: 8549699821356727399}
   _input: {fileID: 969739839711766022}
+  _inputLine: {fileID: 8014772120279633002}
   _borderLines:
   - {fileID: 7031701731337145242}
   - {fileID: 7120269596236958108}

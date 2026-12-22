@@ -1,4 +1,5 @@
-﻿using System.Text;
+﻿using System.Collections.Generic;
+using System.Text;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -13,6 +14,9 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private TMP_Text _promptText;
     [SerializeField] private ScrollRect _outputScroll;
     [SerializeField] private TMP_InputField _input;
+
+    // 프롬프트와 입력창을 묶은 줄(프로그램 실행 중에는 입력줄을 켰을 때만 보임)
+    [SerializeField] private GameObject _inputLine;
 
     // 활성 상태를 색으로 표시할 테두리 선(위, 아래, 왼쪽, 오른쪽)
     [SerializeField] private Graphic[] _borderLines;
@@ -33,8 +37,8 @@ public class TerminalPane : MonoBehaviour
 
     private void LateUpdate()
     {
-        // 마우스 클릭 등으로 입력창 포커스를 잃으면 다시 잡는다
-        if (IsFocused && !_input.isFocused)
+        // 마우스 클릭 등으로 입력창 포커스를 잃으면 다시 잡는다(입력줄이 보일 때만)
+        if (IsFocused && _inputLine.activeSelf && !_input.isFocused)
         {
             ActivateInput();
         }
@@ -56,10 +60,10 @@ public class TerminalPane : MonoBehaviour
         Session = session;
         Session.OutputChanged += RenderOutput;
         Session.DirectoryChanged += RenderPrompt;
+        Session.ProgramChanged += OnProgramChanged;
 
         // 현재 상태로 화면 갱신
-        RenderOutput();
-        RenderPrompt();
+        OnProgramChanged();
     }
 
     // 활성 pane 여부를 바꾸고 테두리와 입력창에 반영한다
@@ -77,8 +81,8 @@ public class TerminalPane : MonoBehaviour
         // 비활성 pane은 클릭으로도 선택되지 않게 막음
         _input.interactable = isFocused;
 
-        // 활성 pane만 입력창을 켜서 캐럿을 보임
-        if (isFocused)
+        // 활성 pane만 입력창을 켜서 캐럿을 보임(입력줄이 보일 때만)
+        if (isFocused && _inputLine.activeSelf)
         {
             ActivateInput();
         }
@@ -91,18 +95,30 @@ public class TerminalPane : MonoBehaviour
     // 입력창의 내용을 세션에 넘기고 입력창을 비운다
     public void Submit()
     {
+        // 입력줄이 숨겨져 있으면(프로그램이 키를 받는 중) 처리하지 않음
+        if (!_inputLine.activeSelf)
+        {
+            return;
+        }
+
         // 입력 내용을 꺼내고 입력창 비움
         string commandLine = _input.text;
         _input.text = string.Empty;
 
-        // 프롬프트와 입력한 줄을 출력에 남김(입력 속 태그는 그대로 보이게 함)
-        Session.AppendOutput($"{BuildPrompt()} <noparse>{commandLine}</noparse>");
+        // 셸이면 프롬프트와 입력한 줄을 출력에 남김(입력 속 태그는 그대로 보이게 함)
+        if (!Session.IsProgramRunning)
+        {
+            Session.AppendOutput($"{BuildPrompt()} <noparse>{commandLine}</noparse>");
+        }
 
         // 세션에서 실행
         Session.Submit(commandLine);
 
-        // Enter로 꺼진 입력창을 바로 다시 켬
-        ActivateInput();
+        // Enter로 꺼진 입력창을 바로 다시 켬(실행한 프로그램이 입력줄을 숨겼으면 켜지 않음)
+        if (_inputLine.activeSelf)
+        {
+            ActivateInput();
+        }
     }
 
     // 입력창을 선택하고 입력을 받기 시작한다
@@ -123,15 +139,38 @@ public class TerminalPane : MonoBehaviour
 
         Session.OutputChanged -= RenderOutput;
         Session.DirectoryChanged -= RenderPrompt;
+        Session.ProgramChanged -= OnProgramChanged;
         Session = null;
     }
 
-    // 세션의 출력 줄을 Output 텍스트에 그린다
+    // 셸과 프로그램 화면이 바뀔 때 입력줄, 출력, 프롬프트를 다시 맞춘다
+    private void OnProgramChanged()
+    {
+        // 셸이거나 프로그램이 입력줄을 켰을 때만 입력줄을 보임
+        bool showInputLine = !Session.IsProgramRunning || Session.IsLineInputEnabled;
+        _input.text = string.Empty;
+        _inputLine.SetActive(showInputLine);
+
+        // 보여 줄 화면과 프롬프트 갱신
+        RenderOutput();
+        RenderPrompt();
+
+        // 활성 pane이면 입력창 포커스를 다시 잡음
+        if (IsFocused && showInputLine)
+        {
+            ActivateInput();
+        }
+    }
+
+    // 셸 출력 또는 프로그램 화면을 Output 텍스트에 그린다
     private void RenderOutput()
     {
+        // 프로그램 실행 중이면 프로그램 화면, 아니면 셸 출력
+        IEnumerable<string> lines = Session.IsProgramRunning ? Session.ScreenLines : Session.OutputLines;
+
         // 줄을 하나의 문자열로 합침
         _outputBuilder.Clear();
-        foreach (string line in Session.OutputLines)
+        foreach (string line in lines)
         {
             _outputBuilder.Append(line).Append('\n');
         }
@@ -143,9 +182,15 @@ public class TerminalPane : MonoBehaviour
         ScrollToBottom();
     }
 
-    // 현재 경로를 반영해 프롬프트를 그린다
+    // 셸이면 현재 경로, 프로그램 입력줄이면 프로그램이 정한 프롬프트를 그린다
     private void RenderPrompt()
     {
+        if (Session.IsProgramRunning)
+        {
+            _promptText.SetText($"<noparse>{Session.LineInputPrompt}</noparse>");
+            return;
+        }
+
         _promptText.SetText(BuildPrompt());
     }
 
