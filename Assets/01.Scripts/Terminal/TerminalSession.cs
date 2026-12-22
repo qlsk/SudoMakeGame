@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using UnityEngine.InputSystem;
 
 // 터미널 세션 정보
 public class TerminalSession
@@ -12,8 +13,23 @@ public class TerminalSession
     // 현재 폴더가 바뀌었을 때 알림(프롬프트 갱신)
     public event Action DirectoryChanged;
 
-    // 현재 실행중인 프로그램
+    // 프로그램이 시작·종료되거나 입력줄이 켜지고 꺼졌을 때 알림
+    public event Action ProgramChanged;
+
+    // 현재 실행중인 프로그램(없으면 셸)
     public IProgram CurrentProgram { get; private set; }
+
+    // 프로그램이 실행 중인지 여부
+    public bool IsProgramRunning => CurrentProgram != null;
+
+    // 프로그램이 입력줄로 한 줄 입력을 받는 중인지 여부
+    public bool IsLineInputEnabled { get; private set; }
+
+    // 프로그램 입력줄 앞에 보일 프롬프트(예: (gdb))
+    public string LineInputPrompt { get; private set; } = string.Empty;
+
+    // 프로그램이 그린 화면 줄 목록(셸 출력과 따로 보관)
+    public IReadOnlyList<string> ScreenLines => _screenLines;
 
     // 파일을 찾을 가상 파일 시스템(모든 세션이 공유)
     public VirtualFileSystem FileSystem { get; }
@@ -29,6 +45,9 @@ public class TerminalSession
 
     // 아웃풋
     private readonly Queue<string> _outputLines = new();
+
+    // 프로그램 화면
+    private readonly List<string> _screenLines = new();
 
     // 사용한 명령어
     private readonly List<string> _commandHistory = new();
@@ -64,9 +83,20 @@ public class TerminalSession
         OutputChanged?.Invoke();
     }
 
-    // 입력한 명령어 한 줄을 기록하고 실행한다
+    // 입력한 한 줄을 실행한다(프로그램 실행 중이면 프로그램 입력줄로 전달)
     public void Submit(string commandLine)
     {
+        // 프로그램 실행 중에는 셸 명령어를 받지 않음
+        if (IsProgramRunning)
+        {
+            if (IsLineInputEnabled)
+            {
+                CurrentProgram.HandleLine(commandLine);
+            }
+
+            return;
+        }
+
         // 빈 줄이 아니면 명령어 기록에 추가
         if (!string.IsNullOrWhiteSpace(commandLine))
         {
@@ -76,10 +106,87 @@ public class TerminalSession
         // 기록 탐색 위치를 맨 끝(새 입력)으로 되돌림
         _historyIndex = _commandHistory.Count;
 
-        // TODO: 프로그램 실행 중에는 셸 명령어를 받지 않고 키 입력을 프로그램이 처리
-
         // 셸에서 명령어 실행
         _shell.Execute(this, commandLine);
+    }
+
+    // 키 하나를 실행 중인 프로그램에 전달한다(입력줄을 켠 동안에는 입력창이 받음)
+    public void HandleKey(Key key)
+    {
+        if (IsProgramRunning && !IsLineInputEnabled)
+        {
+            CurrentProgram.HandleKey(key);
+        }
+    }
+
+    // 실행 중인 프로그램에 흐른 시간을 전달한다
+    public void Tick(float deltaTime)
+    {
+        CurrentProgram?.Tick(deltaTime);
+    }
+
+    // 프로그램을 실행해 pane 화면을 넘긴다
+    public void StartProgram(IProgram program)
+    {
+        // 빈 프로그램 화면으로 전환
+        CurrentProgram = program;
+        _screenLines.Clear();
+        IsLineInputEnabled = false;
+        ProgramChanged?.Invoke();
+
+        // 프로그램이 첫 화면을 그림
+        program.Start(this);
+    }
+
+    // 프로그램을 끝내고 셸로 돌아온다(실행 전 셸 출력이 다시 보임)
+    public void ExitProgram()
+    {
+        if (!IsProgramRunning)
+        {
+            return;
+        }
+
+        // 프로그램 상태를 지우고 셸 화면으로 전환
+        CurrentProgram = null;
+        _screenLines.Clear();
+        IsLineInputEnabled = false;
+        ProgramChanged?.Invoke();
+    }
+
+    // 실행 중인 프로그램을 중단한다(Ctrl+X, pane 닫기)
+    public void InterruptProgram()
+    {
+        if (!IsProgramRunning)
+        {
+            return;
+        }
+
+        // 프로그램이 정리한 뒤 셸로 돌아옴
+        CurrentProgram.Interrupt();
+        ExitProgram();
+    }
+
+    // 프로그램 화면을 통째로 바꾼다
+    public void SetScreen(IEnumerable<string> lines)
+    {
+        _screenLines.Clear();
+        _screenLines.AddRange(lines);
+        OutputChanged?.Invoke();
+    }
+
+    // 프로그램 입력줄을 켠다(Enter로 받은 줄은 HandleLine으로 전달)
+    public void EnableLineInput(string prompt)
+    {
+        IsLineInputEnabled = true;
+        LineInputPrompt = prompt;
+        ProgramChanged?.Invoke();
+    }
+
+    // 프로그램 입력줄을 끈다(다시 키 하나씩 받음)
+    public void DisableLineInput()
+    {
+        IsLineInputEnabled = false;
+        ProgramChanged?.Invoke();
     }
 
     // 현재 폴더를 바꾼다
