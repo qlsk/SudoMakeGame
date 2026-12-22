@@ -74,6 +74,29 @@ public class PaneLayout
         parent.Second.Parent = parent;
     }
 
+    // 화면 위치 순서(왼쪽·위 → 오른쪽·아래)로 pane을 채운다
+    public void CollectPanes(List<TerminalPane> result)
+    {
+        result.Clear();
+        if (_root != null)
+        {
+            CollectPanes(_root, result);
+        }
+    }
+
+    // 앞쪽 자식부터 잎을 차례로 모은다
+    private static void CollectPanes(Node node, List<TerminalPane> result)
+    {
+        if (node.IsLeaf)
+        {
+            result.Add(node.Pane);
+            return;
+        }
+
+        CollectPanes(node.First, result);
+        CollectPanes(node.Second, result);
+    }
+
     // 트리에 따라 모든 pane의 앵커를 배치한다
     public void Apply()
     {

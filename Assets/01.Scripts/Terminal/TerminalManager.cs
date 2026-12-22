@@ -16,7 +16,7 @@ public class TerminalManager : MonoBehaviour
     // 현재 포커싱 되어있는 pane
     private TerminalPane _focusedPane;
 
-    // 현재 생성되어 있는 pane 리스트(포커스 전환 순서)
+    // 현재 생성되어 있는 pane 리스트(화면 위치 순서, 포커스 전환 순서)
     private readonly List<TerminalPane> _panes = new();
 
     // 화면 분할 트리
@@ -66,7 +66,7 @@ public class TerminalManager : MonoBehaviour
         // 분할 트리에 넣고 배치
         _layout.Split(_focusedPane, pane, isVerticalSplit);
         _layout.Apply();
-        _panes.Add(pane);
+        _layout.CollectPanes(_panes);
 
         Focus(pane);
     }
@@ -82,20 +82,20 @@ public class TerminalManager : MonoBehaviour
 
         // TODO: 실행 중인 프로그램이 있으면 Ctrl+X와 같이 중단, AI pane은 닫지 않음
 
-        // 트리와 목록에서 제거하고 형제가 자리를 채움
+        // 트리에서 제거하고 형제가 자리를 채움
         TerminalPane closingPane = _focusedPane;
         int index = _panes.IndexOf(closingPane);
-        _panes.RemoveAt(index);
         _layout.Remove(closingPane);
         _layout.Apply();
+        _layout.CollectPanes(_panes);
         Destroy(closingPane.gameObject);
 
-        // 같은 순번의 pane으로 포커스 이동
+        // 화면 순서상 같은 순번의 pane으로 포커스 이동
         _focusedPane = null;
         Focus(_panes[Mathf.Min(index, _panes.Count - 1)]);
     }
 
-    // 포커싱 pane을 다음 순서로 변경
+    // 포커싱 pane을 화면 위치상 다음 pane으로 변경
     private void SwitchPane()
     {
         int index = _panes.IndexOf(_focusedPane);
