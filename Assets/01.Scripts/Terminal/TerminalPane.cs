@@ -55,6 +55,7 @@ public class TerminalPane : MonoBehaviour
         // 새 세션 연결
         Session = session;
         Session.OutputChanged += RenderOutput;
+        Session.DirectoryChanged += RenderPrompt;
 
         // 현재 상태로 화면 갱신
         RenderOutput();
@@ -121,6 +122,7 @@ public class TerminalPane : MonoBehaviour
         }
 
         Session.OutputChanged -= RenderOutput;
+        Session.DirectoryChanged -= RenderPrompt;
         Session = null;
     }
 
