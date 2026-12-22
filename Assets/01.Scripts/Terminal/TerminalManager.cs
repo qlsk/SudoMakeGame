@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 // 터미널들을 관리하는 클래스
 public class TerminalManager : MonoBehaviour
@@ -31,6 +32,8 @@ public class TerminalManager : MonoBehaviour
     private void OnEnable()
     {
         _inputHandler.SubmitRequested += Submit;
+        _inputHandler.KeyPressed += HandleKey;
+        _inputHandler.InterruptRequested += Interrupt;
         _inputHandler.AddPaneRequested += AddPane;
         _inputHandler.ClosePaneRequested += ClosePane;
         _inputHandler.SwitchPaneRequested += SwitchPane;
@@ -39,6 +42,8 @@ public class TerminalManager : MonoBehaviour
     private void OnDisable()
     {
         _inputHandler.SubmitRequested -= Submit;
+        _inputHandler.KeyPressed -= HandleKey;
+        _inputHandler.InterruptRequested -= Interrupt;
         _inputHandler.AddPaneRequested -= AddPane;
         _inputHandler.ClosePaneRequested -= ClosePane;
         _inputHandler.SwitchPaneRequested -= SwitchPane;
@@ -50,10 +55,31 @@ public class TerminalManager : MonoBehaviour
         AddPane();
     }
 
+    private void Update()
+    {
+        // 모든 pane의 실행 중인 프로그램에 흐른 시간 전달(활성 pane이 아니어도 진행)
+        foreach (TerminalPane pane in _panes)
+        {
+            pane.Session.Tick(Time.deltaTime);
+        }
+    }
+
     // 활성 pane에 입력한 명령어를 실행한다
     private void Submit()
     {
         _focusedPane.Submit();
+    }
+
+    // 활성 pane의 실행 중인 프로그램에 키를 전달한다
+    private void HandleKey(Key key)
+    {
+        _focusedPane.Session.HandleKey(key);
+    }
+
+    // 활성 pane의 실행 중인 프로그램을 중단한다(Ctrl+X)
+    private void Interrupt()
+    {
+        _focusedPane.Session.InterruptProgram();
     }
 
     // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다
@@ -94,10 +120,13 @@ public class TerminalManager : MonoBehaviour
             return;
         }
 
-        // TODO: 실행 중인 프로그램이 있으면 Ctrl+X와 같이 중단, AI pane은 닫지 않음
+        // TODO: AI pane은 닫지 않음
+
+        // 실행 중인 프로그램은 Ctrl+X와 같이 중단
+        TerminalPane closingPane = _focusedPane;
+        closingPane.Session.InterruptProgram();
 
         // 트리에서 제거하고 형제가 자리를 채움
-        TerminalPane closingPane = _focusedPane;
         TerminalPane nextFocus = _layout.Remove(closingPane);
         _layout.Apply();
         _layout.CollectPanes(_panes);
