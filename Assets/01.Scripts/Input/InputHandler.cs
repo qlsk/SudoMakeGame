@@ -1,0 +1,123 @@
+﻿using System;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Controls;
+
+// 키보드 입력을 감지해 키에 맞는 터미널 이벤트를 실행하는 클래스
+// 입력창이 글자를 먼저 받은 뒤 처리하도록 EventSystem보다 늦게 실행한다
+[DefaultExecutionOrder(100)]
+public class InputHandler : MonoBehaviour
+{
+    public event Action KeyPressed; // 아무 키 입력 (code)
+    public event Action SubmitRequested; // Enter - 명령어 실행
+    public event Action AutoCompleteRequested; // Tab - 자동 완성
+    public event Action HistoryPreviousRequested; // ↑ - 이전 명령어
+    public event Action HistoryNextRequested; // ↓ - 다음 명령어
+    public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
+    public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
+    public event Action InterruptRequested; // Ctrl + X - 실행 중인 프로그램 중단
+    public event Action CopyRequested; // Ctrl + C - 선택한 출력 복사
+    public event Action AddPaneRequested; // Ctrl + T - 화면 추가
+    public event Action ClosePaneRequested; // Ctrl + W - 화면 제거
+    public event Action SwitchPaneRequested; // Ctrl + Tab - 화면 포커스 전환
+
+    private void Update()
+    {
+        // 키보드가 연결되지 않았으면 처리하지 않는다
+        Keyboard keyboard = Keyboard.current;
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        // Ctrl 조합은 단축키로만 처리하고 일반 키 입력으로 넘기지 않는다
+        if (keyboard.ctrlKey.isPressed)
+        {
+            HandleCtrlShortcuts(keyboard);
+            return;
+        }
+
+        // 프로그램을 실행한 Enter가 그 프로그램의 키 입력으로 세지 않도록 먼저 처리한다
+        HandleAnyKeys(keyboard);
+        HandleTerminalKeys(keyboard);
+    }
+
+    private void HandleCtrlShortcuts(Keyboard keyboard)
+    {
+        // Ctrl과 함께 이번 프레임에 눌린 키의 이벤트를 실행한다
+        if (keyboard.uKey.wasPressedThisFrame)
+        {
+            ClearLineRequested?.Invoke();
+        }
+
+        if (keyboard.lKey.wasPressedThisFrame)
+        {
+            ClearScreenRequested?.Invoke();
+        }
+
+        if (keyboard.xKey.wasPressedThisFrame)
+        {
+            InterruptRequested?.Invoke();
+        }
+
+        if (keyboard.cKey.wasPressedThisFrame)
+        {
+            CopyRequested?.Invoke();
+        }
+
+        if (keyboard.tKey.wasPressedThisFrame)
+        {
+            AddPaneRequested?.Invoke();
+        }
+
+        if (keyboard.wKey.wasPressedThisFrame)
+        {
+            ClosePaneRequested?.Invoke();
+        }
+
+        if (keyboard.tabKey.wasPressedThisFrame)
+        {
+            SwitchPaneRequested?.Invoke();
+        }
+    }
+
+    private void HandleTerminalKeys(Keyboard keyboard)
+    {
+        // 명령어 실행
+        if (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame)
+        {
+            SubmitRequested?.Invoke();
+        }
+
+        // 자동 완성
+        if (keyboard.tabKey.wasPressedThisFrame)
+        {
+            AutoCompleteRequested?.Invoke();
+        }
+
+        // 이전 명령어
+        if (keyboard.upArrowKey.wasPressedThisFrame)
+        {
+            HistoryPreviousRequested?.Invoke();
+        }
+
+        // 다음 명령어
+        if (keyboard.downArrowKey.wasPressedThisFrame)
+        {
+            HistoryNextRequested?.Invoke();
+        }
+    }
+
+    private void HandleAnyKeys(Keyboard keyboard)
+    {
+        // anyKey는 다른 키를 누른 채 새로 누른 키를 놓치므로 키마다 확인한다
+        foreach (KeyControl key in keyboard.allKeys)
+        {
+            // 실제 키가 아닌 IME 상태 값은 제외한다
+            if (!key.synthetic && key.wasPressedThisFrame)
+            {
+                KeyPressed?.Invoke();
+            }
+        }
+    }
+}

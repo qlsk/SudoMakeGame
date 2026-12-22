@@ -53,7 +53,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 신형 Input System(`com.unity.inputsystem`) API를 쓴다. `UnityEngine.Input` 클래스(`Input.GetKeyDown` 등)는 쓰지 않는다.
 - 액션 파일은 `Assets/15.Settings/InputSystem_Actions.inputactions`다. `EventSystem`에는 `InputSystemUIInputModule`이 붙어 있다.
-- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키만 tmux 방식(Ctrl + B 다음 키)이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
+- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키는 Ctrl + T(추가), Ctrl + W(닫기), Ctrl + Tab(포커스 전환)이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
 
 ## 코드 규칙
 
