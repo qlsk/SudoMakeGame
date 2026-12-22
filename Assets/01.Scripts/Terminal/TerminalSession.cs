@@ -66,4 +66,11 @@ public class TerminalSession
         // 셸에서 명령어 실행
         _shell.Execute(this, commandLine);
     }
+
+    // 출력을 모두 지운다
+    public void ClearOutput()
+    {
+        _outputLines.Clear();
+        OutputChanged?.Invoke();
+    }
 }

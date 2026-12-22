@@ -21,6 +21,7 @@ public class CommandShell
     {
         // 기본 명령어 등록
         Register(new HelpCommand(this));
+        Register(new ClearCommand());
     }
 
     // 명령어 한 줄을 해석해 실행한다
