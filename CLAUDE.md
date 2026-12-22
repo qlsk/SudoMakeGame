@@ -38,7 +38,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - `Assets` 아래 폴더는 번호 접두사로 정리되어 있다(`00.Scenes`, `01.Scripts`, `02.Prefabs`, `03.Sprites`, … `15.Settings`, `16.Editors`, `19.ThirdParty`). 새 에셋은 용도에 맞는 기존 번호 폴더에 둔다. 스크립트는 `Assets/01.Scripts`, 밸런스 데이터는 `Assets/11.Data`에 둔다.
 - 서드파티 에셋은 `Assets/19.ThirdParty`에 둔다(예: `19.ThirdParty/TextMesh Pro`). 예외로 DOTween(무료 1.3.045)은 `Assets/Plugins/Demigiant`, 설정은 `Assets/Resources/DOTweenSettings.asset`에 있다.
 - 폰트나 이미지를 추가할 때는 라이선스와 출처 파일을 같은 위치의 `Licenses/` 폴더에 함께 넣는다(예: `Assets/12.Fonts/Licenses`, `Assets/03.Sprites/WindowButtons/Licenses`).
-- `GameScene`의 루트 오브젝트는 `Main Camera`, `Global Light 2D`, `TerminalCanvas`(프리팹 인스턴스), `EventSystem`이다.
+- `GameScene`의 루트 오브젝트는 역할별 그룹이다: `Environment`(`Main Camera`, `Global Light 2D`), `--- Manager ---`(`TerminalManager`, `InputHandler`), `--- UI ---`(`TerminalCanvas` 프리팹 인스턴스, `EventSystem`). 새 오브젝트는 맞는 그룹 아래에 둔다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `obj`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동·이름 변경은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리해 GUID 참조가 깨지지 않게 한다.
 
 ## UI
