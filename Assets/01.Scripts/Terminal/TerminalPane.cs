@@ -25,6 +25,9 @@ public class TerminalPane : MonoBehaviour
     // 이 pane이 그리는 세션
     public TerminalSession Session { get; private set; }
 
+    // 분할 배치에 쓰는 pane 영역
+    public RectTransform RectTransform => (RectTransform)transform;
+
     // 키 입력을 받는 활성 pane인지 여부
     public bool IsFocused { get; private set; }
 

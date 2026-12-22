@@ -25,8 +25,6 @@ public class TerminalSession
     private readonly List<string> _commandHistory = new();
     private int _historyIndex;
 
-    // TODO: 다음 분할 방향 flag 필요
-
     // 아웃풋 추가
     public void AppendOutput(string line)
     {

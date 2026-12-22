@@ -4,13 +4,23 @@ using UnityEngine;
 // 터미널들을 관리하는 클래스
 public class TerminalManager : MonoBehaviour
 {
-    // 선행 요소 있음
+    // TODO: RAM 레벨에 따른 한도 적용(처음 1개, 최대 6개)
+    private const int MaxPanes = 6;
+
     [SerializeField] private InputHandler _inputHandler;
 
-    // 현재 포커싱 되어있는 터미널
-    private TerminalSession _focusedTerminal;
-    // 현재 생성되어 있는 터미널 리스트
-    private readonly List<TerminalSession> _terminalSessions = new();
+    // pane 프리팹과 pane을 띄울 영역(TerminalCanvas의 Body)
+    [SerializeField] private TerminalPane _panePrefab;
+    [SerializeField] private RectTransform _paneRoot;
+
+    // 현재 포커싱 되어있는 pane
+    private TerminalPane _focusedPane;
+
+    // 현재 생성되어 있는 pane 리스트(포커스 전환 순서)
+    private readonly List<TerminalPane> _panes = new();
+
+    // 화면 분할 트리
+    private readonly PaneLayout _layout = new();
 
     private void OnEnable()
     {
@@ -26,50 +36,81 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.SwitchPaneRequested -= SwitchPane;
     }
 
-    private void Awake()
+    private void Start()
     {
         // 첫 화면 생성 및 포커스
         AddPane();
     }
 
-    // 터미널 창 추가 후 포커스 전환
+    // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다
     private void AddPane()
     {
-        _focusedTerminal = new TerminalSession();
-        _terminalSessions.Add(_focusedTerminal);
-        LogPanes();
-        // TODO: UI 분할
-    }
-
-    // 현재 포커싱 된 창 제거
-    private void ClosePane()
-    {
-        // 터미널의 수가 1개면 제거 x
-        if (_terminalSessions.Count <= 1)
+        // 한도를 넘으면 추가하지 않음
+        if (_panes.Count >= MaxPanes)
         {
             return;
         }
 
-        // 터미널 제거
-        int index = _terminalSessions.IndexOf(_focusedTerminal);
-        _terminalSessions.RemoveAt(index);
-        _focusedTerminal = _terminalSessions[Mathf.Min(index, _terminalSessions.Count - 1)];
+        // pane 생성 후 새 세션 연결
+        TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
+        pane.Bind(new TerminalSession());
 
-        LogPanes();
-        // TODO: UI 터미널 제거
+        // 활성 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
+        bool isVerticalSplit = false;
+        if (_focusedPane != null)
+        {
+            Rect rect = _focusedPane.RectTransform.rect;
+            isVerticalSplit = rect.height > rect.width;
+        }
+
+        // 분할 트리에 넣고 배치
+        _layout.Split(_focusedPane, pane, isVerticalSplit);
+        _layout.Apply();
+        _panes.Add(pane);
+
+        Focus(pane);
     }
 
-    // 포커싱 창 변경(터미널 창이 하나가 아닐 때만 가능)
+    // 현재 포커싱 된 pane 제거
+    private void ClosePane()
+    {
+        // pane의 수가 1개면 제거 x
+        if (_panes.Count <= 1)
+        {
+            return;
+        }
+
+        // TODO: 실행 중인 프로그램이 있으면 Ctrl+X와 같이 중단, AI pane은 닫지 않음
+
+        // 트리와 목록에서 제거하고 형제가 자리를 채움
+        TerminalPane closingPane = _focusedPane;
+        int index = _panes.IndexOf(closingPane);
+        _panes.RemoveAt(index);
+        _layout.Remove(closingPane);
+        _layout.Apply();
+        Destroy(closingPane.gameObject);
+
+        // 같은 순번의 pane으로 포커스 이동
+        _focusedPane = null;
+        Focus(_panes[Mathf.Min(index, _panes.Count - 1)]);
+    }
+
+    // 포커싱 pane을 다음 순서로 변경
     private void SwitchPane()
     {
-        int index = _terminalSessions.IndexOf(_focusedTerminal);
-        _focusedTerminal = _terminalSessions[(index + 1) % _terminalSessions.Count];
-        LogPanes();
+        int index = _panes.IndexOf(_focusedPane);
+        Focus(_panes[(index + 1) % _panes.Count]);
     }
 
-    // 테스트용: 터미널 개수와 포커스 위치를 출력한다
-    private void LogPanes()
+    // 이전 pane의 포커스를 끄고 새 pane에 포커스를 준다
+    private void Focus(TerminalPane pane)
     {
-        Debug.Log($"pane {_terminalSessions.Count}개, 포커스 {_terminalSessions.IndexOf(_focusedTerminal)}");
+        if (_focusedPane != null)
+        {
+            _focusedPane.SetFocused(false);
+        }
+
+        _focusedPane = pane;
+        _focusedPane.SetFocused(true);
     }
 }
