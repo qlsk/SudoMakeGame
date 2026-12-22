@@ -23,6 +23,7 @@ public class CommandShell
         Register(new HelpCommand(this));
         Register(new LsCommand());
         Register(new CdCommand());
+        Register(new CatCommand());
         Register(new ClearCommand());
     }
 
