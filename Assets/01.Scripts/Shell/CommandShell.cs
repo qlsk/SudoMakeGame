@@ -22,6 +22,7 @@ public class CommandShell
         // 기본 명령어 등록(README의 기본 명령어 순서)
         Register(new HelpCommand(this));
         Register(new LsCommand());
+        Register(new CdCommand());
         Register(new ClearCommand());
     }
 
