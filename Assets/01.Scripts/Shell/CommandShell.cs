@@ -11,6 +11,18 @@ public class CommandShell
     // 이름으로 명령어를 찾는 표
     private readonly Dictionary<string, ICommand> _commands = new();
 
+    // 등록한 순서대로 보관(help 출력 순서)
+    private readonly List<ICommand> _commandList = new();
+
+    // 등록된 명령어 목록(등록 순서)
+    public IReadOnlyList<ICommand> Commands => _commandList;
+
+    public CommandShell()
+    {
+        // 기본 명령어 등록
+        Register(new HelpCommand(this));
+    }
+
     // 명령어 한 줄을 해석해 실행한다
     public void Execute(TerminalSession session, string commandLine)
     {
@@ -41,5 +53,12 @@ public class CommandShell
 
         // 없는 명령어 안내
         session.AppendOutput($"bash: <noparse>{name}</noparse>: command not found");
+    }
+
+    // 명령어를 이름으로 찾을 수 있게 등록한다
+    private void Register(ICommand command)
+    {
+        _commands.Add(command.Name, command);
+        _commandList.Add(command);
     }
 }
