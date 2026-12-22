@@ -24,6 +24,7 @@ public class TerminalManager : MonoBehaviour
 
     private void OnEnable()
     {
+        _inputHandler.SubmitRequested += Submit;
         _inputHandler.AddPaneRequested += AddPane;
         _inputHandler.ClosePaneRequested += ClosePane;
         _inputHandler.SwitchPaneRequested += SwitchPane;
@@ -31,6 +32,7 @@ public class TerminalManager : MonoBehaviour
 
     private void OnDisable()
     {
+        _inputHandler.SubmitRequested -= Submit;
         _inputHandler.AddPaneRequested -= AddPane;
         _inputHandler.ClosePaneRequested -= ClosePane;
         _inputHandler.SwitchPaneRequested -= SwitchPane;
@@ -40,6 +42,12 @@ public class TerminalManager : MonoBehaviour
     {
         // 첫 화면 생성 및 포커스
         AddPane();
+    }
+
+    // 활성 pane에 입력한 명령어를 실행한다
+    private void Submit()
+    {
+        _focusedPane.Submit();
     }
 
     // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다

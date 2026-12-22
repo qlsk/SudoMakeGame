@@ -87,6 +87,23 @@ public class TerminalPane : MonoBehaviour
         }
     }
 
+    // 입력창의 내용을 세션에 넘기고 입력창을 비운다
+    public void Submit()
+    {
+        // 입력 내용을 꺼내고 입력창 비움
+        string commandLine = _input.text;
+        _input.text = string.Empty;
+
+        // 프롬프트와 입력한 줄을 출력에 남김(입력 속 태그는 그대로 보이게 함)
+        Session.AppendOutput($"{BuildPrompt()} <noparse>{commandLine}</noparse>");
+
+        // 세션에서 실행
+        Session.Submit(commandLine);
+
+        // Enter로 꺼진 입력창을 바로 다시 켬
+        ActivateInput();
+    }
+
     // 입력창을 선택하고 입력을 받기 시작한다
     private void ActivateInput()
     {
@@ -127,7 +144,13 @@ public class TerminalPane : MonoBehaviour
     // 현재 경로를 반영해 프롬프트를 그린다
     private void RenderPrompt()
     {
-        _promptText.SetText($"{PromptUser}:<color={PromptPathColor}>{Session.CurrentPath}</color>$");
+        _promptText.SetText(BuildPrompt());
+    }
+
+    // 현재 경로로 프롬프트 문자열을 만든다
+    private string BuildPrompt()
+    {
+        return $"{PromptUser}:<color={PromptPathColor}>{Session.CurrentPath}</color>$";
     }
 
     // 출력 스크롤을 맨 아래로 내린다

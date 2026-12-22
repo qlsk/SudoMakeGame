@@ -40,4 +40,19 @@ public class TerminalSession
         // 변경 알림
         OutputChanged?.Invoke();
     }
+
+    // 입력한 명령어 한 줄을 기록하고 실행한다
+    public void Submit(string commandLine)
+    {
+        // 빈 줄이 아니면 명령어 기록에 추가
+        if (!string.IsNullOrWhiteSpace(commandLine))
+        {
+            _commandHistory.Add(commandLine);
+        }
+
+        // 기록 탐색 위치를 맨 끝(새 입력)으로 되돌림
+        _historyIndex = _commandHistory.Count;
+
+        // TODO: 명령어 파서와 실행기
+    }
 }
