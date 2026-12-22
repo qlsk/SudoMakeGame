@@ -9,6 +9,9 @@ public class TerminalSession
     // 출력 내용이 바뀌었을 때 알림
     public event Action OutputChanged;
 
+    // 현재 폴더가 바뀌었을 때 알림(프롬프트 갱신)
+    public event Action DirectoryChanged;
+
     // 현재 실행중인 프로그램
     public IProgram CurrentProgram { get; private set; }
 
@@ -44,16 +47,20 @@ public class TerminalSession
     // 아웃풋 추가
     public void AppendOutput(string line)
     {
-        // 줄 추가
-        _outputLines.Enqueue(line);
+        // 줄 추가 후 변경 알림
+        EnqueueLine(line);
+        OutputChanged?.Invoke();
+    }
 
-        // 버퍼 제한을 넘은 오래된 줄 제거
-        while (_outputLines.Count > MaxOutputLines)
+    // 여러 줄을 한 번에 추가한다(화면은 한 번만 갱신)
+    public void AppendOutputLines(IEnumerable<string> lines)
+    {
+        // 모든 줄 추가 후 변경 알림
+        foreach (string line in lines)
         {
-            _outputLines.Dequeue();
+            EnqueueLine(line);
         }
 
-        // 변경 알림
         OutputChanged?.Invoke();
     }
 
@@ -75,10 +82,27 @@ public class TerminalSession
         _shell.Execute(this, commandLine);
     }
 
+    // 현재 폴더를 바꾼다
+    public void ChangeDirectory(VirtualFile directory)
+    {
+        CurrentDirectory = directory;
+        DirectoryChanged?.Invoke();
+    }
+
     // 출력을 모두 지운다
     public void ClearOutput()
     {
         _outputLines.Clear();
         OutputChanged?.Invoke();
+    }
+
+    // 버퍼에 줄 하나를 넣고 제한을 넘은 오래된 줄을 지운다
+    private void EnqueueLine(string line)
+    {
+        _outputLines.Enqueue(line);
+        while (_outputLines.Count > MaxOutputLines)
+        {
+            _outputLines.Dequeue();
+        }
     }
 }
