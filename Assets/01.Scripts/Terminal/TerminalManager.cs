@@ -22,6 +22,9 @@ public class TerminalManager : MonoBehaviour
     // 화면 분할 트리
     private readonly PaneLayout _layout = new();
 
+    // 모든 세션이 함께 쓰는 명령어 셸
+    private readonly CommandShell _shell = new();
+
     private void OnEnable()
     {
         _inputHandler.SubmitRequested += Submit;
@@ -61,7 +64,7 @@ public class TerminalManager : MonoBehaviour
 
         // pane 생성 후 새 세션 연결
         TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
-        pane.Bind(new TerminalSession());
+        pane.Bind(new TerminalSession(_shell));
 
         // 활성 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
         bool isVerticalSplit = false;

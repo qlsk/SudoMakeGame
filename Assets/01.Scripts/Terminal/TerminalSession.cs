@@ -25,6 +25,14 @@ public class TerminalSession
     private readonly List<string> _commandHistory = new();
     private int _historyIndex;
 
+    // 명령어를 해석하고 실행하는 셸(모든 세션이 공유)
+    private readonly CommandShell _shell;
+
+    public TerminalSession(CommandShell shell)
+    {
+        _shell = shell;
+    }
+
     // 아웃풋 추가
     public void AppendOutput(string line)
     {
@@ -53,6 +61,9 @@ public class TerminalSession
         // 기록 탐색 위치를 맨 끝(새 입력)으로 되돌림
         _historyIndex = _commandHistory.Count;
 
-        // TODO: 명령어 파서와 실행기
+        // TODO: 프로그램 실행 중에는 셸 명령어를 받지 않고 키 입력을 프로그램이 처리
+
+        // 셸에서 명령어 실행
+        _shell.Execute(this, commandLine);
     }
 }
