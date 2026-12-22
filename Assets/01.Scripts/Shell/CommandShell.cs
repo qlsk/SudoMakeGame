@@ -14,6 +14,10 @@ public class CommandShell
     // 등록한 순서대로 보관(help 출력 순서)
     private readonly List<ICommand> _commandList = new();
 
+    // 실행 파일 이름으로 프로그램을 만드는 표
+    // TODO: code, build 등 프로그램을 만들면 등록
+    private readonly Dictionary<string, Func<IProgram>> _programs = new();
+
     // 등록된 명령어 목록(등록 순서)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
@@ -81,7 +85,14 @@ public class CommandShell
             return;
         }
 
-        // TODO: IProgram이 생기면 실행 파일에 맞는 프로그램 실행
+        // 실행 파일에 맞는 프로그램을 만들어 실행
+        if (!_programs.TryGetValue(file.Name, out Func<IProgram> createProgram))
+        {
+            session.AppendOutput($"bash: <noparse>{path}</noparse>: cannot execute binary file");
+            return;
+        }
+
+        session.StartProgram(createProgram());
     }
 
     // 명령어를 이름으로 찾을 수 있게 등록한다
