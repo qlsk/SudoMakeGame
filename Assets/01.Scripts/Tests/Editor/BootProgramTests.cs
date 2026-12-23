@@ -1,0 +1,247 @@
+﻿using System.IO;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
+using UnityEditor;
+
+// 부팅 화면의 메뉴, 로그인, 회원가입, 로컬 시작이 GDD대로 동작하는지 확인하는 테스트
+public class BootProgramTests
+{
+    private const string BalancePath = "Assets/11.Data/BalanceData.asset";
+    private const string Email = "dev@example.com";
+    private const string Password = "hunter22";
+
+    private string _path;
+    private SaveFolder _folder;
+    private FakeSupabase _server;
+    private TerminalSession _session;
+
+    // 게임을 시작하면서 받은 값
+    private ISaveStore _readyStore;
+    private SaveData _readyData;
+    private string _readyNotice;
+
+    [SetUp]
+    public void SetUp()
+    {
+        _path = FileUtil.GetUniqueTempPathInProject();
+        _folder = new SaveFolder(_path);
+        _server = new FakeSupabase();
+        Boot();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        if (Directory.Exists(_path))
+        {
+            Directory.Delete(_path, true);
+        }
+    }
+
+    [Test]
+    public void Menu_ShowsBootLogAndChoices()
+    {
+        Assert.That(GetScreen(), Does.StartWith(
+            "[  OK  ] Started Terminal Service.\n"
+            + "[  OK  ] Mounted /home.\n"
+            + "[  OK  ] Reached target SudoMakeGame.\n"
+            + "\n 1. 로그인\n 2. 회원가입\n 3. 로컬\n"));
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
+
+        // 터미널 명령어는 번호로 받아들이지 않음
+        Submit("ls");
+        Assert.That(GetScreen(), Does.Contain("1부터 3 사이의 번호"));
+        Assert.That(_readyStore, Is.Null);
+    }
+
+    [Test]
+    public void Local_StartsWithoutServer()
+    {
+        _server.IsOffline = true;
+        Submit("3");
+        Assert.That(_readyStore, Is.InstanceOf<LocalSaveStore>());
+        Assert.That(_readyData, Is.Null);
+        Assert.That(_server.Requests, Is.Empty);
+
+        // 저장한 진행이 있으면 다음에 이어짐
+        _readyStore.SaveToDisk(new SaveData { FormatCount = 3 });
+        Boot();
+        Submit("3");
+        Assert.That(_readyData.FormatCount, Is.EqualTo(3));
+    }
+
+    [Test]
+    public void SignUpThenLogin_StartsNewGame()
+    {
+        Submit("2");
+        Submit(Email);
+        Assert.That(_session.IsLineInputSecret, Is.True);
+        Submit(Password);
+        Submit(Password);
+        Assert.That(GetScreen(), Does.Contain("계정을 만들었습니다"));
+        Assert.That(_session.IsLineInputSecret, Is.False);
+        Assert.That(_readyStore, Is.Null);
+
+        Login(Password);
+        Assert.That(_readyStore, Is.InstanceOf<CloudSaveStore>());
+        Assert.That(_readyData, Is.Null);
+        Assert.That(_readyNotice, Is.Empty);
+    }
+
+    [Test]
+    public void SignUp_AsksPasswordTwice()
+    {
+        Submit("2");
+        Submit(Email);
+        Submit(Password);
+        Submit("hunter23");
+        Assert.That(GetScreen(), Does.Contain("비밀번호가 서로 다릅니다"));
+        Assert.That(_server.Requests, Is.Empty);
+    }
+
+    [Test]
+    public void SignUp_TellsToConfirmMail()
+    {
+        _server.RequiresConfirmation = true;
+        SignUp();
+        Assert.That(GetScreen(), Does.Contain("확인 메일을 보냈습니다"));
+        Login(Password);
+        Assert.That(GetScreen(), Does.Contain("메일 인증이 필요합니다"));
+    }
+
+    [Test]
+    public void FailedLogin_ReturnsToMenu()
+    {
+        SignUp();
+        Login("wrong-password");
+        Assert.That(GetScreen(), Does.Contain("이메일이나 비밀번호가 맞지 않습니다").And.Contain(" 1. 로그인"));
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
+
+        _server.IsOffline = true;
+        Login(Password);
+        Assert.That(GetScreen(), Does.Contain("서버에 연결할 수 없습니다"));
+        Submit("3");
+        Assert.That(_readyStore, Is.InstanceOf<LocalSaveStore>());
+    }
+
+    [Test]
+    public void EmptyLine_ReturnsToMenu()
+    {
+        Submit("1");
+        Submit(string.Empty);
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
+        Submit("1");
+        Submit(Email);
+        Submit(string.Empty);
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
+        Assert.That(_session.IsLineInputSecret, Is.False);
+    }
+
+    [Test]
+    public void KeptLogin_SkipsTypingAndCanSignOut()
+    {
+        SignUp();
+        Login(Password);
+        _readyStore.SaveAsync(new SaveData { FormatCount = 2 }).Wait();
+
+        // 다시 켜면 번호만 눌러 이어서 시작
+        Boot();
+        Assert.That(GetScreen(), Does.Contain($"1. 이어하기 ({Email})").And.Contain("2. 로그아웃"));
+        Submit("1");
+        Assert.That(_readyStore, Is.InstanceOf<CloudSaveStore>());
+        Assert.That(_readyData.FormatCount, Is.EqualTo(2));
+
+        Boot();
+        Submit("2");
+        Assert.That(GetScreen(), Does.Contain("로그아웃했습니다").And.Contain(" 1. 로그인"));
+        Boot();
+        Assert.That(GetScreen(), Does.Contain(" 1. 로그인"));
+    }
+
+    [Test]
+    public void ExpiredLogin_AsksToLoginAgain()
+    {
+        SignUp();
+        Login(Password);
+        _server.RevokeRefreshTokens();
+        Boot();
+        Submit("1");
+        Assert.That(GetScreen(), Does.Contain("로그인이 만료되었습니다").And.Contain(" 1. 로그인"));
+        Assert.That(_readyStore, Is.Null);
+    }
+
+    [Test]
+    public void BrokenSave_IsReportedAndNotStarted()
+    {
+        _folder.Write("save.json", "{");
+        Submit("3");
+        Assert.That(GetScreen(), Does.Contain("저장 데이터가 깨져서 읽을 수 없습니다"));
+        Assert.That(_readyStore, Is.Null);
+        Assert.That(_folder.Read("save.json"), Is.EqualTo("{"));
+    }
+
+    [Test]
+    public void DiscardedProgress_IsNoticed()
+    {
+        SignUp();
+        Login(Password);
+        _readyStore.SaveToDisk(new SaveData { FormatCount = 9 });
+
+        // 다른 PC에서 로그인해 접속 번호가 바뀐 상황
+        _server.Rows[FakeSupabase.GetUserId(Email)]["session_id"] = "other-pc";
+        Boot();
+        Submit("1");
+        Assert.That(_readyData, Is.Null);
+        Assert.That(_readyNotice, Does.Contain("올리지 못한 진행은 사라졌습니다"));
+    }
+
+    // 게임을 새로 켠 것처럼 부팅 화면을 다시 띄운다
+    private void Boot()
+    {
+        _readyStore = null;
+        _readyData = null;
+        _readyNotice = null;
+        SupabaseClient client = new(FakeSupabase.CreateSettings(), _server);
+        Account account = new(client, _folder);
+        GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
+        _session = new TerminalSession(new CommandShell(state), new VirtualFileSystem());
+        _session.StartProgram(new BootProgram(
+            account,
+            new LocalSaveStore(_folder),
+            new CloudSaveStore(client, account, _folder),
+            (store, data, notice) =>
+            {
+                _readyStore = store;
+                _readyData = data;
+                _readyNotice = notice;
+            }));
+    }
+
+    private void SignUp()
+    {
+        Submit("2");
+        Submit(Email);
+        Submit(Password);
+        Submit(Password);
+    }
+
+    private void Login(string password)
+    {
+        Submit("1");
+        Submit(Email);
+        Submit(password);
+    }
+
+    // 한 줄을 입력하고 서버의 답을 받을 만큼 시간을 흘린다(로그인은 요청이 두 번 이어짐)
+    private void Submit(string line)
+    {
+        _session.Submit(line);
+        _session.Tick(0.1f);
+        _session.Tick(0.1f);
+    }
+
+    private string GetScreen()
+    {
+        return Regex.Replace(string.Join("\n", _session.ScreenLines), "</?(color|noparse)[^>]*>", string.Empty);
+    }
+}
