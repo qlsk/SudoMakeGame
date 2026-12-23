@@ -40,6 +40,12 @@ public static class BuildLogText
         };
     }
 
+    // 치명 버그가 들어간 빌드에 남는 줄
+    public static string GetCrashLine(Bug bug)
+    {
+        return $"{bug.Location}: Segmentation fault (core dumped)";
+    }
+
     // index번째 컴파일 줄을 만든다(마지막 줄은 링크)
     public static string GetLine(GameScale scale, int index)
     {

@@ -93,6 +93,28 @@ public class BugTracker
         }
     }
 
+    // 빌드에 들어간 버그를 목록에서 뺀다
+    public void Ship(IReadOnlyList<Bug> bugs)
+    {
+        foreach (Bug bug in bugs)
+        {
+            Remove(bug, BugState.Shipped);
+        }
+    }
+
+    // 중단한 빌드에 들어갔던 버그를 목록으로 되돌린다(최대 개수를 넘어도 모두 돌아옴)
+    public void Return(IReadOnlyList<Bug> bugs)
+    {
+        foreach (Bug bug in bugs)
+        {
+            bug.State = BugState.Open;
+            _items.Add(bug);
+        }
+
+        // 빌드하는 동안 생긴 버그와 섞이므로 ID 순서로 정리
+        _items.Sort((left, right) => left.Id.CompareTo(right.Id));
+    }
+
     private Bug FindOldest(BugSeverity severity)
     {
         // 매 프레임 실행되므로 람다 대신 for로 찾음

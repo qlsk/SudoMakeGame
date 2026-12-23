@@ -31,8 +31,16 @@ public class BuildJob
     // 코드와 재료를 내고 빌드를 시작한다(모자라면 아무것도 내지 않고 false)
     public static bool TryStart(GameState state, BuildPlan plan, out BuildJob job)
     {
-        job = state.TrySpend(plan.Costs) ? new BuildJob(state, plan) : null;
-        return job != null;
+        job = null;
+        if (!state.TrySpend(plan.Costs))
+        {
+            return false;
+        }
+
+        // 지금 있는 버그는 이 빌드에 들어가 목록에서 사라짐
+        state.Bugs.Ship(plan.Bugs);
+        job = new BuildJob(state, plan);
+        return true;
     }
 
     // 흐른 시간만큼 진행하고, 다 되면 보상을 준다
@@ -50,12 +58,13 @@ public class BuildJob
         }
     }
 
-    // 빌드를 중단하고 낸 코드와 재료를 돌려준다
+    // 빌드를 중단하고 낸 코드와 재료, 들어갔던 버그를 돌려준다
     public void Cancel()
     {
         if (!IsCompleted)
         {
             _state.Refund(Plan.Costs);
+            _state.Bugs.Return(Plan.Bugs);
         }
     }
 

@@ -232,6 +232,15 @@ public class BuildProgram : IProgram
     // 끝난 빌드의 결과를 규모 목록 위에 보인다
     private void FinishBuild()
     {
+        // 막지 못한 치명 버그는 로그에 남음
+        foreach (Bug bug in _job.Plan.RemainingBugs)
+        {
+            if (bug.Severity == BugSeverity.Critical)
+            {
+                WriteLog(BuildLogText.GetCrashLine(bug));
+            }
+        }
+
         WriteLog($"Build succeeded: {BuildLogText.GetTarget(_job.Plan.Scale.Scale)}");
         _screen.AddResult(_lines, _job);
         _job = null;

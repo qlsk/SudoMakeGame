@@ -50,6 +50,11 @@ public class BuildScreen
     {
         bool isCompact = columns < FullColumns;
         lines.Add($"보유 코드 {TerminalFormat.Number(_state.GetAmount(ResourceType.Code))}");
+        if (_state.Bugs.Items.Count > 0)
+        {
+            lines.Add($"남은 버그 {BugText.FormatCounts(_state.Bugs.Items)}");
+        }
+
         lines.Add(string.Empty);
         lines.Add(FormatRow(isCompact, "#", "규모", "코드", "시간", isCompact ? "개수" : "패키지", "노하우"));
 
@@ -83,6 +88,15 @@ public class BuildScreen
         lines.Add($"빌드 시간{valueStart}{TerminalFormat.Duration(plan.Seconds)}");
         lines.Add($"품질{valueStart}{FormatDecimal("{0:0.00}", plan.Quality)}");
         lines.Add($"패키지{valueStart}{TerminalFormat.Number(plan.Packages)}개");
+        if (plan.RemainingBugs.Count > 0)
+        {
+            lines.Add($"버그{valueStart}{BugText.FormatCounts(plan.RemainingBugs)}");
+        }
+
+        if (plan.BlockedBugs > 0)
+        {
+            lines.Add($"테스트{valueStart}버그 {plan.BlockedBugs}개 막음");
+        }
     }
 
     // 끝난 빌드로 얻은 것을 넣는다
@@ -101,6 +115,11 @@ public class BuildScreen
             formula += $" × 엔진 {FormatDecimal("{0:0.00}", plan.EngineFactor)}";
         }
 
+        if (plan.BugFactor < 1d)
+        {
+            formula += $" × 치명 버그 {FormatDecimal("{0:0.00}", plan.BugFactor)}";
+        }
+
         lines.Add($"<color={SuccessColor}>{GetScaleName(plan.Scale.Scale)} 빌드 완료</color>");
         lines.Add($"패키지 {TerminalFormat.Number(plan.Packages)}개 ({formula})");
 
@@ -111,10 +130,25 @@ public class BuildScreen
             lines.Add($"<color={WarningColor}>보관할 곳이 없어 {TerminalFormat.Number(wasted)}개를 버렸습니다.</color>");
         }
 
+        AddBugResult(lines, plan);
         lines.Add($"노하우 {FormatDecimal("{0:+0.##;-0.##;0}", plan.KnowHow)}");
         if (plan.Reputation != 0d)
         {
             lines.Add($"출시 대기 평판 {FormatDecimal("{0:+0.##;-0.##;0}", plan.Reputation)}");
+        }
+    }
+
+    // 빌드에 들어간 버그와 테스트 케이스로 막은 버그를 넣는다
+    private static void AddBugResult(List<string> lines, BuildPlan plan)
+    {
+        if (plan.RemainingBugs.Count > 0)
+        {
+            lines.Add($"<color={WarningColor}>함께 출시된 버그 {BugText.FormatCounts(plan.RemainingBugs)}</color>");
+        }
+
+        if (plan.BlockedBugs > 0)
+        {
+            lines.Add($"테스트 케이스로 버그 {plan.BlockedBugs}개를 막았습니다.");
         }
     }
 

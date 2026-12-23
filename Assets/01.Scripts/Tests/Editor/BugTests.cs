@@ -7,6 +7,7 @@ using UnityEditor;
 public class BugTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
+    private const double Tolerance = 1e-6;
 
     private GameState _state;
 
@@ -101,6 +102,89 @@ public class BugTests
         _state.Tick(100000d);
         Assert.That(CountMinor(), Is.EqualTo(0));
         Assert.That(_state.Bugs.Items.Count, Is.EqualTo(others));
+    }
+
+    [Test]
+    public void Build_AppliesRemainingBugs()
+    {
+        CreateBugs(2, 2, 1);
+        BuildPlan plan = CreatePlan();
+        Assert.That(plan.Quality, Is.EqualTo(1d - 0.02d - 0.06d).Within(Tolerance));
+        Assert.That(plan.Seconds, Is.EqualTo(600d * 1.1d).Within(Tolerance));
+        Assert.That(plan.BugFactor, Is.EqualTo(0.5d));
+
+        // 10 × 0.92 × 0.5 = 4.6
+        Assert.That(plan.Packages, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void Build_TestCasesBlockWorstBugsFirst()
+    {
+        CreateBugs(2, 2, 1);
+        _state.Add(ResourceType.TestCase, 2.5d);
+        BuildPlan plan = CreatePlan();
+        Assert.That(plan.BlockedBugs, Is.EqualTo(2));
+        Assert.That(plan.RemainingBugs.Count(bug => bug.Severity == BugSeverity.Critical), Is.EqualTo(0));
+        Assert.That(plan.RemainingBugs.Count(bug => bug.Severity == BugSeverity.Normal), Is.EqualTo(1));
+        Assert.That(plan.RemainingBugs.Count(bug => bug.Severity == BugSeverity.Minor), Is.EqualTo(2));
+
+        // 시작하면 테스트 케이스를 쓰고, 중단하면 버그와 함께 돌아옴
+        _state.Add(ResourceType.Code, 400d);
+        Assert.That(BuildJob.TryStart(_state, plan, out BuildJob job), Is.True);
+        Assert.That(_state.GetAmount(ResourceType.TestCase), Is.EqualTo(0.5d).Within(Tolerance));
+        Assert.That(_state.Bugs.Items, Is.Empty);
+        Assert.That(plan.Bugs.All(bug => bug.State == BugState.Shipped), Is.True);
+
+        // 빌드 중에 생긴 버그는 그대로 남음
+        Bug added = _state.Bugs.Create(false);
+        job.Cancel();
+        Assert.That(_state.GetAmount(ResourceType.TestCase), Is.EqualTo(2.5d).Within(Tolerance));
+        Assert.That(_state.Bugs.Items.Count, Is.EqualTo(6));
+        Assert.That(_state.Bugs.Items.Last(), Is.EqualTo(added));
+        Assert.That(_state.Bugs.Items.All(bug => bug.State == BugState.Open), Is.True);
+    }
+
+    [Test]
+    public void Build_CriticalBug_WritesSegfaultToLog()
+    {
+        CreateBugs(0, 0, 1);
+        string location = _state.Bugs.Items[0].Location;
+        _state.Add(ResourceType.Code, 400d);
+        VirtualFileSystem fileSystem = new();
+        TerminalSession session = new(new CommandShell(_state), fileSystem);
+        new ProgramInstaller(_state, fileSystem).Update();
+        session.Submit("./build");
+        Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("남은 버그 치명 1"));
+
+        session.Submit("1");
+        session.Tick(20f);
+        string log = fileSystem.Root.GetChild("build.log").Content;
+        Assert.That(log, Does.Contain($"{location}: Segmentation fault"));
+        Assert.That(log, Does.EndWith("Build succeeded: minigame"));
+        Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("함께 출시된 버그 치명 1"));
+    }
+
+    // 심각도별로 정해진 개수가 될 때까지 버그를 만든다
+    private void CreateBugs(int minor, int normal, int critical)
+    {
+        int[] wanted = { minor, normal, critical };
+        while (wanted.Sum() > 0)
+        {
+            Bug bug = _state.Bugs.Create(false);
+            if (wanted[(int)bug.Severity] > 0)
+            {
+                wanted[(int)bug.Severity]--;
+            }
+            else
+            {
+                _state.Bugs.Remove(bug, BugState.Fixed);
+            }
+        }
+    }
+
+    private BuildPlan CreatePlan()
+    {
+        return new BuildPlan(_state, _state.Balance.Scales.First(item => item.Scale == GameScale.Indie), default);
     }
 
     private void Type(int count)

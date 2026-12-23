@@ -93,7 +93,7 @@ public class UpgradeText
             UpgradeType.CompilerOptimization => $"필요 코드 {FormatPercent(-reduced)}",
             UpgradeType.ModelOptimization => $"AI 유지비 {FormatPercent(-reduced)}",
             UpgradeType.ReleaseNotes => $"wontfix 팬 감소 {FormatPercent(-reduced)}",
-            UpgradeType.BugTriage => $"wontfix {GetSeverityName(GetTriageSeverity(level))}까지",
+            UpgradeType.BugTriage => $"wontfix {BugText.GetSeverityName(GetTriageSeverity(level))}까지",
             _ => GetProductionGain(upgrade.Type, level) ?? GetLimitGain(upgrade.Type),
         };
     }
@@ -128,11 +128,6 @@ public class UpgradeText
         return level >= 2 ? BugSeverity.Critical : BugSeverity.Normal;
     }
 
-    private static string GetSeverityName(BugSeverity severity)
-    {
-        return severity == BugSeverity.Critical ? "치명" : "보통";
-    }
-
     // 새로 쓸 수 있는 심각도의 개당 팬 감소를 릴리스 노트까지 반영해 만든다
     private string GetTriagePenalty(int level)
     {
@@ -142,7 +137,7 @@ public class UpgradeText
             if (bug.Severity == severity)
             {
                 double penalty = bug.WontfixFanPenalty * _state.GetReductionMultiplier(UpgradeType.ReleaseNotes);
-                return $"{GetSeverityName(severity)}당 팬 {FormatPercent(-penalty)}";
+                return $"{BugText.GetSeverityName(severity)}당 팬 {FormatPercent(-penalty)}";
             }
         }
 
