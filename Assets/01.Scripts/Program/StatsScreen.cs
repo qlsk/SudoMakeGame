@@ -37,35 +37,6 @@ public class StatsScreen
     private const string BadColor = "#F85149";
     private const string LimitText = "MAX";
 
-    // 재화 상자에 보일 항목(표시 순서)
-    private static readonly Row[] ResourceRows =
-    {
-        new(ResourceType.Code, "코드", 0),
-        new(ResourceType.Package, "패키지", 0),
-        new(ResourceType.Idea, "아이디어", 1),
-        new(ResourceType.Asset, "에셋", 1),
-        new(ResourceType.Module, "모듈", 1),
-        new(ResourceType.PlayData, "데이터", 1),
-        new(ResourceType.Reputation, "평판", 1),
-        new(ResourceType.KnowHow, "노하우", 1),
-        new(ResourceType.Wishlist, "위시리스트", 0),
-        new(ResourceType.TestCase, "테스트", 0),
-        new(ResourceType.Research, "연구", 1),
-        new(ResourceType.Engine, "엔진", 1),
-        new(ResourceType.Money, "돈", 0),
-        new(ResourceType.Fans, "팬", 0),
-        new(ResourceType.TechnicalDebt, "기술 부채", 1),
-        new(ResourceType.PermissionFragment, "권한 조각", 0),
-    };
-
-    // 능력치 상자에 보일 항목
-    private static readonly Row[] AbilityRows =
-    {
-        new(ResourceType.CodingPower, "코딩력", 2),
-        new(ResourceType.PlanningPower, "기획력", 1),
-        new(ResourceType.MarketingPower, "홍보력", 1),
-    };
-
     private readonly GameState _state;
     private readonly UnlockRules _rules;
 
@@ -87,8 +58,8 @@ public class StatsScreen
         _lines.Clear();
 
         AddSummary();
-        AddRows("재화", ResourceRows);
-        AddRows("능력치", AbilityRows);
+        AddRows("재화", StatsSection.Resource);
+        AddRows("능력치", StatsSection.Ability);
         AddEquipment();
     }
 
@@ -119,13 +90,13 @@ public class StatsScreen
         AddBorder(string.Empty);
     }
 
-    // 해금된 재화만 상자 하나에 모아 넣는다(보일 것이 없으면 상자도 넣지 않음)
-    private void AddRows(string title, Row[] rows)
+    // 해금된 재화만 데이터에 적힌 순서대로 상자 하나에 넣는다(보일 것이 없으면 상자도 넣지 않음)
+    private void AddRows(string title, StatsSection section)
     {
         bool hasTitle = false;
-        foreach (Row row in rows)
+        foreach (ResourceBalance resource in _state.Balance.Resources)
         {
-            if (!_rules.IsResourceUnlocked(row.Type))
+            if (resource.StatsSection != section || !_rules.IsResourceUnlocked(resource.Type))
             {
                 continue;
             }
@@ -137,8 +108,9 @@ public class StatsScreen
                 hasTitle = true;
             }
 
-            double limit = _state.GetLimit(row.Type);
-            AddValue(row.Label, _state.GetAmount(row.Type), limit, row.Decimals, BuildInfo(row.Type));
+            double amount = _state.GetAmount(resource.Type);
+            double limit = _state.GetLimit(resource.Type);
+            AddValue(resource.ShortName, amount, limit, resource.Decimals, BuildInfo(resource.Type));
         }
 
         if (hasTitle)
@@ -185,9 +157,10 @@ public class StatsScreen
 
         if (hasCaffeine)
         {
-            double caffeine = _state.GetAmount(ResourceType.Caffeine);
-            double limit = _state.GetLimit(ResourceType.Caffeine);
-            AddValue("카페인", caffeine, limit, 0, FormatBuff(_state.CaffeineMultiplier));
+            ResourceBalance caffeine = _state.GetResource(ResourceType.Caffeine);
+            double amount = _state.GetAmount(caffeine.Type);
+            double limit = _state.GetLimit(caffeine.Type);
+            AddValue(caffeine.ShortName, amount, limit, caffeine.Decimals, FormatBuff(_state.CaffeineMultiplier));
         }
 
         if (hasFlow)
@@ -337,20 +310,5 @@ public class StatsScreen
     private static string Colorize(string text, bool isGood)
     {
         return $"<color={(isGood ? GoodColor : BadColor)}>{text}</color>";
-    }
-
-    // 표에 보일 재화 하나의 이름과 소수 자릿수
-    private readonly struct Row
-    {
-        public ResourceType Type { get; }
-        public string Label { get; }
-        public int Decimals { get; }
-
-        public Row(ResourceType type, string label, int decimals)
-        {
-            Type = type;
-            Label = label;
-            Decimals = decimals;
-        }
     }
 }

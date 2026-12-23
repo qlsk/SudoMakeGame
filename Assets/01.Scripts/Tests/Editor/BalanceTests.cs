@@ -33,9 +33,9 @@ public class BalanceTests
     [Test]
     public void EveryType_HasUniqueName()
     {
-        AssertUniqueNames<ResourceType>(ResourceText.GetName);
-        AssertUniqueNames<KnowledgeType>(KnowledgeText.GetName);
-        AssertUniqueNames<UpgradeType>(UpgradeText.GetName);
+        AssertUniqueNames(_balance.Resources.Select(item => item.DisplayName));
+        AssertUniqueNames(_balance.Knowledge.Select(item => KnowledgeText.GetName(item.Type)));
+        AssertUniqueNames(_balance.Upgrades.Select(item => UpgradeText.GetName(item.Type)));
     }
 
     [Test]
@@ -108,11 +108,10 @@ public class BalanceTests
         Assert.That(actual, Is.EquivalentTo(Enum.GetValues(typeof(T)).Cast<T>()), typeof(T).Name);
     }
 
-    // enum의 모든 값에 비어 있지 않고 서로 다른 이름이 있는지 확인한다
-    private static void AssertUniqueNames<T>(Func<T, string> getName) where T : Enum
+    // 이름이 비어 있지 않고 서로 다른지 확인한다
+    private static void AssertUniqueNames(IEnumerable<string> names)
     {
-        List<string> names = Enum.GetValues(typeof(T)).Cast<T>().Select(getName).ToList();
-        Assert.That(names, Has.None.Empty, typeof(T).Name);
-        Assert.That(names, Is.Unique, typeof(T).Name);
+        Assert.That(names, Has.None.Null.And.None.Empty);
+        Assert.That(names, Is.Unique);
     }
 }

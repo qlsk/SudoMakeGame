@@ -80,7 +80,7 @@ public class DebugProgram : IProgram
 
         if (_fixer.Type(_bug, _rewards))
         {
-            FinishFix(DebugScreen.FormatFixed(_bug, _rewards));
+            FinishFix(DebugScreen.FormatFixed(_state, _bug, _rewards));
             return;
         }
 
@@ -200,7 +200,7 @@ public class DebugProgram : IProgram
         if (_fixer.TryWontfix(bug, out double ideas))
         {
             _lines.Add($"#{bug.Id} 버그가 아니라 기능입니다.");
-            _lines.Add($"{DebugScreen.FormatReward(ResourceType.Idea, ideas)}"
+            _lines.Add($"{ResourceText.FormatReward(_state.GetResource(ResourceType.Idea), ideas)}"
                 + $"  다음 배포 팬 {BugText.FormatFanLoss(_state.WontfixFanMultiplier)}");
             return;
         }

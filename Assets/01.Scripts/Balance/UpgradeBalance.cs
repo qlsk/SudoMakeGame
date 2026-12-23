@@ -10,7 +10,7 @@ public class UpgradeBalance
     [SerializeField] private UpgradeType _type;
 
     // 목록에 나타나는 조건
-    [SerializeField] private UpgradeUnlockCondition _unlockCondition;
+    [SerializeField] private UnlockCondition _unlockCondition;
 
     // 조건이 지식 습득일 때 배워야 하는 지식
     [SerializeField] private KnowledgeType _unlockKnowledge;
@@ -31,7 +31,7 @@ public class UpgradeBalance
     [SerializeField] private double _penaltyPerLevel;
 
     public UpgradeType Type => _type;
-    public UpgradeUnlockCondition UnlockCondition => _unlockCondition;
+    public UnlockCondition UnlockCondition => _unlockCondition;
     public KnowledgeType UnlockKnowledge => _unlockKnowledge;
     public IReadOnlyList<ResourceAmount> Costs => _costs;
     public double CostGrowth => _costGrowth;

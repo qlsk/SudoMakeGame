@@ -1,12 +1,30 @@
 ﻿using System;
 using UnityEngine;
 
-// 재화 하나의 시작 값과 한계치
+// 재화 하나의 이름과 표시 방법, 해금 조건, 시작 값, 한계치
 [Serializable]
 public class ResourceBalance
 {
     // 재화 종류
     [SerializeField] private ResourceType _type;
+
+    // 화면에 보일 이름
+    [SerializeField] private string _displayName;
+
+    // 칸이 좁은 stats에서 대신 쓸 짧은 이름(이름을 그대로 쓰면 비움)
+    [SerializeField] private string _shortName;
+
+    // 가진 양을 표시할 소수 자릿수(큰 수로 쌓이면 0)
+    [SerializeField] private int _decimals;
+
+    // stats에서 보일 상자
+    [SerializeField] private StatsSection _statsSection;
+
+    // 화면에 나타나는 조건
+    [SerializeField] private UnlockCondition _unlockCondition;
+
+    // 조건이 지식 습득일 때 배워야 하는 지식
+    [SerializeField] private KnowledgeType _unlockKnowledge;
 
     // 시작 값
     [SerializeField] private double _startAmount;
@@ -30,6 +48,12 @@ public class ResourceBalance
     [SerializeField] private double _limitBonusPerLevel;
 
     public ResourceType Type => _type;
+    public string DisplayName => _displayName;
+    public string ShortName => string.IsNullOrEmpty(_shortName) ? _displayName : _shortName;
+    public int Decimals => _decimals;
+    public StatsSection StatsSection => _statsSection;
+    public UnlockCondition UnlockCondition => _unlockCondition;
+    public KnowledgeType UnlockKnowledge => _unlockKnowledge;
     public double StartAmount => _startAmount;
     public double MinimumAfterSpending => _minimumAfterSpending;
     public bool HasLimit => _hasLimit;

@@ -56,35 +56,28 @@ public class UnlockRules
     // upgrade에 보일 수 있는 업그레이드인지 확인한다
     public bool IsUpgradeUnlocked(UpgradeBalance upgrade)
     {
-        return upgrade.UnlockCondition switch
-        {
-            UpgradeUnlockCondition.FirstRelease => _state.ReleaseCount > 0,
-            UpgradeUnlockCondition.Caffeine => _state.IsCaffeineUnlocked,
-            UpgradeUnlockCondition.Knowledge => _state.HasKnowledge(upgrade.UnlockKnowledge),
-            _ => throw new ArgumentOutOfRangeException(
-                nameof(upgrade), upgrade.UnlockCondition, "처리하지 않은 해금 조건입니다."),
-        };
+        return IsConditionMet(upgrade.UnlockCondition, upgrade.UnlockKnowledge);
     }
 
     // 재화나 능력치를 화면에 보여 줘도 되는지 확인한다
     public bool IsResourceUnlocked(ResourceType type)
     {
-        return type switch
+        ResourceBalance resource = _state.GetResource(type);
+        return IsConditionMet(resource.UnlockCondition, resource.UnlockKnowledge);
+    }
+
+    // 데이터에 적힌 해금 조건을 채웠는지 확인한다(knowledge는 조건이 지식 습득일 때만 씀)
+    private bool IsConditionMet(UnlockCondition condition, KnowledgeType knowledge)
+    {
+        return condition switch
         {
-            ResourceType.Code or ResourceType.CodingPower => IsProgramUnlocked(ProgramNames.Code),
-            ResourceType.Package or ResourceType.KnowHow or ResourceType.Reputation => _state.BuildCount > 0,
-            ResourceType.Money or ResourceType.Fans or ResourceType.Asset => _state.ReleaseCount > 0,
-            ResourceType.Idea or ResourceType.PlanningPower => _state.HasKnowledge(KnowledgeType.GameDesign),
-            ResourceType.MarketingPower => _state.HasKnowledge(KnowledgeType.Marketing),
-            ResourceType.Module or ResourceType.TechnicalDebt => _state.HasKnowledge(KnowledgeType.Refactoring),
-            ResourceType.Wishlist => _state.HasKnowledge(KnowledgeType.StoreListing),
-            ResourceType.TestCase => _state.HasKnowledge(KnowledgeType.TestDrivenDevelopment),
-            ResourceType.PlayData => _state.HasKnowledge(KnowledgeType.Database),
-            ResourceType.Research => _state.HasKnowledge(KnowledgeType.ResearchAndDevelopment),
-            ResourceType.Engine => _state.HasKnowledge(KnowledgeType.GameEngine),
-            ResourceType.Caffeine => _state.IsCaffeineUnlocked,
-            ResourceType.PermissionFragment => IsRebootUnlocked,
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "해금 조건이 없는 재화입니다."),
+            UnlockCondition.FirstRelease => _state.ReleaseCount > 0,
+            UnlockCondition.Caffeine => _state.IsCaffeineUnlocked,
+            UnlockCondition.Knowledge => _state.HasKnowledge(knowledge),
+            UnlockCondition.Code => IsProgramUnlocked(ProgramNames.Code),
+            UnlockCondition.FirstBuild => _state.BuildCount > 0,
+            UnlockCondition.Reboot => IsRebootUnlocked,
+            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "처리하지 않은 해금 조건입니다."),
         };
     }
 }

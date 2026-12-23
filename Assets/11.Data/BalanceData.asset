@@ -14,6 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BalanceData
   _resources:
   - _type: 0
+    _displayName: "\uCF54\uB4DC"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 0
+    _unlockCondition: 3
+    _unlockKnowledge: 0
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -22,6 +28,12 @@ MonoBehaviour:
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
   - _type: 1
+    _displayName: "\uD328\uD0A4\uC9C0"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 0
+    _unlockCondition: 4
+    _unlockKnowledge: 0
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -29,31 +41,13 @@ MonoBehaviour:
     _limitUpgrade: 13
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
-  - _type: 2
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 3
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 4
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 5
-    _limitUpgrade: 14
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 5
   - _type: 5
+    _displayName: "\uC544\uC774\uB514\uC5B4"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 2
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -61,55 +55,27 @@ MonoBehaviour:
     _limitUpgrade: 12
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
-  - _type: 6
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 7
-    _startAmount: 1
-    _minimumAfterSpending: 0.1
-    _hasLimit: 1
-    _baseLimit: 1.5
-    _limitUpgrade: 15
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0.25
-  - _type: 8
+  - _type: 4
+    _displayName: "\uC5D0\uC14B"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
-    _baseLimit: 20
-    _limitUpgrade: 16
+    _baseLimit: 5
+    _limitUpgrade: 14
     _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 20
-  - _type: 9
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 17
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 50
-  - _type: 10
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 11
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 39
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 50
+    _limitBonusPerLevel: 5
   - _type: 12
+    _displayName: "\uBAA8\uB4C8"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 16
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -117,7 +83,55 @@ MonoBehaviour:
     _limitUpgrade: 38
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
+  - _type: 15
+    _displayName: "\uB370\uC774\uD130"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 21
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 42
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 11
+    _displayName: "\uD3C9\uD310"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 4
+    _unlockKnowledge: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 39
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 50
+  - _type: 10
+    _displayName: "\uB178\uD558\uC6B0"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 4
+    _unlockKnowledge: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
   - _type: 13
+    _displayName: "\uC704\uC2DC\uB9AC\uC2A4\uD2B8"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 18
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -126,6 +140,12 @@ MonoBehaviour:
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
   - _type: 14
+    _displayName: "\uD14C\uC2A4\uD2B8 \uCF00\uC774\uC2A4"
+    _shortName: "\uD14C\uC2A4\uD2B8"
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 19
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -133,15 +153,13 @@ MonoBehaviour:
     _limitUpgrade: 41
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
-  - _type: 15
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 42
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
   - _type: 16
+    _displayName: "\uC5F0\uAD6C"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 23
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -150,6 +168,12 @@ MonoBehaviour:
     _limitMultiplierPerLevel: 2
     _limitBonusPerLevel: 0
   - _type: 17
+    _displayName: "\uC5D4\uC9C4"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 24
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -157,7 +181,41 @@ MonoBehaviour:
     _limitUpgrade: 44
     _limitMultiplierPerLevel: 1
     _limitBonusPerLevel: 5
+  - _type: 2
+    _displayName: "\uB3C8"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 3
+    _displayName: "\uD32C"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
   - _type: 18
+    _displayName: "\uAE30\uC220 \uBD80\uCC44"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 16
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -165,7 +223,69 @@ MonoBehaviour:
     _limitUpgrade: 0
     _limitMultiplierPerLevel: 1
     _limitBonusPerLevel: 0
+  - _type: 6
+    _displayName: "\uAD8C\uD55C \uC870\uAC01"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 0
+    _unlockCondition: 5
+    _unlockKnowledge: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 7
+    _displayName: "\uCF54\uB529\uB825"
+    _shortName: 
+    _decimals: 2
+    _statsSection: 1
+    _unlockCondition: 3
+    _unlockKnowledge: 0
+    _startAmount: 1
+    _minimumAfterSpending: 0.1
+    _hasLimit: 1
+    _baseLimit: 1.5
+    _limitUpgrade: 15
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0.25
+  - _type: 8
+    _displayName: "\uAE30\uD68D\uB825"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 20
+    _limitUpgrade: 16
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 20
+  - _type: 9
+    _displayName: "\uD64D\uBCF4\uB825"
+    _shortName: 
+    _decimals: 1
+    _statsSection: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 9
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 17
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 50
   - _type: 19
+    _displayName: "\uCE74\uD398\uC778"
+    _shortName: 
+    _decimals: 0
+    _statsSection: 2
+    _unlockCondition: 1
+    _unlockKnowledge: 0
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1

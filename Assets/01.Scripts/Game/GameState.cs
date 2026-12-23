@@ -158,6 +158,12 @@ public class GameState
         return _amounts[(int)type];
     }
 
+    // 재화의 이름과 표시 방법, 한계치가 담긴 밸런스 데이터를 돌려준다
+    public ResourceBalance GetResource(ResourceType type)
+    {
+        return _resources[type];
+    }
+
     // 재화의 현재 한계치를 돌려준다(한계치가 없으면 무한대)
     public double GetLimit(ResourceType type)
     {

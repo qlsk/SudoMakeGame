@@ -176,7 +176,7 @@ public class UpgradeText
                 return string.Format(
                     CultureInfo.InvariantCulture,
                     "{0} {1:#,0.##} > {2:#,0.##}",
-                    ResourceText.GetName(resource.Type),
+                    resource.DisplayName,
                     current,
                     next);
             }
@@ -200,12 +200,12 @@ public class UpgradeText
     }
 
     // 초당 증감량을 만든다(돈과 코드는 초당, 천천히 쌓이는 나머지는 시간당)
-    private static string FormatRate(ResourceType type, double perSecond)
+    private string FormatRate(ResourceType type, double perSecond)
     {
         string rate = type is ResourceType.Money or ResourceType.Code
             ? string.Format(CultureInfo.InvariantCulture, "{0:+#,0.###;-#,0.###;0}/초", perSecond)
             : FormatPerHour(perSecond);
-        return $"{ResourceText.GetName(type)} {rate}";
+        return $"{_state.GetResource(type).DisplayName} {rate}";
     }
 
     private static string FormatPerHour(double perSecond)

@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 using System.Text;
 
 // debug에서 버그 목록과 수정 화면의 줄을 만드는 클래스
@@ -53,22 +52,16 @@ public static class DebugScreen
     }
 
     // 수정 결과와 받은 보상을 한 줄로 만든다
-    public static string FormatFixed(Bug bug, IReadOnlyList<ResourceAmount> rewards)
+    public static string FormatFixed(GameState state, Bug bug, IReadOnlyList<ResourceAmount> rewards)
     {
         StringBuilder text = new();
         text.Append($"<color={SuccessColor}>#{bug.Id} 수정 완료</color>");
         foreach (ResourceAmount reward in rewards)
         {
-            text.Append("  ").Append(FormatReward(reward.Type, reward.Amount));
+            text.Append("  ").Append(ResourceText.FormatReward(state.GetResource(reward.Type), reward.Amount));
         }
 
         return text.ToString();
-    }
-
-    // 받은 양을 이름과 함께 표시한다(한계치라 받지 못했으면 +0)
-    public static string FormatReward(ResourceType type, double amount)
-    {
-        return string.Format(CultureInfo.InvariantCulture, "{0} +{1:#,0.##}", ResourceText.GetName(type), amount);
     }
 
     private static string GetColor(BugSeverity severity)

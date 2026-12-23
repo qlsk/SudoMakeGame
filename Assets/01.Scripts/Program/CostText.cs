@@ -25,7 +25,7 @@ public class CostText
         foreach (ResourceAmount cost in costs)
         {
             string color = canAfford ? string.Empty : _state.CanAfford(cost) ? DimColor : ShortageColor;
-            parts.Add(new ColoredText(ResourceText.FormatCost(cost), color));
+            parts.Add(new ColoredText(ResourceText.FormatCost(_state.GetResource(cost.Type), cost.Amount), color));
         }
 
         return parts;
@@ -37,7 +37,7 @@ public class CostText
         List<ColoredText> parts = new();
         foreach (ResourceType type in types)
         {
-            parts.Add(new ColoredText(ResourceText.FormatAmount(type, _state.GetAmount(type))));
+            parts.Add(new ColoredText(ResourceText.FormatAmount(_state.GetResource(type), _state.GetAmount(type))));
         }
 
         return parts;
@@ -51,7 +51,7 @@ public class CostText
         {
             if (!_state.CanAfford(cost))
             {
-                names.Add(ResourceText.GetName(cost.Type));
+                names.Add(_state.GetResource(cost.Type).DisplayName);
             }
         }
 
