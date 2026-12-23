@@ -15,7 +15,7 @@ public class CommandShell
     private readonly List<ICommand> _commandList = new();
 
     // 실행 파일 이름으로 프로그램을 만드는 표
-    // TODO: ai 등 프로그램을 만들면 등록
+    // TODO: reboot를 만들면 등록
     private readonly Dictionary<string, Func<IProgram>> _programs = new();
 
     // 입력 중인 단어를 채우는 자동 완성
@@ -24,7 +24,8 @@ public class CommandShell
     // 등록된 명령어 목록(등록 순서)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
-    public CommandShell(GameState state)
+    // hasPaneRoom은 pane을 하나 더 띄울 수 있는지 알려 준다(넣지 않으면 항상 가능)
+    public CommandShell(GameState state, Func<bool> hasPaneRoom = null)
     {
         _autoCompleter = new AutoCompleter(this);
 
@@ -43,6 +44,7 @@ public class CommandShell
         _programs.Add(ProgramNames.Learn, () => new LearnProgram(state));
         _programs.Add(ProgramNames.Upgrade, () => new UpgradeProgram(state));
         _programs.Add(ProgramNames.Debug, () => new DebugProgram(state));
+        _programs.Add(ProgramNames.Ai, () => new AiProgram(state, hasPaneRoom ?? (() => true)));
     }
 
     // 명령어 한 줄을 해석해 실행한다

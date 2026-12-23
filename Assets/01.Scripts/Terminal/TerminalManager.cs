@@ -39,7 +39,7 @@ public class TerminalManager : MonoBehaviour
     {
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
         _state = GameManager.Instance.State;
-        _shell = new CommandShell(_state);
+        _shell = new CommandShell(_state, HasPaneRoom);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
 
