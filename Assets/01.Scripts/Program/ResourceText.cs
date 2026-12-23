@@ -9,15 +9,15 @@ public static class ResourceText
         return $"{resource.DisplayName} {TerminalFormat.Number(amount, resource.Decimals)}";
     }
 
-    // 비용을 이름과 함께 표시한다(예: 코드 3,000)
+    // 비용을 이름과 함께 표시한다(예: 코드 3.00k, 줄일 때는 올려서 실제보다 적어 보이지 않게 함)
     public static string FormatCost(ResourceBalance resource, double amount)
     {
-        return string.Format(CultureInfo.InvariantCulture, "{0} {1:#,0.##}", resource.DisplayName, amount);
+        return $"{resource.DisplayName} {TerminalFormat.Compact(amount, roundUp: true)}";
     }
 
     // 받은 양을 이름과 함께 표시한다(예: 노하우 +3)
     public static string FormatReward(ResourceBalance resource, double amount)
     {
-        return string.Format(CultureInfo.InvariantCulture, "{0} +{1:#,0.##}", resource.DisplayName, amount);
+        return $"{resource.DisplayName} +{TerminalFormat.Compact(amount)}";
     }
 }

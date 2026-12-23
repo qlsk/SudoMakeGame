@@ -108,10 +108,10 @@ public class FormatScreen
         AddValue(lines, "권한 조각", fragments);
     }
 
-    // 조건까지 남은 팬을 표시한다(1명 미만이 남아도 0으로 보이지 않게 올림)
+    // 조건까지 남은 팬을 표시한다(1명 미만이 남거나 줄여서 표시해도 적어 보이지 않게 올림)
     public string FormatMissingFans()
     {
-        return TerminalFormat.Number(Math.Ceiling(_rules.MissingFans));
+        return TerminalFormat.Compact(Math.Ceiling(_rules.MissingFans), "0", roundUp: true);
     }
 
     // 업그레이드 하나의 비용, 효과, 상태를 넣는다

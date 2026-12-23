@@ -41,7 +41,7 @@ public class FormatProgramTests
         _session.Submit("format");
         _session.Submit("yes");
         Assert.That(_state.FormatCount, Is.EqualTo(1));
-        Assert.That(GetScreen(), Does.Contain("포맷 1회").And.Contain("0 / 50,000").And.Contain("권한 조각 +3"));
+        Assert.That(GetScreen(), Does.Contain("포맷 1회").And.Contain("0 / 50.0k").And.Contain("권한 조각 +3"));
         Assert.That(_session.OutputLines, Is.Empty);
         _session.Submit("buy");
         Assert.That(GetScreen(), Does.Contain("구매 완료: ls -a").And.Contain("구매함"));
@@ -56,9 +56,9 @@ public class FormatProgramTests
         _state.Format();
         _state.Add(ResourceType.Fans, 0.5d);
         _session.Tick(1f);
-        Assert.That(GetScreen(), Does.Contain("남은 팬").And.Contain("50,000"));
+        Assert.That(GetScreen(), Does.Contain("남은 팬").And.Contain("50.0k"));
         _session.Submit("format");
-        Assert.That(GetScreen(), Does.Contain("누적 팬이 50,000명 부족합니다"));
+        Assert.That(GetScreen(), Does.Contain("누적 팬이 50.0k명 부족합니다"));
         _session.Submit("yes");
         Assert.That(GetScreen(), Does.Contain("알 수 없는 명령어입니다"));
         Assert.That(_state.FormatCount, Is.EqualTo(1));

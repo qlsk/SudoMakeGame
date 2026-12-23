@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Globalization;
 using UnityEngine.InputSystem;
 
 // 아무 키나 누르면 소스 코드가 자동으로 써지고 코드 재화를 얻는 프로그램
@@ -73,6 +72,6 @@ public class CodeProgram : IProgram
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
         _shownLimit = Math.Floor(_state.GetLimit(ResourceType.Code));
-        _session.SetStatus(string.Format(CultureInfo.InvariantCulture, "코드 {0:N0} / {1:N0}", _shownCode, _shownLimit));
+        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)} / {TerminalFormat.Number(_shownLimit)}");
     }
 }

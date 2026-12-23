@@ -51,7 +51,7 @@ public class CodeProgramTests
         _session.Tick(0.1f);
 
         // 소수점은 버리고 천 단위로 끊어 표시
-        Assert.That(_session.StatusText, Is.EqualTo("코드 999 / 1,000"));
+        Assert.That(_session.StatusText, Is.EqualTo("코드 999 / 1.00k"));
     }
 
     [Test]

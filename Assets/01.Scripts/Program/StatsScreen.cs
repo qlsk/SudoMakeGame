@@ -25,6 +25,9 @@ public class StatsScreen
 
     // 초당 이 값보다 적게 바뀌면 시간당으로 표시
     private const double MinRatePerSecond = 0.1;
+
+    // 증감량에 쓰는 형식(늘면 +, 줄면 -)
+    private const string RateFormat = "+0.0;-0.0";
     private const double SecondsPerHour = 3600d;
 
     // 시간당 이 값보다 적게 바뀌면 변화가 없는 것으로 보고 비움(0.0으로 보이는 크기)
@@ -296,8 +299,8 @@ public class StatsScreen
     private static string FormatRate(double rate)
     {
         return Math.Abs(rate) >= MinRatePerSecond - DisplayTolerance
-            ? string.Format(CultureInfo.InvariantCulture, "{0:+#,0.0;-#,0.0}/초", rate)
-            : string.Format(CultureInfo.InvariantCulture, "{0:+#,0.0;-#,0.0}/시간", rate * SecondsPerHour);
+            ? $"{TerminalFormat.Compact(rate, RateFormat)}/초"
+            : $"{TerminalFormat.Compact(rate * SecondsPerHour, RateFormat)}/시간";
     }
 
     // 찬 비율만큼 #으로 채운 막대를 만든다

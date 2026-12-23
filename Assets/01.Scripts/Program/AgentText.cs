@@ -46,7 +46,7 @@ public static class AgentText
     // 소수는 두 자리까지만 표시한다
     public static string FormatDecimal(double value)
     {
-        return string.Format(CultureInfo.InvariantCulture, "{0:#,0.##}", value);
+        return TerminalFormat.Compact(value);
     }
 
     private static string GetBuildActivity(AgentWork work)

@@ -58,8 +58,8 @@ public class UpgradeText
         return text
             .Replace("{percent}", Format("{0:#,0.#}%", total * 100d))
             .Replace("{reduction}", Format("{0:#,0.#}%", reduction * 100d))
-            .Replace("{amount}", Format("{0:#,0.##}", total))
-            .Replace("{perHour}", Format("{0:#,0.##}/시간", total * SecondsPerHour));
+            .Replace("{amount}", TerminalFormat.Compact(total))
+            .Replace("{perHour}", $"{TerminalFormat.Compact(total * SecondsPerHour)}/시간");
     }
 
     // 새로 쓸 수 있는 심각도의 개당 팬 감소를 릴리스 노트까지 반영해 만든다
@@ -114,12 +114,7 @@ public class UpgradeText
             double next = _state.GetLimitAtLevel(resource.Type, level + 1);
             if (resource.LimitUpgrade == type && next > current)
             {
-                return string.Format(
-                    CultureInfo.InvariantCulture,
-                    "{0} {1:#,0.##} > {2:#,0.##}",
-                    resource.DisplayName,
-                    current,
-                    next);
+                return $"{resource.DisplayName} {TerminalFormat.Compact(current)} > {TerminalFormat.Compact(next)}";
             }
         }
 
@@ -144,14 +139,14 @@ public class UpgradeText
     private string FormatRate(ResourceType type, double perSecond)
     {
         string rate = type is ResourceType.Money or ResourceType.Code
-            ? Format("{0:+#,0.###;-#,0.###;0}/초", perSecond)
+            ? $"{TerminalFormat.Compact(perSecond, "+0.###;-0.###;0")}/초"
             : FormatPerHour(perSecond);
         return $"{_state.GetResource(type).DisplayName} {rate}";
     }
 
     private static string FormatPerHour(double perSecond)
     {
-        return Format("{0:+#,0.##;-#,0.##;0}/시간", perSecond * SecondsPerHour);
+        return $"{TerminalFormat.Compact(perSecond * SecondsPerHour, "+0.##;-0.##;0")}/시간";
     }
 
     private static string Format(string format, double value)

@@ -22,7 +22,7 @@ public class UpgradeTextTests
     [TestCase(UpgradeType.Cpu, 1, "빌드 시간 -15%", "돈 -0.02/초")]
     [TestCase(UpgradeType.Cpu, 2, "빌드 시간 -27.8%", "돈 -0.04/초")]
     [TestCase(UpgradeType.Ram, 1, "pane +1", "카페인 소모 +5%")]
-    [TestCase(UpgradeType.Hdd, 2, "코드 2,000 > 4,000", "")]
+    [TestCase(UpgradeType.Hdd, 2, "코드 2.00k > 4.00k", "")]
     [TestCase(UpgradeType.MechanicalKeyboard, 0, "코딩력 1.5 > 1.75", "")]
     [TestCase(UpgradeType.CodeReview, 1, "기술 부채 -3.6/시간", "코드 -0.2/초")]
     [TestCase(UpgradeType.EngineLicense, 1, "돈 0/초", "기술 부채 +1.8/시간")]
