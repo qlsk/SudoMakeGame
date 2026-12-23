@@ -240,6 +240,22 @@ public class SaveDataTests
         Assert.Throws<SaveDataException>(() => TextCompressor.Decompress("깨진 데이터"));
     }
 
+    [Test]
+    public void SavedAt_SurvivesJsonAndOldSaveHasNone()
+    {
+        // 저장한 시각은 UTC 그대로 돌아와야 꺼 둔 시간을 잴 수 있음
+        System.DateTime savedAt = new(2026, 12, 24, 9, 30, 15, System.DateTimeKind.Utc);
+        SaveData data = _state.Capture();
+        data.SavedAt = savedAt;
+
+        SaveData loaded = SaveJson.Deserialize(SaveJson.Serialize(data));
+        Assert.That(loaded.SavedAt, Is.Not.Null);
+        Assert.That(loaded.SavedAt.Value.ToUniversalTime(), Is.EqualTo(savedAt));
+
+        // 시각이 없던 예전 저장은 null(오프라인 진행을 적용하지 않음)
+        Assert.That(SaveJson.Deserialize("{\"version\":1}").SavedAt, Is.Null);
+    }
+
     private void StartMiniBuild(out BuildJob job)
     {
         GameScaleBalance scale = _balance.Scales[0];

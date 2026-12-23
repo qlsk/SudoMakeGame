@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 // 저장하는 게임 진행 전체(JSON으로 바꿔 PC나 Supabase에 넣음)
 // 재화, 지식, 업그레이드는 enum 이름으로 저장되므로 이미 쓴 이름은 바꾸지 않는다
@@ -8,6 +9,9 @@ public class SaveData
     public const int CurrentVersion = 1;
 
     public int Version { get; set; } = CurrentVersion;
+
+    // 저장한 시각(UTC, 시각이 없던 예전 저장이면 null). 다시 켤 때 꺼 둔 시간을 잼
+    public DateTime? SavedAt { get; set; }
 
     // README.txt를 읽었는지 여부
     public bool HasReadReadme { get; set; }

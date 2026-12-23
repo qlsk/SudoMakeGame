@@ -1,4 +1,5 @@
-﻿using UnityEngine;
+﻿using System;
+using UnityEngine;
 
 // 밸런스 데이터로 게임 상태를 만들고 매 프레임 시간을 흐르게 하는 클래스
 [DefaultExecutionOrder(-100)]
@@ -17,6 +18,9 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     // 부팅 화면에서 진행을 불러와 게임을 시작했는지 여부(시작하기 전에는 시간이 흐르지 않음)
     public bool HasStarted { get; private set; }
+
+    // 불러올 때 꺼 둔 시간만큼 적용한 진행 결과(처음 시작했거나 시각이 없던 저장이면 null)
+    public OfflineReport OfflineReport { get; private set; }
 
     protected override void Awake()
     {
@@ -51,6 +55,13 @@ public class GameManager : SingletonBehaviour<GameManager>
 
             // 불러온 암호로 단서를 다시 만듦
             FileSystem.InstallSecrets(State.Secret);
+
+            // 게임을 꺼 둔 동안의 진행을 한꺼번에 적용
+            if (data.SavedAt.HasValue)
+            {
+                double seconds = (DateTime.UtcNow - data.SavedAt.Value.ToUniversalTime()).TotalSeconds;
+                OfflineReport = OfflineProgress.Apply(State, seconds);
+            }
         }
 
         HasStarted = true;
@@ -60,6 +71,7 @@ public class GameManager : SingletonBehaviour<GameManager>
     public SaveData Capture()
     {
         SaveData data = State.Capture();
+        data.SavedAt = DateTime.UtcNow;
         data.BuildLog = TextCompressor.Compress(FileSystem.GetBuildLog());
         return data;
     }

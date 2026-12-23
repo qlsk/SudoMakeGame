@@ -1,4 +1,5 @@
-﻿using System.Diagnostics;
+﻿using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -106,6 +107,40 @@ public class OfflineProgressTests
         OfflineProgress.Apply(_state, 365d * SecondsPerDay);
 
         Assert.That(watch.Elapsed.TotalSeconds, Is.LessThan(3d));
+    }
+
+    [Test]
+    public void Text_ShowsTimeBuildsAndChanges()
+    {
+        // 외주 1레벨과 인디 빌드를 걸어 두고 10시간 뒤
+        _state.AddUpgradeLevel(UpgradeType.Outsourcing);
+        _state.Add(ResourceType.Money, 100d);
+        _state.Add(ResourceType.Code, 300d);
+        GameScaleBalance indie = _state.Balance.Scales.First(item => item.Scale == GameScale.Indie);
+        BuildJob.TryStart(_state, new BuildPlan(_state, indie, default), out _);
+
+        List<string> lines = OfflineReportText.GetLines(_state, OfflineProgress.Apply(_state, 10d * SecondsPerHour));
+
+        Assert.That(lines[0], Is.EqualTo("자리를 비운 동안 10시간이 지났습니다."));
+        Assert.That(lines, Does.Contain("  빌드 완료 1회"));
+        Assert.That(lines, Does.Contain("  패키지 +10"));
+        Assert.That(lines, Does.Contain("  에셋 +5.0 MAX"));
+        Assert.That(lines, Does.Contain("  돈 -50"));
+    }
+
+    [Test]
+    public void Text_EmptyWhenShortOrNothingChanged()
+    {
+        // 1분보다 짧으면 알리지 않음
+        Assert.That(OfflineReportText.GetLines(_state, OfflineProgress.Apply(_state, 30d)), Is.Empty);
+        Assert.That(OfflineReportText.GetLines(_state, null), Is.Empty);
+
+        // '초'로 끝나면 조사가 '가'
+        Assert.That(OfflineReportText.GetLines(_state, OfflineProgress.Apply(_state, 90d))[0], Is.EqualTo("자리를 비운 동안 1분 30초가 지났습니다."));
+
+        // 바뀐 것이 없으면 그렇다고 알림
+        List<string> lines = OfflineReportText.GetLines(_state, OfflineProgress.Apply(_state, SecondsPerHour));
+        Assert.That(lines, Is.EqualTo(new[] { "자리를 비운 동안 1시간이 지났습니다.", "  바뀐 것이 없습니다." }));
     }
 
     private static double GetChange(OfflineReport report, ResourceType type)

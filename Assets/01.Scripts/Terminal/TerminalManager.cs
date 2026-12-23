@@ -122,6 +122,10 @@ public class TerminalManager : MonoBehaviour
             _focusedPane.Session.AppendOutput(SaveManager.Instance.StartNotice);
         }
 
+        // 게임을 꺼 둔 동안의 진행 결과
+        _focusedPane.Session.AppendOutputLines(
+            OfflineReportText.GetLines(_state, GameManager.Instance.OfflineReport));
+
         // AI 업무를 보여 주는 pane
         foreach (AgentTask task in Enum.GetValues(typeof(AgentTask)))
         {
