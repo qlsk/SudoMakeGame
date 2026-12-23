@@ -27,4 +27,5 @@ public enum KnowledgeType
     DataAnalysis = 22, // 데이터 분석
     ResearchAndDevelopment = 23, // 연구개발
     GameEngine = 24, // 게임 엔진
+    IssueTracker = 25, // 이슈 트래커
 }

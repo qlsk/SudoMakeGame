@@ -519,6 +519,14 @@ MonoBehaviour:
     - _type: 9
       _amount: 30
     _effect: 0
+  - _type: 25
+    _prerequisites: 0a000000
+    _costs:
+    - _type: 10
+      _amount: 40
+    - _type: 11
+      _amount: 10
+    _effect: 0
   - _type: 19
     _prerequisites: 0a000000
     _costs:

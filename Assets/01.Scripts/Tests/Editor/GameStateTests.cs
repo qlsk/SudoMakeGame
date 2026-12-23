@@ -22,7 +22,7 @@ public class GameStateTests
     public void Balance_ContainsEveryItemInGdd()
     {
         Assert.That(_balance.Resources.Count, Is.EqualTo(20));
-        Assert.That(_balance.Knowledge.Count, Is.EqualTo(25));
+        Assert.That(_balance.Knowledge.Count, Is.EqualTo(26));
         Assert.That(_balance.Upgrades.Count, Is.EqualTo(45));
     }
 

@@ -34,6 +34,7 @@ public static class KnowledgeText
             KnowledgeType.DataAnalysis => "데이터 분석",
             KnowledgeType.ResearchAndDevelopment => "연구개발",
             KnowledgeType.GameEngine => "게임 엔진",
+            KnowledgeType.IssueTracker => "이슈 트래커",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "이름이 없는 지식입니다."),
         };
     }
@@ -71,6 +72,7 @@ public static class KnowledgeText
             KnowledgeType.DataAnalysis => "upgrade A/B 테스트 해금",
             KnowledgeType.ResearchAndDevelopment => "upgrade 연구소·특허·컴파일러 최적화 해금",
             KnowledgeType.GameEngine => "upgrade 엔진 개발·엔진 라이선스 해금",
+            KnowledgeType.IssueTracker => "debug wontfix, upgrade 릴리스 노트·버그 분류 해금",
             _ => throw new ArgumentOutOfRangeException(nameof(knowledge), knowledge.Type, "효과 설명이 없는 지식입니다."),
         };
     }
