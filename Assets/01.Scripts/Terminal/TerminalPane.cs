@@ -2,6 +2,7 @@
 using System.Text;
 using TMPro;
 using UnityEngine;
+using UnityEngine.TextCore;
 using UnityEngine.UI;
 
 // 터미널 세션 하나를 화면에 그리는 pane
@@ -10,9 +11,6 @@ public class TerminalPane : MonoBehaviour
     private const string PromptUser = "<color=#3FB950>user@sudo</color>";
     private const string PromptPathColor = "#58A6FF";
     private const string CandidateSeparator = "  ";
-
-    // 줄 높이를 잴 때 쓰는 글자
-    private const string LineSample = "가A";
 
     // 숨겨야 하는 글자 대신 그리는 폭이 없는 글자(별표와 달리 글자 수도 드러나지 않음)
     private const char HiddenCharacter = '\u200B';
@@ -330,11 +328,12 @@ public class TerminalPane : MonoBehaviour
         Session.Rows = Mathf.FloorToInt((viewport.height - noticeHeight) / MeasureLineHeight());
     }
 
-    // 한글이 섞인 줄의 높이를 잰다(한 줄과 두 줄의 높이 차이라 위아래 여백은 빠짐)
+    // 글꼴 정보로 한 줄의 높이를 구한다(한글 대체 폰트가 더 낮아서 한글이 섞여도 같음)
+    // GetPreferredValues는 견본 글자가 텍스트에 남아 화면에 그려지므로 쓰지 않음
     private float MeasureLineHeight()
     {
-        float oneLine = _outputText.GetPreferredValues(LineSample).y;
-        return _outputText.GetPreferredValues($"{LineSample}\n{LineSample}").y - oneLine;
+        FaceInfo face = _outputText.font.faceInfo;
+        return face.lineHeight * face.scale * _outputText.fontSize / face.pointSize;
     }
 
     // 연결된 세션의 이벤트 구독을 해제한다
