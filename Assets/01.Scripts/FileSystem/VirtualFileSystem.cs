@@ -19,11 +19,14 @@ public class VirtualFileSystem
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 README.txt만 있음
+        // 처음에는 루트에 README.txt와 code만 있음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
 
         // TODO: 터미널 지식을 배우면 화면 분할 안내 표시
         Root.Add(new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false)));
+
+        // TODO: README.txt를 읽으면 생기도록 해금과 연결
+        Root.Add(new VirtualFile(CodeProgram.FileName, VirtualFileType.Executable));
     }
 
     // 경로로 파일을 찾는다(없거나 숨김 파일을 볼 수 없으면 null)
