@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
@@ -162,6 +163,36 @@ public class BugTests
         Assert.That(log, Does.Contain($"{location}: Segmentation fault"));
         Assert.That(log, Does.EndWith("Build succeeded: minigame"));
         Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("함께 출시된 버그 치명 1"));
+    }
+
+    [TestCase(BugSeverity.Minor, 10, 0d, 0d, 0d)]
+    [TestCase(BugSeverity.Normal, 30, 10d, 1d, 0d)]
+    [TestCase(BugSeverity.Critical, 80, 0d, 3d, 0.05d)]
+    public void Fix_GivesRewardAfterEnoughKeys(
+        BugSeverity severity, int keys, double code, double knowHow, double codingPower)
+    {
+        int[] counts = new int[3];
+        counts[(int)severity] = 1;
+        CreateBugs(counts[0], counts[1], counts[2]);
+        Bug bug = _state.Bugs.Items[0];
+        BugFixer fixer = new(_state);
+        List<ResourceAmount> rewards = new();
+        double startPower = _state.GetAmount(ResourceType.CodingPower);
+        for (int i = 1; i < keys; i++)
+        {
+            Assert.That(fixer.Type(bug, rewards), Is.False);
+        }
+
+        Assert.That(_state.Bugs.Items.Count, Is.EqualTo(1));
+        Assert.That(fixer.Type(bug, rewards), Is.True);
+        Assert.That(_state.Bugs.Items, Is.Empty);
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(code).Within(Tolerance));
+        Assert.That(_state.GetAmount(ResourceType.KnowHow), Is.EqualTo(knowHow).Within(Tolerance));
+        Assert.That(
+            _state.GetAmount(ResourceType.CodingPower) - startPower, Is.EqualTo(codingPower).Within(Tolerance));
+
+        // 이미 고친 버그로 보상을 또 받을 수 없음
+        Assert.That(fixer.Type(bug, rewards), Is.False);
     }
 
     // 심각도별로 정해진 개수가 될 때까지 버그를 만든다
