@@ -70,6 +70,36 @@ public class UpgradeShopTests
     }
 
     [Test]
+    public void Mouse_CostsMoneyAndPackagesOnceAndResetsOnFormat()
+    {
+        // 터미널 지식으로 열리고 돈 100 + 패키지 3에 한 번만 살 수 있음
+        UpgradeBalance mouse = Find(UpgradeType.Mouse);
+        _state.AddKnowledge(KnowledgeType.Terminal);
+        Assert.That(GetUnlocked(), Has.Member(UpgradeType.Mouse));
+        Assert.That(_state.HasMouse, Is.False);
+
+        _state.Add(ResourceType.Money, 99d);
+        _state.Add(ResourceType.Package, 3d);
+        Assert.That(_shop.TryBuy(mouse), Is.False);
+
+        _state.Add(ResourceType.Money, 1d);
+        Assert.That(_shop.TryBuy(mouse), Is.True);
+        Assert.That(_state.HasMouse, Is.True);
+        Assert.That(_state.GetAmount(ResourceType.Money), Is.EqualTo(0d).Within(Tolerance));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(0d).Within(Tolerance));
+
+        // 최대 1레벨이라 더 살 수 없음
+        _state.Add(ResourceType.Money, 1000d);
+        _state.Add(ResourceType.Package, 30d);
+        Assert.That(_shop.IsMaxLevel(mouse), Is.True);
+        Assert.That(_shop.TryBuy(mouse), Is.False);
+
+        // 포맷하면 다시 사야 함
+        _state.Format();
+        Assert.That(_state.HasMouse, Is.False);
+    }
+
+    [Test]
     public void Unlock_FollowsReleaseAndKnowledge()
     {
         Assert.That(GetUnlocked(), Is.Empty);

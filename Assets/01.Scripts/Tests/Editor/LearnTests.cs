@@ -36,7 +36,7 @@ public class LearnTests
         Assert.That(screen, Does.Not.Contain("알고리즘"));
     }
 
-    [TestCase(KnowledgeType.Terminal, "pane 2개, upgrade RAM 해금")]
+    [TestCase(KnowledgeType.Terminal, "pane 2개, upgrade RAM·마우스 해금")]
     [TestCase(KnowledgeType.DataStructure, "빌드 필요 코드 -15%")]
     [TestCase(KnowledgeType.GameDesign, "upgrade 기획·사내 스터디 해금")]
     [TestCase(KnowledgeType.QualityAssurance, "debug, upgrade QA 해금")]

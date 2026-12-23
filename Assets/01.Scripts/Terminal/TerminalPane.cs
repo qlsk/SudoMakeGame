@@ -127,6 +127,15 @@ public class TerminalPane : MonoBehaviour
         _exitHint.SetActive(isVisible);
     }
 
+    // 화면 좌표가 이 pane 안에 있는지 확인한다
+    public bool Contains(Vector2 screenPoint)
+    {
+        // 오버레이 캔버스는 카메라 없이 화면 좌표를 그대로 씀
+        Canvas canvas = GetComponentInParent<Canvas>().rootCanvas;
+        Camera eventCamera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
+        return RectTransformUtility.RectangleContainsScreenPoint(RectTransform, screenPoint, eventCamera);
+    }
+
     // 활성 pane 여부를 바꾸고 테두리와 입력창에 반영한다
     public void SetFocused(bool isFocused)
     {

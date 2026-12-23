@@ -77,8 +77,10 @@ public class UpgradeProgramTests
 
         string line = OpenUpgrade().Split('\n').First(text => text.Contains("RAM"));
         Assert.That(line, Does.Contain("MAX"));
-        _session.Submit("7");
-        Assert.That(GetScreen(), Does.Contain("1부터 6 사이의 번호"));
+
+        // 터미널 지식으로 마우스도 열려 번호는 7개
+        _session.Submit("8");
+        Assert.That(GetScreen(), Does.Contain("1부터 7 사이의 번호"));
     }
 
     [Test]

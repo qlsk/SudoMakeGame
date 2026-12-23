@@ -1309,6 +1309,22 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0
+  - _type: 47
+    _displayName: "마우스"
+    _section: 5
+    _gainText: "클릭으로 pane 전환"
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 100
+    - _type: 1
+      _amount: 3
+    _costGrowth: 1
+    _maxLevel: 1
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
   - _type: 10
     _displayName: "\uBAA8\uB378 \uACBD\uB7C9\uD654"
     _section: 5

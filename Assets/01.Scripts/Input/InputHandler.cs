@@ -24,12 +24,15 @@ public class InputHandler : MonoBehaviour
     public event Action SwitchPanePreviousRequested; // Ctrl + Shift + Tab - 이전 화면으로 포커스 전환
     public event Action PageUpRequested; // PgUp - 출력을 한 화면 위로 스크롤
     public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
+    public event Action<Vector2> PointerPressed; // 마우스 왼쪽 클릭 - 클릭한 화면 위치
 
     // ↑, ↓가 마지막으로 눌려 있던 프레임
     private int _lastHistoryKeyFrame = -2;
 
     private void Update()
     {
+        HandlePointer();
+
         // 키보드가 연결되지 않았으면 처리하지 않는다
         Keyboard keyboard = Keyboard.current;
         if (keyboard == null)
@@ -47,6 +50,16 @@ public class InputHandler : MonoBehaviour
         // 프로그램을 실행한 Enter가 그 프로그램의 키 입력으로 세지 않도록 먼저 처리한다
         HandleAnyKeys(keyboard);
         HandleTerminalKeys(keyboard);
+    }
+
+    private void HandlePointer()
+    {
+        // 마우스가 있고 이번 프레임에 왼쪽 버튼을 눌렀을 때만 위치를 알린다
+        Mouse mouse = Mouse.current;
+        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        {
+            PointerPressed?.Invoke(mouse.position.ReadValue());
+        }
     }
 
     private void HandleCtrlShortcuts(Keyboard keyboard)

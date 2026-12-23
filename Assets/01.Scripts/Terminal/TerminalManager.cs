@@ -65,6 +65,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.SwitchPanePreviousRequested += SwitchPanePrevious;
         _inputHandler.PageUpRequested += PageUp;
         _inputHandler.PageDownRequested += PageDown;
+        _inputHandler.PointerPressed += FocusClickedPane;
         _state.Agents.AssignmentChanged += UpdateAgentPane;
         _state.Formatted += CloseOtherPanes;
         _state.LimitReached += NotifyLimitReached;
@@ -88,6 +89,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.SwitchPanePreviousRequested -= SwitchPanePrevious;
         _inputHandler.PageUpRequested -= PageUp;
         _inputHandler.PageDownRequested -= PageDown;
+        _inputHandler.PointerPressed -= FocusClickedPane;
         _state.Agents.AssignmentChanged -= UpdateAgentPane;
         _state.Formatted -= CloseOtherPanes;
         _state.LimitReached -= NotifyLimitReached;
@@ -400,6 +402,25 @@ public class TerminalManager : MonoBehaviour
     private void SwitchPanePrevious()
     {
         Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) - 1, -1));
+    }
+
+    // upgrade 마우스를 샀으면 클릭한 pane을 활성 pane으로 바꾼다(AI pane은 제외)
+    private void FocusClickedPane(Vector2 screenPoint)
+    {
+        if (_isBooting || !_state.HasMouse)
+        {
+            return;
+        }
+
+        // 클릭한 위치의 pane을 찾아 조작할 수 있는 pane이면 포커스
+        foreach (TerminalPane pane in _panes)
+        {
+            if (pane != _focusedPane && pane.Contains(screenPoint) && !_agentPanes.ContainsValue(pane))
+            {
+                Focus(pane);
+                return;
+            }
+        }
     }
 
     // index번째부터 화면 순서로 step만큼 돌며 AI pane이 아닌 pane을 찾는다

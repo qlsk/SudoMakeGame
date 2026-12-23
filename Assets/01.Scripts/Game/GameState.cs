@@ -124,6 +124,9 @@ public class GameState
     // 코드가 한계치까지 차서 타이핑해도 더 쌓이지 않는지 여부
     public bool IsCodeFull => GetAmount(ResourceType.Code) >= GetLimit(ResourceType.Code);
 
+    // upgrade 마우스를 사서 pane을 클릭해 활성 pane을 바꿀 수 있는지 여부
+    public bool HasMouse => GetUpgradeLevel(UpgradeType.Mouse) > 0;
+
     // 키 1번에 줄어드는 카페인(의자는 레벨마다 곱하고 RAM은 레벨마다 더함)
     public double CaffeinePerKey =>
         _balance.CaffeinePerKey
