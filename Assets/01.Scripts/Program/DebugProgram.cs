@@ -18,10 +18,11 @@ public class DebugProgram : IProgram
 
     private readonly GameState _state;
     private readonly BugFixer _fixer;
+    private readonly DebugScreen _screen;
 
-    // 명령어와 결과가 쌓이는 줄, 수정 화면의 줄, 이번에 받은 보상
+    // 명령어와 결과가 쌓이는 줄, 화면에 그릴 줄, 이번에 받은 보상
     private readonly List<string> _lines = new();
-    private readonly List<string> _fixLines = new();
+    private readonly List<string> _screenLines = new();
     private readonly List<ResourceAmount> _rewards = new();
 
     private TerminalSession _session;
@@ -29,6 +30,9 @@ public class DebugProgram : IProgram
     // 고치는 중인 버그(명령어를 받는 중이면 null)와 화면에 보이는 진행량
     private Bug _bug;
     private double _shownProgress;
+
+    // 수정 화면 아래에 보이는 안내
+    private string _fixMessage = string.Empty;
 
     // 수정이 끝나 Enter를 기다리는 중인지 여부
     private bool _isWaitingEnter;
@@ -40,13 +44,13 @@ public class DebugProgram : IProgram
     {
         _state = state;
         _fixer = new BugFixer(state);
+        _screen = new DebugScreen(state);
     }
 
     public void Start(TerminalSession session)
     {
         // 쓸 수 있는 명령어를 알려 주고 입력을 받음
         _session = session;
-        AddUsage();
         ShowPrompt();
         RefreshStatus();
     }
@@ -109,6 +113,20 @@ public class DebugProgram : IProgram
     public void Tick(float deltaTime)
     {
         RefreshStatus();
+
+        // pane 크기가 달라졌으면 상자를 새 폭에 맞춰 다시 그림
+        if (!_screen.HasSameSize(_session.Columns, _session.Rows))
+        {
+            if (_bug == null)
+            {
+                ShowLines();
+            }
+            else
+            {
+                ShowFix(_fixMessage);
+            }
+        }
+
         if (_bug == null || _isWaitingEnter)
         {
             return;
@@ -142,7 +160,6 @@ public class DebugProgram : IProgram
         if (tokens[0] != FixCommand && tokens[0] != WontfixCommand)
         {
             _lines.Add($"알 수 없는 명령어입니다: <noparse>{string.Join(" ", tokens)}</noparse>");
-            AddUsage();
             return;
         }
 
@@ -168,17 +185,6 @@ public class DebugProgram : IProgram
         }
     }
 
-    // 쓸 수 있는 명령어를 안내한다(wontfix는 배운 뒤에만)
-    private void AddUsage()
-    {
-        _lines.Add("<noparse>info bugs      버그 목록</noparse>");
-        _lines.Add("<noparse>fix <id>       타이핑해서 고치기</noparse>");
-        if (_state.HasKnowledge(KnowledgeType.IssueTracker))
-        {
-            _lines.Add("<noparse>wontfix <id>   기능이라고 하기</noparse>");
-        }
-    }
-
     // 남아 있는 버그를 모두 넣는다
     private void AddBugs()
     {
@@ -188,10 +194,7 @@ public class DebugProgram : IProgram
             return;
         }
 
-        foreach (Bug bug in _state.Bugs.Items)
-        {
-            DebugScreen.AddBug(_lines, bug, _session.Columns);
-        }
+        _screen.AddBugs(_lines, _state.Bugs.Items, _session.Columns);
     }
 
     // 버그를 기능이라고 선언하고 결과를 넣는다
@@ -233,17 +236,16 @@ public class DebugProgram : IProgram
     private void ShowFix(string message)
     {
         _shownProgress = _bug.FixProgress;
-        _fixLines.Clear();
-        DebugScreen.AddProgress(_fixLines, _bug, _session.Columns);
-        _fixLines.Add(message);
-        _session.SetScreen(_fixLines);
+        _fixMessage = message;
+        _screen.BuildFix(_screenLines, _session.Columns, _session.Rows, _bug, message);
+        _session.SetScreen(_screenLines);
     }
 
     // 지금까지의 명령어와 결과를 보이고 명령어를 입력받는다
     private void ShowPrompt()
     {
-        ShowLines();
         _session.EnableLineInput(Prompt);
+        ShowLines();
     }
 
     private void ShowLines()
@@ -254,7 +256,8 @@ public class DebugProgram : IProgram
             _lines.RemoveRange(0, _lines.Count - MaxLines);
         }
 
-        _session.SetScreen(_lines);
+        _screen.BuildPrompt(_screenLines, _session.Columns, _session.Rows, _lines);
+        _session.SetScreen(_screenLines);
     }
 
     // 버그 수가 바뀌었을 때만 상태 줄을 다시 그린다

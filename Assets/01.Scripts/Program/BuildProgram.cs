@@ -38,7 +38,10 @@ public class BuildProgram : IProgram
     private GameScaleBalance _scale;
     private int _materialIndex;
 
-    // 규모 목록 위에 보이는 결과나 안내(코드가 바뀌어 목록을 다시 그려도 남김)
+    // 재료를 묻는 화면 아래에 보이는 안내(없으면 빈 문자열)
+    private string _materialMessage = string.Empty;
+
+    // 규모 목록 아래에 보이는 결과나 안내(코드가 바뀌어 목록을 다시 그려도 남김)
     private readonly List<string> _scaleNotes = new();
 
     // 규모 목록에 표시 중인 보유 코드(소수점 버림)
@@ -48,6 +51,9 @@ public class BuildProgram : IProgram
     private BuildJob _job;
     private int _writtenLogLines;
     private string _shownStatus;
+
+    // 화면에 아직 그리지 않은 로그가 있는지 여부
+    private bool _isLogChanged;
 
     public BuildProgram(GameState state)
     {
@@ -101,6 +107,12 @@ public class BuildProgram : IProgram
     {
         if (_job == null)
         {
+            // 고르는 화면은 pane 크기가 달라졌을 때만 다시 그림
+            if (!HasSameSize())
+            {
+                RenderChoice();
+            }
+
             return;
         }
 
@@ -130,7 +142,7 @@ public class BuildProgram : IProgram
         _job = null;
     }
 
-    // 규모 목록을 보이고 번호를 입력받는다(위에 보일 결과나 안내를 먼저 _lines에 넣어 둠)
+    // 규모 목록을 보이고 번호를 입력받는다(아래에 보일 결과나 안내를 먼저 _lines에 넣어 둠)
     private void ShowScales()
     {
         // 해금된 규모만 모음
@@ -144,26 +156,19 @@ public class BuildProgram : IProgram
             }
         }
 
-        // 위에 쌓아 둔 결과나 안내를 남겨 두고 목록을 그림
+        // 아래에 보일 결과나 안내를 남겨 두고 목록을 그림
         _scaleNotes.Clear();
         _scaleNotes.AddRange(_lines);
-        _lines.Clear();
-        RenderScales();
         SetStatus(IdleStatus);
         _session.EnableLineInput("규모 번호:");
+        RenderScales();
     }
 
-    // 결과나 안내 아래에 규모 목록을 그린다(입력 중인 번호는 지우지 않음)
+    // 규모 목록과 결과나 안내를 그린다(입력 중인 번호는 지우지 않음)
     private void RenderScales()
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
-        _lines.AddRange(_scaleNotes);
-        if (_lines.Count > 0)
-        {
-            _lines.Add(string.Empty);
-        }
-
-        _screen.AddScales(_lines, _scales, _session.Columns);
+        _screen.BuildScales(_lines, _session.Columns, _session.Rows, _scales, _scaleNotes);
         _session.SetScreen(_lines);
         _lines.Clear();
     }
@@ -241,17 +246,36 @@ public class BuildProgram : IProgram
     private void ShowMaterialQuestion(string message)
     {
         ResourceType type = MaterialOrder[_materialIndex];
-        _screen.AddPlan(_lines, CreatePlan());
-        _lines.Add(string.Empty);
-        _lines.Add(GetMaterialHint(type));
-        if (message.Length > 0)
-        {
-            _lines.Add(message);
-        }
+        _materialMessage = message;
+        _session.EnableLineInput($"{GetMaterialName(type)} (0~{GetMaxMaterial(type)}):");
+        RenderMaterialQuestion();
+    }
 
+    // 지금까지 고른 계획과 묻는 재료의 설명을 그린다(입력 중인 개수는 지우지 않음)
+    private void RenderMaterialQuestion()
+    {
+        string hint = GetMaterialHint(MaterialOrder[_materialIndex]);
+        _screen.BuildPlanChoice(_lines, _session.Columns, _session.Rows, CreatePlan(), hint, _materialMessage);
         _session.SetScreen(_lines);
         _lines.Clear();
-        _session.EnableLineInput($"{GetMaterialName(type)} (0~{GetMaxMaterial(type)}):");
+    }
+
+    // 규모나 재료를 고르는 화면을 다시 그린다
+    private void RenderChoice()
+    {
+        if (_scale == null)
+        {
+            RenderScales();
+        }
+        else
+        {
+            RenderMaterialQuestion();
+        }
+    }
+
+    private bool HasSameSize()
+    {
+        return _screen.HasSameSize(_session.Columns, _session.Rows);
     }
 
     // 코드와 재료를 내고 빌드를 시작한다
@@ -284,11 +308,11 @@ public class BuildProgram : IProgram
             _logLines.Add(BuildLogText.GetLine(scale, i));
         }
 
-        ShowLog();
+        _isLogChanged = true;
         ShowProgress();
     }
 
-    // 끝난 빌드의 결과를 규모 목록 위에 보인다
+    // 끝난 빌드의 결과를 규모 목록 아래에 보인다
     private void FinishBuild()
     {
         // 막지 못한 치명 버그와 완료 표시를 로그에 남김
@@ -337,31 +361,40 @@ public class BuildProgram : IProgram
         FlushLog();
     }
 
-    // 새 로그 줄을 화면과 build.log에 함께 쓴다
+    // 새 로그 줄을 build.log에 쓰고, 화면에는 다음에 진행률을 그릴 때 함께 보인다
     private void FlushLog()
     {
         _logLines.AddRange(_newLogLines);
-        ShowLog();
+        _isLogChanged = true;
         _session.FileSystem.AppendBuildLog(_newLogLines);
     }
 
-    // 로그의 마지막 줄들만 남겨 화면에 그린다
-    private void ShowLog()
+    // 진행 막대와 로그의 마지막 줄들을 화면에 그린다
+    private void RenderLog()
     {
+        _isLogChanged = false;
         if (_logLines.Count > MaxLogLines)
         {
             _logLines.RemoveRange(0, _logLines.Count - MaxLogLines);
         }
 
-        _session.SetScreen(_logLines);
+        _screen.BuildLog(_lines, _session.Columns, _session.Rows, _job, _logLines);
+        _session.SetScreen(_lines);
+        _lines.Clear();
     }
 
-    // 진행률과 남은 시간을 상태 줄에 표시한다
+    // 진행률과 남은 시간을 상태 줄에 표시하고, 달라진 것이 있으면 화면도 다시 그린다
     private void ShowProgress()
     {
         string name = BuildScreen.GetScaleName(_job.Plan.Scale.Scale);
         int percent = (int)(_job.Progress * 100d);
-        SetStatus($"{name} {percent}%  {TerminalFormat.Duration(_job.RemainingSeconds)}");
+        string status = $"{name} {percent}%  {TerminalFormat.Duration(_job.RemainingSeconds)}";
+        if (status != _shownStatus || _isLogChanged || !HasSameSize())
+        {
+            RenderLog();
+        }
+
+        SetStatus(status);
     }
 
     // 내용이 바뀌었을 때만 상태 줄을 다시 그린다

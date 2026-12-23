@@ -18,6 +18,9 @@ public class SourceWriter
 
     public IReadOnlyList<string> Lines => _lines;
 
+    // 화면에 남은 첫 줄의 줄 번호(오래된 줄이 지워질 때마다 커짐)
+    public int FirstLineNumber { get; private set; } = 1;
+
     // 소스 코드를 글자 수만큼 이어 쓴다
     public void Write(int characterCount)
     {
@@ -56,6 +59,7 @@ public class SourceWriter
         if (_lines.Count > MaxLines)
         {
             _lines.RemoveAt(0);
+            FirstLineNumber++;
         }
     }
 

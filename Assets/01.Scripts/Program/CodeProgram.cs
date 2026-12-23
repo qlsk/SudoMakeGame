@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 아무 키나 누르면 소스 코드가 자동으로 써지고 코드 재화를 얻는 프로그램
@@ -11,6 +12,10 @@ public class CodeProgram : IProgram
 
     // 화면에 보이는 소스 코드
     private readonly SourceWriter _source = new();
+    private readonly CodeScreen _screen = new();
+
+    // 화면 줄을 만들 때 재사용하는 목록
+    private readonly List<string> _lines = new();
 
     // 모든 프로그램이 함께 쓰는 게임 상태
     private readonly GameState _state;
@@ -30,7 +35,7 @@ public class CodeProgram : IProgram
     {
         // 커서만 있는 첫 화면과 상태 줄 표시
         _session = session;
-        _session.SetScreen(_source.Lines);
+        Render();
         ShowStatus();
 
         // 다른 pane이나 업그레이드로 코드가 바뀌어도 그때만 상태 줄을 다시 그림
@@ -49,7 +54,7 @@ public class CodeProgram : IProgram
         // 코드를 얻고 화면에 소스를 이어 씀
         _state.WriteCode();
         _source.Write(CharactersPerKey);
-        _session.SetScreen(_source.Lines);
+        Render();
     }
 
     public void HandleLine(string line)
@@ -59,13 +64,24 @@ public class CodeProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 상태 줄은 코드가 바뀔 때 알림을 받아 갱신함
+        // 상태 줄은 코드가 바뀔 때 알림을 받아 갱신하고, 화면은 pane 크기가 달라졌을 때만 다시 그림
+        if (!_screen.HasSameSize(_session.Columns, _session.Rows))
+        {
+            Render();
+        }
     }
 
     public void Interrupt()
     {
         // 끝난 화면이 알림을 계속 받지 않게 함
         _state.ResourceChanged -= OnResourceChanged;
+    }
+
+    // 지금까지 써진 소스로 화면을 그린다
+    private void Render()
+    {
+        _screen.Build(_lines, _session.Columns, _session.Rows, _source);
+        _session.SetScreen(_lines);
     }
 
     // 코드의 양이나 한계치가 바뀌었고 보이는 값(소수점 버림)이 달라졌을 때만 상태 줄을 다시 그린다
