@@ -44,6 +44,9 @@ public class GameState
     // README.txt를 읽었는지 여부(code의 해금 조건)
     public bool HasReadReadme { get; private set; }
 
+    // 빌드로 쌓였지만 다음 배포 때 받을 평판(품질이 낮으면 음수)
+    public double PendingReputation { get; private set; }
+
     // 이번 부팅에서 끝낸 빌드와 배포 횟수
     public int BuildCount { get; private set; }
     public int ReleaseCount { get; private set; }
@@ -204,6 +207,28 @@ public class GameState
         }
 
         return true;
+    }
+
+    // 냈던 비용을 돌려준다(새로 얻은 것이 아니므로 누적 코드에는 더하지 않고, 한계치까지만 돌려받음)
+    public void Refund(IReadOnlyList<ResourceAmount> costs)
+    {
+        foreach (ResourceAmount cost in costs)
+        {
+            _amounts[(int)cost.Type] = Math.Min(GetAmount(cost.Type) + cost.Amount, GetLimit(cost.Type));
+            UpdateLimitState(cost.Type);
+        }
+    }
+
+    // 다음 배포 때 받을 평판을 쌓는다
+    public void AddPendingReputation(double amount)
+    {
+        PendingReputation += amount;
+    }
+
+    // 기술 부채를 갚는다(0 아래로는 내려가지 않음)
+    public void PayTechnicalDebt(double amount)
+    {
+        ApplyChange(ResourceType.TechnicalDebt, 0d, amount);
     }
 
     public bool HasKnowledge(KnowledgeType type)

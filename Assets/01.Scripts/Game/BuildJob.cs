@@ -1,0 +1,75 @@
+﻿using System;
+
+// 시작한 빌드 하나의 진행 시간을 재고, 끝나면 보상을 주고 중단하면 재료를 돌려주는 클래스
+public class BuildJob
+{
+    private readonly GameState _state;
+
+    // 시작할 때 정해진 비용, 시간, 결과(빌드 중에 상태가 바뀌어도 그대로)
+    public BuildPlan Plan { get; }
+
+    // 시작한 뒤 흐른 시간(초)
+    public double ElapsedSeconds { get; private set; }
+
+    // 보상까지 받았는지 여부
+    public bool IsCompleted { get; private set; }
+
+    // 보관 한계치 안에서 실제로 받은 패키지
+    public double GainedPackages { get; private set; }
+
+    // 진행률(0~1)
+    public double Progress => Plan.Seconds > 0d ? Math.Min(1d, ElapsedSeconds / Plan.Seconds) : 1d;
+
+    public double RemainingSeconds => Math.Max(0d, Plan.Seconds - ElapsedSeconds);
+
+    private BuildJob(GameState state, BuildPlan plan)
+    {
+        _state = state;
+        Plan = plan;
+    }
+
+    // 코드와 재료를 내고 빌드를 시작한다(모자라면 아무것도 내지 않고 false)
+    public static bool TryStart(GameState state, BuildPlan plan, out BuildJob job)
+    {
+        job = state.TrySpend(plan.Costs) ? new BuildJob(state, plan) : null;
+        return job != null;
+    }
+
+    // 흐른 시간만큼 진행하고, 다 되면 보상을 준다
+    public void Tick(double deltaTime)
+    {
+        if (IsCompleted)
+        {
+            return;
+        }
+
+        ElapsedSeconds += deltaTime;
+        if (ElapsedSeconds >= Plan.Seconds)
+        {
+            Complete();
+        }
+    }
+
+    // 빌드를 중단하고 낸 코드와 재료를 돌려준다
+    public void Cancel()
+    {
+        if (!IsCompleted)
+        {
+            _state.Refund(Plan.Costs);
+        }
+    }
+
+    // 패키지와 노하우를 주고, 평판은 다음 배포 때 받도록 쌓아 둔다
+    private void Complete()
+    {
+        IsCompleted = true;
+        GainedPackages = _state.Add(ResourceType.Package, Plan.Packages);
+        _state.Add(ResourceType.KnowHow, Plan.KnowHow);
+        _state.AddPendingReputation(Plan.Reputation);
+        _state.RecordBuild();
+
+        // 넣은 모듈로 기술 부채를 갚은 뒤 빌드 캐시의 부채를 더함
+        _state.PayTechnicalDebt(Plan.DebtReduction);
+        _state.Add(ResourceType.TechnicalDebt, Plan.DebtIncrease);
+    }
+}
