@@ -271,6 +271,15 @@ public class TerminalSession
         ExitProgram();
     }
 
+    // 실행 중인 프로그램의 모드를 바꾼다(모드가 없는 프로그램이면 아무것도 하지 않음)
+    public void SwitchProgramMode()
+    {
+        if (CurrentProgram is IModeProgram program)
+        {
+            program.SwitchMode();
+        }
+    }
+
     // 프로그램 화면을 통째로 바꾼다
     public void SetScreen(IEnumerable<string> lines)
     {

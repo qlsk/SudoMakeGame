@@ -17,6 +17,7 @@ public class InputHandler : MonoBehaviour
     public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
     public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
     public event Action InterruptRequested; // Ctrl + X - 실행 중인 프로그램 중단
+    public event Action SwitchModeRequested; // Ctrl + Q - 실행 중인 프로그램의 모드 전환
     public event Action CopyRequested; // Ctrl + C - 선택한 출력 복사
     public event Action AddPaneRequested; // Ctrl + T - 화면 추가
     public event Action ClosePaneRequested; // Ctrl + W - 화면 제거
@@ -92,6 +93,11 @@ public class InputHandler : MonoBehaviour
         if (keyboard.xKey.wasPressedThisFrame)
         {
             InterruptRequested?.Invoke();
+        }
+
+        if (keyboard.qKey.wasPressedThisFrame)
+        {
+            SwitchModeRequested?.Invoke();
         }
 
         if (keyboard.cKey.wasPressedThisFrame)

@@ -2,6 +2,7 @@
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
 // learn이 배울 수 있는 지식만 보이고, 비용을 내고 배우면 효과가 붙는지 확인하는 테스트
 public class LearnTests
@@ -32,7 +33,7 @@ public class LearnTests
         string screen = OpenLearn();
         Assert.That(screen, Does.Not.Contain("배운 지식"));
         Assert.That(screen, Does.Contain("[1] 터미널 지식").And.Contain("[4] 자료구조"));
-        Assert.That(screen, Does.Contain("코드 50 + 돈 10"));
+        Assert.That(screen, Does.Not.Contain("코드 50"));
         Assert.That(screen, Does.Not.Contain("알고리즘"));
     }
 
@@ -62,11 +63,11 @@ public class LearnTests
         AssertAmount(ResourceType.Money, 10d);
         Assert.That(_state.CodePerKey, Is.EqualTo(codePerKey * 2d).Within(Tolerance));
 
-        // 화면을 바로 다시 그리고 다음 지식이 가지로 나타남
+        // 화면을 바로 다시 그리고 다음 지식이 들여쓰기 없이 목록에 나타남
         string screen = GetScreen();
         Assert.That(screen, Does.Contain("학습 완료: 코딩 능력"));
         Assert.That(screen, Does.Contain("[v] 코딩 능력"));
-        Assert.That(screen, Does.Contain("+-[2] 딥 워크"));
+        Assert.That(screen, Does.Contain("\n  [4] 딥 워크"));
         Assert.That(_session.IsLineInputEnabled, Is.True);
     }
 
@@ -79,7 +80,100 @@ public class LearnTests
 
         Assert.That(_state.HasKnowledge(KnowledgeType.Terminal), Is.False);
         AssertAmount(ResourceType.Code, 100d);
-        Assert.That(GetScreen(), Does.Contain("재화가 부족합니다: 돈").And.Contain("돈 부족"));
+        Assert.That(GetScreen(), Does.Contain("재화가 부족합니다: 돈"));
+    }
+
+    [Test]
+    public void List_ColorsItemsByState()
+    {
+        // 배운 것은 초록색, 살 수 있으면 흰색, 재화가 모자라면 회색
+        _state.AddKnowledge(KnowledgeType.DataStructure);
+        _state.Add(ResourceType.Code, 300d);
+        OpenLearn();
+        Assert.That(GetLine("자료구조"), Does.Contain("<color=#3FB950>[v]"));
+        Assert.That(GetLine("게임 디자인"), Does.Contain("<color=#FFFFFF>["));
+        Assert.That(GetLine("터미널 지식"), Does.Contain("<color=#6E7681>["));
+
+        // 알고리즘의 코드 3,000은 처음 한계치보다 커서 빨간색이고, HDD로 늘리면 회색
+        Assert.That(GetLine("알고리즘"), Does.Contain("<color=#F85149>["));
+        SubmitChoice("알고리즘");
+        Assert.That(GetScreen(), Does.Contain("용량이 부족합니다: 코드"));
+        _state.AddUpgradeLevel(UpgradeType.Hdd);
+        _state.AddUpgradeLevel(UpgradeType.Hdd);
+        _state.AddUpgradeLevel(UpgradeType.Hdd);
+        _session.Tick(0.2f);
+        Assert.That(GetLine("알고리즘"), Does.Contain("<color=#6E7681>["));
+    }
+
+    [Test]
+    public void DetailMode_ArrowsMoveAndShowDetail()
+    {
+        OpenLearn();
+        Assert.That(_session.StatusText, Is.EqualTo("learn  0 / 27  Ctrl + Q 모드 전환"));
+        _session.SwitchProgramMode();
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Assert.That(GetScreen(), Does.Contain("> [1] 터미널 지식"));
+        Assert.That(GetDetail(), Does.Contain("재화 부족: 코드, 돈").And.Contain("코드 50 + 돈 10")
+            .And.Contain("pane 2개"));
+
+        // 맨 위에서 ↑를 눌러도 그대로이고, ↓는 한 칸씩 내려가 끝에서 멈춤
+        _session.HandleKey(Key.UpArrow);
+        Assert.That(GetScreen(), Does.Contain("> [1] 터미널 지식"));
+        _session.HandleKey(Key.DownArrow);
+        Assert.That(GetScreen(), Does.Contain("> [2] 코딩 능력"));
+        Assert.That(GetDetail(), Does.Contain("키당 코드 ×2").And.Not.Contain("pane 2개"));
+        for (int i = 0; i < 10; i++)
+        {
+            _session.HandleKey(Key.DownArrow);
+        }
+
+        Assert.That(GetScreen(), Does.Contain("> [4] 자료구조"));
+
+        // 상세 보기에서는 배울 수 없고, 다시 바꾸면 번호로 배움
+        _state.Add(ResourceType.Code, 300d);
+        _session.Submit("3");
+        Assert.That(_state.HasKnowledge(KnowledgeType.GameDesign), Is.False);
+        _session.SwitchProgramMode();
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(GetScreen(), Does.Not.Contain("> ["));
+        _session.Submit("3");
+        Assert.That(_state.HasKnowledge(KnowledgeType.GameDesign), Is.True);
+    }
+
+    [Test]
+    public void SwitchMode_WithoutModeProgram_DoesNothing()
+    {
+        // 셸에서 눌러도 오류 없이 무시함
+        _session.SwitchProgramMode();
+        Assert.That(_session.IsProgramRunning, Is.False);
+    }
+
+    [Test]
+    public void DetailMode_SmallPane_KeepsSelectionAndDetailVisible()
+    {
+        // 26개를 모두 배워 목록이 화면보다 길어도 고른 지식과 상세 내용이 한 화면에 들어감
+        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
+        {
+            _state.AddKnowledge(knowledge.Type);
+        }
+
+        _session.Columns = 34;
+        _session.Rows = 16;
+        OpenLearn();
+        Assert.That(_session.StatusText, Is.EqualTo("Ctrl+Q 모드 전환"));
+        _session.SwitchProgramMode();
+        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
+        {
+            Assert.That(GetScreen(), Does.Contain($"> [v] {knowledge.DisplayName}\n"));
+            Assert.That(GetDetail(), Does.Contain("해금 완료"));
+            Assert.That(_session.ScreenLines.Count, Is.LessThanOrEqualTo(16));
+            foreach (string line in GetScreen().Split('\n'))
+            {
+                Assert.That(MeasureLine(line), Is.LessThanOrEqualTo(34), line);
+            }
+
+            _session.HandleKey(Key.DownArrow);
+        }
     }
 
     [TestCase("0")]
@@ -133,13 +227,13 @@ public class LearnTests
     [Test]
     public void Tick_RefreshesAffordableCosts()
     {
-        // 재화 값은 위에 보이지 않고, 살 수 있게 되면 부족 안내가 사라짐
+        // 재화 값은 위에 보이지 않고, 살 수 있게 되면 회색에서 흰색으로 바뀜
         OpenLearn();
-        Assert.That(GetLine("터미널 지식"), Does.Contain("부족"));
+        Assert.That(GetLine("터미널 지식"), Does.Contain("#6E7681"));
         _state.Add(ResourceType.Code, 123d);
         _state.Add(ResourceType.Money, 10d);
         _session.Tick(0.2f);
-        Assert.That(GetLine("터미널 지식"), Does.Not.Contain("부족"));
+        Assert.That(GetLine("터미널 지식"), Does.Contain("#FFFFFF"));
         Assert.That(GetScreen(), Does.Not.Contain("코드 123"));
     }
 
@@ -165,7 +259,7 @@ public class LearnTests
     [Test]
     public void AllKnowledge_CanBeLearnedInOrder()
     {
-        // 보이는 순서대로 배워 나가면 모든 지식이 트리에 나타남
+        // 보이는 순서대로 배워 나가면 모든 지식이 목록에 나타남
         UnlockRules rules = new(_state);
         while (_state.Balance.Knowledge.FirstOrDefault(item =>
             !_state.HasKnowledge(item.Type) && rules.IsKnowledgeUnlocked(item)) is { } next)
@@ -220,6 +314,13 @@ public class LearnTests
     private string GetLine(string text)
     {
         return _session.ScreenLines.First(line => line.Contains(text));
+    }
+
+    // 마지막 구분선 아래의 상세 내용을 돌려준다
+    private string GetDetail()
+    {
+        string screen = Regex.Replace(GetScreen(), "<pos=[^>]*>", " ");
+        return screen.Substring(screen.LastIndexOf('=') + 1);
     }
 
     private string OpenLearn()
