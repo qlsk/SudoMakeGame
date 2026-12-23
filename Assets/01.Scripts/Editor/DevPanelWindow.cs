@@ -158,7 +158,6 @@ public class DevPanelWindow : EditorWindow
             }
         }
 
-        EditorGUILayout.HelpBox("ai와 format은 아직 프로그램이 없어 파일만 나타납니다.", MessageType.None);
     }
 
     // 재화별 현재 양과 한계치, 증감 버튼
