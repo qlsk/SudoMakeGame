@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 // 해금된 업그레이드를 종류별 상자로 나눈 상점 표로 upgrade 화면의 줄을 만드는 클래스
 public class UpgradeScreen
@@ -7,8 +6,7 @@ public class UpgradeScreen
     // 이득, 패널티, 비용을 한 줄에 놓는 표의 폭(테두리 포함)
     private const int FrameColumns = 140;
 
-    // 표에서 번호, 이름, 레벨, 이득, 패널티, 비용이 시작하는 칸
-    private const int NumberColumn = 2;
+    // 표에서 이름, 레벨, 이득, 패널티, 비용이 시작하는 칸
     private const int NameColumn = 7;
     private const int LevelColumn = 27;
     private const int GainColumn = 35;
@@ -20,8 +18,8 @@ public class UpgradeScreen
     private const int CompactCostColumn = 32;
     private const int CompactDetailColumn = 5;
 
-    // 아스키 아트를 넣을 수 있는 최소 폭
-    private const int ArtColumns = 64;
+    // 표가 들어가지 않아도 비용을 이름 옆에 놓을 수 있는 최소 폭
+    private const int SideCostColumns = 64;
 
     private const string TitleColor = "#E3B341";
     private const string GainColor = "#3FB950";
@@ -43,6 +41,7 @@ public class UpgradeScreen
     // 상자의 제목(UpgradeSection 순서)
     private static readonly string[] SectionTitles = { "능력치", "생산", "판매", "연구", "개발 방식", "장비", "한계치" };
 
+    private readonly ScreenFrame _frame = new("upgrade", Art, TitleColor, FrameColumns, FrameColumns);
     private readonly GameState _state;
     private readonly UnlockRules _rules;
     private readonly UpgradeShop _shop;
@@ -59,8 +58,6 @@ public class UpgradeScreen
     // 마지막으로 만든 화면에서 고를 수 있는 업그레이드(번호 순서)
     public IReadOnlyList<UpgradeBalance> Choices => _choices;
 
-    private bool IsWide => _columns >= FrameColumns;
-
     public UpgradeScreen(GameState state)
     {
         _state = state;
@@ -75,36 +72,21 @@ public class UpgradeScreen
     {
         _lines = lines;
         _columns = columns;
-        _lines.Clear();
+        _frame.Begin(lines, columns, 0);
         _choices.Clear();
 
-        AddHeader();
+        // 재화 값은 stats에서 보므로 이름만 넣음
+        _frame.AddHeader();
         for (int i = 0; i < SectionTitles.Length; i++)
         {
             AddSection((UpgradeSection)i, SectionTitles[i]);
         }
 
         // 마지막 상자를 닫고 안내를 넣음
-        AddBorder(string.Empty);
+        _frame.AddBorder();
         if (message.Length > 0)
         {
             _lines.Add(message);
-        }
-    }
-
-    // 이름을 넣는다(재화 값은 stats에서 봄)
-    private void AddHeader()
-    {
-        // 좁으면 이름만 한 줄로 표시
-        if (_columns < ArtColumns)
-        {
-            _lines.Add(Colorize("upgrade", TitleColor));
-            return;
-        }
-
-        foreach (string art in Art)
-        {
-            _lines.Add(Colorize(art, TitleColor));
         }
     }
 
@@ -122,7 +104,7 @@ public class UpgradeScreen
             // 첫 항목 앞에만 제목을 넣음(위 상자의 아래 테두리를 겸함)
             if (!hasTitle)
             {
-                AddBorder(title);
+                _frame.AddBorder(title);
                 hasTitle = true;
             }
 
@@ -153,13 +135,13 @@ public class UpgradeScreen
         string level = Dim($"Lv.{_state.GetUpgradeLevel(upgrade.Type)}", isDim);
         ColoredText gain = new(_text.GetGain(upgrade), isDim ? DimColor : GainColor);
         ColoredText penalty = new(_text.GetPenalty(upgrade), isDim ? DimColor : PenaltyColor);
-        if (IsWide)
+        if (_frame.IsCompact)
         {
-            AddWide($"{number}{At(NameColumn)}{name}{At(LevelColumn)}{level}", gain, penalty, costParts);
+            AddCompact($"{number}{At(CompactDetailColumn)}{name}{At(CompactLevelColumn)}{level}", gain, penalty, costParts);
         }
         else
         {
-            AddCompact($"{number}{At(CompactDetailColumn)}{name}{At(CompactLevelColumn)}{level}", gain, penalty, costParts);
+            AddWide($"{number}{At(NameColumn)}{name}{At(LevelColumn)}{level}", gain, penalty, costParts);
         }
     }
 
@@ -170,7 +152,7 @@ public class UpgradeScreen
         int costColumns = FrameColumns - 1 - CostColumn;
         foreach (string row in TerminalLayout.Wrap(costs, costColumns, CostText.Separator))
         {
-            AddFramed($"{head}{At(CostColumn)}{row}");
+            _frame.AddFramed($"{head}{At(CostColumn)}{row}");
             head = string.Empty;
         }
     }
@@ -181,7 +163,7 @@ public class UpgradeScreen
         // 폭이 되면 비용을 이름 옆에, 안 되면 다음 줄에 놓음
         int costColumn = CompactDetailColumn;
         string head = title;
-        if (_columns >= ArtColumns)
+        if (_columns >= SideCostColumns)
         {
             costColumn = CompactCostColumn;
         }
@@ -208,28 +190,6 @@ public class UpgradeScreen
         {
             _lines.Add($"{At(CompactDetailColumn)}{row}");
         }
-    }
-
-    // 가로 테두리를 넣는다(제목이 있으면 왼쪽에 끼워 넣음)
-    private void AddBorder(string title)
-    {
-        // 제목이 있으면 한 칸 띄우고 다음 칸부터 선을 이어 그림
-        int columns = Math.Min(_columns, FrameColumns);
-        int start = 1;
-        string head = "+";
-        if (title.Length > 0)
-        {
-            start = TerminalColumns.Measure($"+- {title}") + 1;
-            head = $"+- {Colorize(title, TitleColor)}{At(start)}";
-        }
-
-        _lines.Add($"{head}{new string('-', Math.Max(0, columns - 1 - start))}+");
-    }
-
-    // 좌우 테두리 사이에 내용을 넣는다
-    private void AddFramed(string content)
-    {
-        _lines.Add($"|{At(NumberColumn)}{content}{At(FrameColumns - 1)}|");
     }
 
     private static string At(int column)

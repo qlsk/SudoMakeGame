@@ -1,13 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
 // 배운 지식과 배울 수 있는 지식을 선으로 이은 트리로 learn 화면의 줄을 만드는 클래스
 public class LearnScreen
 {
-    // 구분선의 최대 폭과, 비용을 이름 옆에 놓을 수 있는 최소 폭, 아스키 아트를 넣을 수 있는 최소 폭
+    // 구분선의 최대 폭과, 비용을 이름 옆에 놓을 수 있는 최소 폭, 항목 사이를 띄울 수 있는 최소 폭
     private const int MaxRuleColumns = 110;
     private const int SideCostColumns = 110;
-    private const int ArtColumns = 64;
+    private const int SpacedColumns = 64;
 
     // 이름 옆 비용이 시작하는 칸
     private const int CostColumn = 34;
@@ -29,6 +28,7 @@ public class LearnScreen
         "|_\\___\\__,_|_| |_||_|",
     };
 
+    private readonly ScreenFrame _frame = new("learn", Art, TitleColor, MaxRuleColumns);
     private readonly GameState _state;
     private readonly UnlockRules _rules;
     private readonly CostText _costText;
@@ -70,43 +70,25 @@ public class LearnScreen
     {
         _lines = lines;
         _columns = columns;
-        _lines.Clear();
+        _frame.Begin(lines, columns, 0);
         _choices.Clear();
 
-        // 트리를 먼저 만들어야 배울 수 있는 지식을 알 수 있으므로 머리글은 나중에 앞에 끼움
+        // 트리를 먼저 만들어야 배울 수 있는 지식을 알 수 있으므로 머리글은 나중에 앞에 끼움(재화 값과 배운 지식 수는 stats와 상태 줄에서 봄)
         AddTree();
 
         List<string> tree = new(_lines);
         _lines.Clear();
-        AddHeader();
+        _frame.AddHeader();
+        _frame.AddRule();
         _lines.AddRange(tree);
 
         // 아래 구분선과 안내
         _lines.Add(string.Empty);
-        AddRule();
+        _frame.AddRule();
         if (message.Length > 0)
         {
             _lines.Add(message);
         }
-    }
-
-    // 이름을 넣는다(재화 값과 배운 지식 수는 stats와 상태 줄에서 봄)
-    private void AddHeader()
-    {
-        // 좁으면 이름만 한 줄로 표시
-        if (_columns < ArtColumns)
-        {
-            _lines.Add(Colorize("learn", TitleColor));
-        }
-        else
-        {
-            foreach (string art in Art)
-            {
-                _lines.Add(Colorize(art, TitleColor));
-            }
-        }
-
-        AddRule();
     }
 
     // 선행 지식이 없는 지식부터 아래 가지까지 트리로 넣는다
@@ -122,7 +104,7 @@ public class LearnScreen
 
             // 여러 줄인 항목은 앞뒤를 한 줄씩 띄움
             bool isTall = _lines.Count - start > 1;
-            if (i > 0 && (isTall || wasTall) && _columns >= ArtColumns)
+            if (i > 0 && (isTall || wasTall) && _columns >= SpacedColumns)
             {
                 _lines.Insert(start, string.Empty);
             }
@@ -221,12 +203,6 @@ public class LearnScreen
             _lines.Add($"{head}{TerminalColumns.At(column)}{row}");
             head = nextHead;
         }
-    }
-
-    // 폭에 맞는 구분선을 넣는다
-    private void AddRule()
-    {
-        _lines.Add(new string('=', Math.Max(1, Math.Min(_columns, MaxRuleColumns))));
     }
 
     private static string Colorize(string text, string color)
