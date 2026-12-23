@@ -189,6 +189,15 @@ public class TerminalSession
         }
     }
 
+    // ↑, ↓를 누르고 있을 때 고른 항목을 옮긴다(code처럼 키를 세는 프로그램에는 전달하지 않음)
+    public void RepeatSelection(int direction)
+    {
+        if (CurrentProgram is ISelectionProgram program)
+        {
+            program.MoveSelection(direction);
+        }
+    }
+
     // 실행 중인 프로그램에 흐른 시간을 전달하고, 시간이 다 된 공지를 지운다
     public void Tick(float deltaTime)
     {

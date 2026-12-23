@@ -2,7 +2,7 @@
 using UnityEngine.InputSystem;
 
 // 지식 목록을 보여 주고 방향키로 고른 지식을 Enter로 배우는 프로그램
-public class LearnProgram : IProgram
+public class LearnProgram : IProgram, ISelectionProgram
 {
     // 재화 값을 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
@@ -46,10 +46,10 @@ public class LearnProgram : IProgram
         switch (key)
         {
             case Key.UpArrow:
-                Move(-1);
+                MoveSelection(-1);
                 break;
             case Key.DownArrow:
-                Move(1);
+                MoveSelection(1);
                 break;
             case Key.Enter:
             case Key.NumpadEnter:
@@ -81,7 +81,7 @@ public class LearnProgram : IProgram
     }
 
     // 고른 지식을 옮기고 지난 안내를 지운다
-    private void Move(int direction)
+    public void MoveSelection(int direction)
     {
         _message = string.Empty;
         _screen.MoveSelection(direction);

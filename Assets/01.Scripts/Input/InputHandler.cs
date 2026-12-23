@@ -13,6 +13,7 @@ public class InputHandler : MonoBehaviour
     public event Action AutoCompleteRequested; // Tab - 자동 완성
     public event Action HistoryPreviousRequested; // ↑ - 이전 명령어
     public event Action HistoryNextRequested; // ↓ - 다음 명령어
+    public event Action<int> SelectionRepeated; // ↑, ↓를 누르고 있는 동안 반복 - 위 -1, 아래 1
     public event Action HistoryKeyHeld; // ↑, ↓를 누르는 동안과 뗀 다음 프레임까지 매 프레임
     public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
     public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
@@ -26,6 +27,9 @@ public class InputHandler : MonoBehaviour
     public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
     public event Action<Vector2> PointerPressed; // 마우스 왼쪽 클릭 - 클릭한 화면 위치
     public event Action<Vector2, float> PointerScrolled; // 마우스 휠 - 포인터의 화면 위치와 굴린 칸 수(위로 굴리면 +)
+
+    // ↑, ↓를 누르고 있을 때 반복할 때를 정함
+    private readonly KeyRepeater _selectionRepeater = new();
 
     // ↑, ↓가 마지막으로 눌려 있던 프레임
     private int _lastHistoryKeyFrame = -2;
@@ -44,6 +48,7 @@ public class InputHandler : MonoBehaviour
         // Ctrl 조합은 단축키로만 처리하고 일반 키 입력으로 넘기지 않는다
         if (keyboard.ctrlKey.isPressed)
         {
+            _selectionRepeater.Tick(0, 0f);
             HandleCtrlShortcuts(keyboard);
             return;
         }
@@ -51,6 +56,17 @@ public class InputHandler : MonoBehaviour
         // 프로그램을 실행한 Enter가 그 프로그램의 키 입력으로 세지 않도록 먼저 처리한다
         HandleAnyKeys(keyboard);
         HandleTerminalKeys(keyboard);
+        HandleSelectionRepeat(keyboard);
+    }
+
+    // ↑, ↓를 누르고 있으면 일정한 간격으로 알린다(둘 다 누르면 움직이지 않음)
+    private void HandleSelectionRepeat(Keyboard keyboard)
+    {
+        int direction = (keyboard.downArrowKey.isPressed ? 1 : 0) - (keyboard.upArrowKey.isPressed ? 1 : 0);
+        if (_selectionRepeater.Tick(direction, Time.unscaledDeltaTime))
+        {
+            SelectionRepeated?.Invoke(direction);
+        }
     }
 
     private void HandlePointer()

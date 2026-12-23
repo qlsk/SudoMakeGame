@@ -2,7 +2,7 @@
 using UnityEngine.InputSystem;
 
 // 상점 표를 보여 주고 방향키로 고른 업그레이드를 Enter로 사는 프로그램
-public class UpgradeProgram : IProgram
+public class UpgradeProgram : IProgram, ISelectionProgram
 {
     // 재화 값을 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
@@ -48,10 +48,10 @@ public class UpgradeProgram : IProgram
         switch (key)
         {
             case Key.UpArrow:
-                Move(-1);
+                MoveSelection(-1);
                 break;
             case Key.DownArrow:
-                Move(1);
+                MoveSelection(1);
                 break;
             case Key.Enter:
             case Key.NumpadEnter:
@@ -83,7 +83,7 @@ public class UpgradeProgram : IProgram
     }
 
     // 고른 업그레이드를 옮기고 지난 안내를 지운다
-    private void Move(int direction)
+    public void MoveSelection(int direction)
     {
         _message = string.Empty;
         _screen.MoveSelection(direction);

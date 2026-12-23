@@ -57,6 +57,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AutoCompleteRequested += AutoComplete;
         _inputHandler.HistoryPreviousRequested += ShowPreviousCommand;
         _inputHandler.HistoryNextRequested += ShowNextCommand;
+        _inputHandler.SelectionRepeated += RepeatSelection;
         _inputHandler.HistoryKeyHeld += KeepCaretAtEnd;
         _inputHandler.ClearLineRequested += ClearLine;
         _inputHandler.ClearScreenRequested += ClearScreen;
@@ -82,6 +83,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AutoCompleteRequested -= AutoComplete;
         _inputHandler.HistoryPreviousRequested -= ShowPreviousCommand;
         _inputHandler.HistoryNextRequested -= ShowNextCommand;
+        _inputHandler.SelectionRepeated -= RepeatSelection;
         _inputHandler.HistoryKeyHeld -= KeepCaretAtEnd;
         _inputHandler.ClearLineRequested -= ClearLine;
         _inputHandler.ClearScreenRequested -= ClearScreen;
@@ -219,6 +221,12 @@ public class TerminalManager : MonoBehaviour
     private void ShowNextCommand()
     {
         _focusedPane.ShowNextCommand();
+    }
+
+    // ↑, ↓를 누르고 있으면 활성 pane의 프로그램에서 고른 항목을 계속 옮긴다
+    private void RepeatSelection(int direction)
+    {
+        _focusedPane.Session.RepeatSelection(direction);
     }
 
     // ↑, ↓를 누르는 동안 활성 pane의 캐럿을 줄 끝에 유지한다
