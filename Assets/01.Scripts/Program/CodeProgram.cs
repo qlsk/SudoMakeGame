@@ -16,6 +16,9 @@ public class CodeProgram : IProgram
 
     private const string Cursor = "_";
 
+    // TODO: 재화와 연결해 실제 코드량 표시
+    private const string StatusText = "코드 0";
+
     // 화면에 보이는 줄(마지막 줄은 쓰는 중인 줄)
     private readonly List<string> _lines = new() { Cursor };
 
@@ -27,9 +30,10 @@ public class CodeProgram : IProgram
 
     public void Start(TerminalSession session)
     {
-        // 커서만 있는 첫 화면 표시
+        // 커서만 있는 첫 화면과 상태 줄 표시
         _session = session;
         _session.SetScreen(_lines);
+        _session.SetStatus(StatusText);
     }
 
     public void HandleKey(Key key)

@@ -16,6 +16,9 @@ public class TerminalSession
     // 프로그램이 시작·종료되거나 입력줄이 켜지고 꺼졌을 때 알림
     public event Action ProgramChanged;
 
+    // 프로그램 상태 줄의 정보가 바뀌었을 때 알림
+    public event Action StatusChanged;
+
     // 현재 실행중인 프로그램(없으면 셸)
     public IProgram CurrentProgram { get; private set; }
 
@@ -27,6 +30,9 @@ public class TerminalSession
 
     // 프로그램 입력줄 앞에 보일 프롬프트(예: (gdb))
     public string LineInputPrompt { get; private set; } = string.Empty;
+
+    // 프로그램 화면 맨 아래 상태 줄에 보일 정보(예: 코드 0)
+    public string StatusText { get; private set; } = string.Empty;
 
     // 프로그램이 그린 화면 줄 목록(셸 출력과 따로 보관)
     public IReadOnlyList<string> ScreenLines => _screenLines;
@@ -171,6 +177,7 @@ public class TerminalSession
         // 빈 프로그램 화면으로 전환
         CurrentProgram = program;
         _screenLines.Clear();
+        StatusText = string.Empty;
         IsLineInputEnabled = false;
         ProgramChanged?.Invoke();
 
@@ -189,6 +196,7 @@ public class TerminalSession
         // 프로그램 상태를 지우고 셸 화면으로 전환
         CurrentProgram = null;
         _screenLines.Clear();
+        StatusText = string.Empty;
         IsLineInputEnabled = false;
         ProgramChanged?.Invoke();
     }
@@ -212,6 +220,13 @@ public class TerminalSession
         _screenLines.Clear();
         _screenLines.AddRange(lines);
         OutputChanged?.Invoke();
+    }
+
+    // 프로그램 상태 줄의 정보를 바꾼다(종료 안내는 pane이 항상 표시)
+    public void SetStatus(string text)
+    {
+        StatusText = text;
+        StatusChanged?.Invoke();
     }
 
     // 프로그램 입력줄을 켠다(Enter로 받은 줄은 HandleLine으로 전달)

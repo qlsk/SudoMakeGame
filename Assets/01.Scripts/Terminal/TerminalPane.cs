@@ -19,6 +19,10 @@ public class TerminalPane : MonoBehaviour
     // 프롬프트와 입력창을 묶은 줄(프로그램 실행 중에는 입력줄을 켰을 때만 보임)
     [SerializeField] private GameObject _inputLine;
 
+    // 프로그램 실행 중에만 맨 아래에 보이는 상태 줄과 왼쪽 정보 텍스트
+    [SerializeField] private RectTransform _statusLine;
+    [SerializeField] private TMP_Text _statusText;
+
     // 활성 상태를 색으로 표시할 테두리 선(위, 아래, 왼쪽, 오른쪽)
     [SerializeField] private Graphic[] _borderLines;
     [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
@@ -34,6 +38,9 @@ public class TerminalPane : MonoBehaviour
     private string _pendingText;
     private int _pendingCaret;
 
+    // 상태 줄이 없을 때 출력 영역의 아래 여백
+    private float _viewportBottom;
+
     // 이 pane이 그리는 세션
     public TerminalSession Session { get; private set; }
 
@@ -42,6 +49,12 @@ public class TerminalPane : MonoBehaviour
 
     // 키 입력을 받는 활성 pane인지 여부
     public bool IsFocused { get; private set; }
+
+    private void Awake()
+    {
+        // 상태 줄만큼 줄였다가 되돌릴 원래 여백을 기억
+        _viewportBottom = _outputScroll.viewport.offsetMin.y;
+    }
 
     private void LateUpdate()
     {
@@ -69,6 +82,7 @@ public class TerminalPane : MonoBehaviour
         Session.OutputChanged += RenderOutput;
         Session.DirectoryChanged += RenderPrompt;
         Session.ProgramChanged += OnProgramChanged;
+        Session.StatusChanged += RenderStatus;
 
         // 현재 상태로 화면 갱신
         OnProgramChanged();
@@ -243,10 +257,11 @@ public class TerminalPane : MonoBehaviour
         Session.OutputChanged -= RenderOutput;
         Session.DirectoryChanged -= RenderPrompt;
         Session.ProgramChanged -= OnProgramChanged;
+        Session.StatusChanged -= RenderStatus;
         Session = null;
     }
 
-    // 셸과 프로그램 화면이 바뀔 때 입력줄, 출력, 프롬프트를 다시 맞춘다
+    // 셸과 프로그램 화면이 바뀔 때 입력줄, 상태 줄, 출력, 프롬프트를 다시 맞춘다
     private void OnProgramChanged()
     {
         // 셸이거나 프로그램이 입력줄을 켰을 때만 입력줄을 보임
@@ -254,6 +269,13 @@ public class TerminalPane : MonoBehaviour
         _input.text = string.Empty;
         _pendingText = null;
         _inputLine.SetActive(showInputLine);
+
+        // 프로그램 실행 중에만 상태 줄을 보이고, 가려지지 않게 출력 영역을 그만큼 줄임
+        _statusLine.gameObject.SetActive(Session.IsProgramRunning);
+        float statusHeight = Session.IsProgramRunning ? _statusLine.rect.height : 0f;
+        RectTransform viewport = _outputScroll.viewport;
+        viewport.offsetMin = new Vector2(viewport.offsetMin.x, _viewportBottom + statusHeight);
+        RenderStatus();
 
         // 보여 줄 화면과 프롬프트 갱신
         RenderOutput();
@@ -284,6 +306,12 @@ public class TerminalPane : MonoBehaviour
 
         // 맨 아래로 스크롤
         ScrollToBottom();
+    }
+
+    // 프로그램이 정한 정보를 상태 줄에 그린다
+    private void RenderStatus()
+    {
+        _statusText.SetText(Session.StatusText);
     }
 
     // 셸이면 현재 경로, 프로그램 입력줄이면 프로그램이 정한 프롬프트를 그린다
