@@ -6,6 +6,7 @@ public class ProgramInstaller
     // 해금을 확인할 프로그램(해금 순서)
     private static readonly string[] Names =
     {
+        ProgramNames.Option,
         ProgramNames.Code,
         ProgramNames.Stats,
         ProgramNames.Build,

@@ -44,7 +44,7 @@ public class TerminalManager : MonoBehaviour
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
         _state = GameManager.Instance.State;
         _fileSystem = GameManager.Instance.FileSystem;
-        _shell = new CommandShell(_state, HasPaneRoom);
+        _shell = new CommandShell(_state, HasPaneRoom, CreateOptionProgram);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
 
@@ -402,6 +402,12 @@ public class TerminalManager : MonoBehaviour
     private void SwitchPanePrevious()
     {
         Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) - 1, -1));
+    }
+
+    // 설정은 SoundManager가, 로그아웃과 종료는 SaveManager가 맡는 option을 만든다
+    private static IProgram CreateOptionProgram()
+    {
+        return new OptionProgram(SoundManager.Instance.Settings, SaveManager.Instance);
     }
 
     // upgrade 마우스를 샀으면 클릭한 pane을 활성 pane으로 바꾼다(AI pane은 제외)

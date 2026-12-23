@@ -1,10 +1,12 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // 부팅 화면에서 고른 곳에 진행을 자동으로 저장하고, 저장하지 못하면 제목 표시줄로 알리는 클래스
 [DefaultExecutionOrder(-90)]
-public class SaveManager : SingletonBehaviour<SaveManager>
+public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
 {
     // 끄기 전에 마지막 저장을 기다리는 최대 시간(초)
     private const float MaxQuitSeconds = 5f;
@@ -21,8 +23,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>
     private LocalSaveStore _localStore;
     private CloudSaveStore _cloudStore;
 
-    // 자동 저장(게임을 시작하기 전에는 null)
+    // 자동 저장과 저장할 곳(게임을 시작하기 전에는 null)
     private AutoSaver _saver;
+    private ISaveStore _store;
 
     // 알릴 것이 없을 때의 제목
     private string _title;
@@ -34,6 +37,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>
 
     // 게임을 시작하면서 셸에 보일 안내(없으면 빈 문자열)
     public string StartNotice { get; private set; } = string.Empty;
+
+    // 계정 없이 PC에 저장하며 하는 중인지 여부
+    public bool IsLocal => _store == null || _store == _localStore;
 
     protected override void Awake()
     {
@@ -109,9 +115,47 @@ public class SaveManager : SingletonBehaviour<SaveManager>
     {
         GameManager.Instance.StartGame(data);
         StartNotice = notice;
+        _store = store;
         _saver = new AutoSaver(store, GameManager.Instance.Capture);
         _saver.ErrorChanged += ShowError;
         GameManager.Instance.State.CheckpointReached += _saver.Request;
+    }
+
+    // 저장한 뒤 부팅 화면의 시작 메뉴로 돌아간다(계정이면 이 PC의 로그인 정보도 지움)
+    public void Logout()
+    {
+        _ = LogoutAsync();
+    }
+
+    // 저장한 뒤 게임을 끈다(끄기 전 저장은 OnWantsToQuit이 기다림)
+    public void Quit()
+    {
+        Application.Quit();
+    }
+
+    private async Task LogoutAsync()
+    {
+        try
+        {
+            // 마지막 진행을 저장(오래 걸리면 PC에 남긴 진행으로 넘어감)
+            if (_saver != null)
+            {
+                await Task.WhenAny(_saver.FinishAsync(), Task.Delay(TimeSpan.FromSeconds(MaxQuitSeconds)));
+            }
+
+            if (!IsLocal)
+            {
+                await _account.SignOutAsync();
+            }
+        }
+        catch (Exception exception)
+        {
+            // 저장이나 로그아웃에 실패해도 시작 메뉴로는 돌아감(PC에 남긴 진행은 그대로)
+            Debug.LogException(exception);
+        }
+
+        // 씬을 다시 불러 모든 pane과 게임 상태를 처음으로 되돌림
+        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
     }
 
     // 끄기 전에 마지막 진행을 저장할 때까지 기다리게 한다

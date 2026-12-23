@@ -1,6 +1,7 @@
 ﻿// 루트에 생기는 게임 프로그램의 실행 파일 이름
 public static class ProgramNames
 {
+    public const string Option = "option";
     public const string Code = "code";
     public const string Stats = "stats";
     public const string Build = "build";

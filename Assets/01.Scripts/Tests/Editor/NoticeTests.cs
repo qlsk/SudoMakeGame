@@ -59,6 +59,11 @@ public class NoticeTests
         List<string> installed = new();
         installer.ProgramInstalled += installed.Add;
 
+        // 처음부터 있는 option은 첫 갱신에서 생김
+        installer.Update();
+        Assert.That(installed, Is.EqualTo(new[] { ProgramNames.Option }));
+        installed.Clear();
+
         _state.MarkReadmeRead();
         installer.Update();
         installer.Update();

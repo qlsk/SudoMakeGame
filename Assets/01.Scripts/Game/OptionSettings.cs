@@ -1,0 +1,46 @@
+﻿using System;
+
+// option에서 정하는 타건음 켜기/끄기와 볼륨(진행 데이터가 아니라 PC에 저장, GDD 3.10)
+public class OptionSettings
+{
+    public const int DefaultVolume = 70;
+    public const int MaxVolume = 100;
+
+    // 볼륨을 맞추는 단위(예: 74 → 70)
+    private const int VolumeStep = 10;
+
+    // 설정이 바뀌었을 때 알림(저장과 다른 pane의 화면 갱신)
+    public event Action Changed;
+
+    // 키를 누를 때 타건음을 낼지 여부
+    public bool IsTypingSoundOn { get; private set; }
+
+    // 타건음 볼륨(0~100, 10 단위)
+    public int Volume { get; private set; }
+
+    public OptionSettings(bool isTypingSoundOn = true, int volume = DefaultVolume)
+    {
+        IsTypingSoundOn = isTypingSoundOn;
+        Volume = RoundVolume(volume);
+    }
+
+    // 타건음을 켜거나 끈다
+    public void ToggleTypingSound()
+    {
+        IsTypingSoundOn = !IsTypingSoundOn;
+        Changed?.Invoke();
+    }
+
+    // 볼륨을 0~100 안에서 10 단위로 내려 맞춘다
+    public void SetVolume(int volume)
+    {
+        Volume = RoundVolume(volume);
+        Changed?.Invoke();
+    }
+
+    // 0~100으로 자른 뒤 10 단위로 내린다
+    private static int RoundVolume(int volume)
+    {
+        return Math.Clamp(volume, 0, MaxVolume) / VolumeStep * VolumeStep;
+    }
+}

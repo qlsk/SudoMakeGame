@@ -22,11 +22,11 @@ public class UnlockTests
     }
 
     [Test]
-    public void Root_AtStart_HasOnlyDocs()
+    public void Root_AtStart_HasOnlyDocsAndOption()
     {
-        // 루트에는 docs/만 있고, 그 안에 조작법과 게임 설명이 있음
+        // 루트에는 docs/와 option만 있고, docs 안에 조작법과 게임 설명이 있음
         _installer.Update();
-        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EqualTo(new[] { "docs" }));
+        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "docs", "option" }));
         VirtualFile docs = _fileSystem.Root.GetChild("docs");
         Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt", "GUIDE.txt" }));
     }
@@ -110,7 +110,7 @@ public class UnlockTests
         _state.Format();
 
         // debug는 지식이 조건이라 남음
-        foreach (string name in new[] { "code", "stats", "format", "debug", "docs", "build.log" })
+        foreach (string name in new[] { "option", "code", "stats", "format", "debug", "docs", "build.log" })
         {
             AssertInstalled(name, true);
         }

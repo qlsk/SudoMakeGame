@@ -20,6 +20,7 @@ public class UnlockRules
     {
         return name switch
         {
+            ProgramNames.Option => true,
             ProgramNames.Code => _state.HasReadReadme,
             ProgramNames.Stats => _state.TotalCode > 0d || _state.FormatCount > 0,
             ProgramNames.Build => _state.HasRunStats,

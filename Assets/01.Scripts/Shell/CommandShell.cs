@@ -27,7 +27,8 @@ public class CommandShell
     public IReadOnlyList<ICommand> Commands => _commandList;
 
     // hasPaneRoom은 pane을 하나 더 띄울 수 있는지 알려 준다(넣지 않으면 항상 가능)
-    public CommandShell(GameState state, Func<bool> hasPaneRoom = null)
+    // createOption은 option을 만든다(넣지 않으면 option을 실행할 수 없음)
+    public CommandShell(GameState state, Func<bool> hasPaneRoom = null, Func<IProgram> createOption = null)
     {
         _autoCompleter = new AutoCompleter(this);
 
@@ -55,6 +56,10 @@ public class CommandShell
         _programs.Add(ProgramNames.Debug, () => new DebugProgram(state));
         _programs.Add(ProgramNames.Ai, () => new AiProgram(state, hasPaneRoom ?? (() => true)));
         _programs.Add(ProgramNames.Format, () => new FormatProgram(state));
+        if (createOption != null)
+        {
+            _programs.Add(ProgramNames.Option, createOption);
+        }
     }
 
     // 명령어 한 줄을 해석해 실행한다

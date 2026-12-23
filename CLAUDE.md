@@ -40,7 +40,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Supabase 테이블과 정책은 `supabase/migrations`의 SQL로 관리한다. 접속 주소와 publishable 키는 `Assets/15.Settings/SupabaseSettings.asset`에 넣는다. secret(service_role) 키는 저장소와 게임에 절대 넣지 않는다.
 - 서드파티 에셋은 `Assets/19.ThirdParty`에 둔다(예: `19.ThirdParty/TextMesh Pro`). 예외로 DOTween(무료 1.3.045)은 `Assets/Plugins/Demigiant`, 설정은 `Assets/Resources/DOTweenSettings.asset`에 있다.
 - 폰트나 이미지를 추가할 때는 라이선스와 출처 파일을 같은 위치의 `Licenses/` 폴더에 함께 넣는다(예: `Assets/12.Fonts/Licenses`, `Assets/03.Sprites/WindowButtons/Licenses`).
-- `GameScene`의 루트 오브젝트는 역할별 그룹이다: `Environment`(`Main Camera`, `Global Light 2D`), `--- Manager ---`(`GameManager`, `SaveManager`, `TerminalManager`, `InputHandler`), `--- UI ---`(`TerminalCanvas` 프리팹 인스턴스, `EventSystem`). 새 오브젝트는 맞는 그룹 아래에 둔다.
+- `GameScene`의 루트 오브젝트는 역할별 그룹이다: `Environment`(`Main Camera`, `Global Light 2D`), `--- Manager ---`(`GameManager`, `SaveManager`, `TerminalManager`, `InputHandler`, `SoundManager`), `--- UI ---`(`TerminalCanvas` 프리팹 인스턴스, `EventSystem`). 새 오브젝트는 맞는 그룹 아래에 둔다.
 - Unity가 생성한 파일과 폴더(`*.csproj`, `*.sln`, `Library`, `Temp`, `Logs`, `obj`, `UserSettings`)는 손으로 고치지 않는다. 씬·프리팹 수정과 에셋 이동·이름 변경은 Unity Editor에서 하고, `.meta` 파일은 에셋과 함께 관리해 GUID 참조가 깨지지 않게 한다.
 
 ## UI
