@@ -38,6 +38,9 @@ public class TerminalPane : MonoBehaviour
     private string _pendingText;
     private int _pendingCaret;
 
+    // 마지막으로 맨 아래로 내렸을 때의 스크롤 위치(이보다 위면 사용자가 위로 올린 것)
+    private float _bottomScrollY = float.MinValue;
+
     // 상태 줄이 없을 때 출력 영역의 아래 여백
     private float _viewportBottom;
 
@@ -54,6 +57,7 @@ public class TerminalPane : MonoBehaviour
     {
         // 상태 줄만큼 줄였다가 되돌릴 원래 여백을 기억
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
+        _input.onValueChanged.AddListener(OnInputChanged);
     }
 
     private void OnRectTransformDimensionsChange()
@@ -73,7 +77,8 @@ public class TerminalPane : MonoBehaviour
 
     private void OnDestroy()
     {
-        // 세션 이벤트 구독 해제
+        // 이벤트 구독 해제
+        _input.onValueChanged.RemoveListener(OnInputChanged);
         Unbind();
     }
 
@@ -296,7 +301,8 @@ public class TerminalPane : MonoBehaviour
         viewport.offsetMin = new Vector2(viewport.offsetMin.x, _viewportBottom + statusHeight);
         RenderStatus();
 
-        // 보여 줄 화면과 프롬프트 갱신
+        // 보여 줄 화면과 프롬프트 갱신(화면이 바뀌었으므로 스크롤은 맨 아래부터)
+        _bottomScrollY = float.MinValue;
         RenderOutput();
         RenderPrompt();
 
@@ -310,6 +316,10 @@ public class TerminalPane : MonoBehaviour
     // 셸 출력 또는 프로그램 화면을 Output 텍스트에 그린다
     private void RenderOutput()
     {
+        // 프로그램이 화면을 계속 다시 그려도 위로 올려 읽던 위치를 지킴
+        bool keepsScroll = Session.IsProgramRunning && IsScrolledUp();
+        float scrollY = _outputScroll.content.anchoredPosition.y;
+
         // 프로그램 실행 중이면 프로그램 화면, 아니면 셸 출력
         IEnumerable<string> lines = Session.IsProgramRunning ? Session.ScreenLines : Session.OutputLines;
 
@@ -323,8 +333,44 @@ public class TerminalPane : MonoBehaviour
         // 텍스트 반영
         _outputText.SetText(_outputBuilder);
 
-        // 맨 아래로 스크롤
-        ScrollToBottom();
+        // 읽던 위치 또는 맨 아래로 스크롤
+        if (keepsScroll)
+        {
+            Canvas.ForceUpdateCanvases();
+            SetScrollY(Mathf.Min(scrollY, GetMaxScrollY()));
+        }
+        else
+        {
+            ScrollToBottom();
+        }
+    }
+
+    // 입력하면 입력줄이 보이도록 맨 아래로 내린다
+    private void OnInputChanged(string text)
+    {
+        if (IsScrolledUp())
+        {
+            ScrollToBottom();
+        }
+    }
+
+    // 사용자가 스크롤을 위로 올려 둔 상태인지 확인한다(pane 크기만 바뀐 것은 제외)
+    private bool IsScrolledUp()
+    {
+        float scrollY = _outputScroll.content.anchoredPosition.y;
+        return scrollY < _bottomScrollY - 1f && scrollY < GetMaxScrollY() - 1f;
+    }
+
+    // 맨 아래까지 내렸을 때의 스크롤 위치를 구한다(내용이 화면보다 짧으면 0)
+    private float GetMaxScrollY()
+    {
+        return Mathf.Max(0f, _outputScroll.content.rect.height - _outputScroll.viewport.rect.height);
+    }
+
+    private void SetScrollY(float scrollY)
+    {
+        RectTransform content = _outputScroll.content;
+        content.anchoredPosition = new Vector2(content.anchoredPosition.x, scrollY);
     }
 
     // 프로그램이 정한 정보를 상태 줄에 그린다
@@ -356,6 +402,7 @@ public class TerminalPane : MonoBehaviour
     {
         // 레이아웃을 먼저 갱신해야 새 줄까지 내려감
         Canvas.ForceUpdateCanvases();
-        _outputScroll.verticalNormalizedPosition = 0f;
+        _bottomScrollY = GetMaxScrollY();
+        SetScrollY(_bottomScrollY);
     }
 }
