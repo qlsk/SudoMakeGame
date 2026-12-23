@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | 시작, 끝 | `editor_playmode_start`, `editor_playmode_stop` | `unity command editor.playmode start`, `stop` |
 | C# 실행 | `script_eval` | `unity command script eval` |
-| 화면 캡처 | `capture_game_view` | `unity command capture game_view` |
+| 확인 중에 화면만 보기 | `capture_game_view` | `unity command capture game_view` |
 | 콘솔 오류 | `console_get` | `unity command console get --level error` |
 
 사용자가 플레이 중이면 상태를 바꾸는 코드를 실행하지 않는다. 사용자의 진행이 바뀐다.
@@ -51,4 +51,28 @@ pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + T를 누른�
 - 프로그램을 끝내거나 Ctrl + X로 중단한 뒤 셸로 돌아오는지
 - 콘솔 오류 0개
 
-글자가 작아 읽기 어려우면 캡처를 1920×1080으로 다시 찍는다.
+## 스크린샷 제공
+
+사용자가 직접 실행하지 않고도 결과를 볼 수 있게, 확인한 화면을 찍어 마지막 보고에 함께 보여 준다.
+
+1. 장면마다 상태를 만든 뒤 찍는다. 화면은 다음 프레임에 그려지므로 `script_eval`과 같은 호출에서 찍지 않는다.
+
+   ```sh
+   S=.claude/skills/build-feature/scripts/screenshots.js
+   node $S capture format confirm "포맷하기 전 확인 화면"
+   node $S capture format four-panes "4분할에서 실행한 화면"
+   ```
+
+2. 출력된 PNG를 `Read`로 열어 직접 본다. 문제가 있으면 고치고 같은 장면 이름으로 다시 찍는다. 이전 화면은 새 화면으로 바뀐다.
+3. 다 찍었으면 페이지를 만든다.
+
+   ```sh
+   node $S page format "format 실행 화면"
+   ```
+
+   - `::orca-visual{...}` 줄이 나오면 최종 보고에 그 줄을 그대로, 코드 블록 밖의 한 줄로 넣는다. 채팅 안에 화면이 바로 보인다.
+   - 파일 경로가 나오면(Orca 채팅이 아닌 경우) 보고에 설명과 경로를 적는다.
+
+찍을 장면은 새 기능의 핵심 화면과 결과 화면, 4분할 화면이다. 보통 2~5장이면 충분하다. 전에 찍은 같은 기능의 화면이 `Logs/Screenshots/<기능>`에 남아 있으면, 이번 결과와 섞이지 않게 그 폴더를 지우고 시작한다.
+
+스크린샷은 git이 무시하는 `Logs/Screenshots`에 저장되므로 커밋되지 않는다. `Assets` 안에는 저장하지 않는다. Unity가 에셋으로 가져온다.
