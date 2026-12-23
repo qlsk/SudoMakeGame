@@ -77,7 +77,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
             if (_finishing.IsCompleted || _quitSeconds >= MaxQuitSeconds)
             {
                 _canQuit = true;
-                Application.Quit();
+                ExitGame();
             }
 
             return;
@@ -127,10 +127,24 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         _ = LogoutAsync();
     }
 
-    // 저장한 뒤 게임을 끈다(끄기 전 저장은 OnWantsToQuit이 기다림)
+    // 저장한 뒤 게임을 끈다(에디터는 wantsToQuit을 부르지 않으므로 저장을 직접 시작)
     public void Quit()
     {
+        // 저장이 바로 끝나지 않으면 Update가 기다렸다가 끔
+        if (OnWantsToQuit())
+        {
+            ExitGame();
+        }
+    }
+
+    // 저장을 마친 게임을 끈다(에디터에서는 Application.Quit이 무시되므로 플레이 모드를 끔)
+    private static void ExitGame()
+    {
+#if UNITY_EDITOR
+        UnityEditor.EditorApplication.isPlaying = false;
+#else
         Application.Quit();
+#endif
     }
 
     private async Task LogoutAsync()
