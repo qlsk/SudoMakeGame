@@ -9,6 +9,7 @@ public class VirtualFileSystem
     private const string CurrentDirectoryName = ".";
     private const string ParentDirectoryName = "..";
     private const string ReadmeFileName = "README.txt";
+    private const string BuildLogFileName = "build.log";
 
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
@@ -28,6 +29,20 @@ public class VirtualFileSystem
         // TODO: 터미널 지식을 배우면 화면 분할 안내 표시
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
         Root.Add(Readme);
+    }
+
+    // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만듦)
+    public void AppendBuildLog(IEnumerable<string> lines)
+    {
+        string text = string.Join("\n", lines);
+        VirtualFile log = Root.GetChild(BuildLogFileName);
+        if (log == null)
+        {
+            Root.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
+            return;
+        }
+
+        log.Content += "\n" + text;
     }
 
     // 경로로 파일을 찾는다(없거나 숨김 파일을 볼 수 없으면 null)
