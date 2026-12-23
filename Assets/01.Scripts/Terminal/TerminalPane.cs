@@ -201,6 +201,16 @@ public class TerminalPane : MonoBehaviour
         _input.stringPosition = 0;
     }
 
+    // 셸 출력을 모두 지운다(입력 중인 줄은 남김)
+    public void ClearScreen()
+    {
+        // 프로그램 실행 중에는 가려진 셸 출력을 지우지 않음
+        if (!Session.IsProgramRunning)
+        {
+            Session.ClearOutput();
+        }
+    }
+
     // 캐럿을 줄 끝에 둔다(입력창이 ↑를 받아 캐럿을 맨 앞으로 옮긴 것을 되돌릴 때도 씀)
     public void MoveCaretToEnd()
     {

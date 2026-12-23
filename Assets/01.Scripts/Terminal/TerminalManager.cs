@@ -37,6 +37,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.HistoryNextRequested += ShowNextCommand;
         _inputHandler.HistoryKeyHeld += KeepCaretAtEnd;
         _inputHandler.ClearLineRequested += ClearLine;
+        _inputHandler.ClearScreenRequested += ClearScreen;
         _inputHandler.KeyPressed += HandleKey;
         _inputHandler.InterruptRequested += Interrupt;
         _inputHandler.AddPaneRequested += AddPane;
@@ -52,6 +53,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.HistoryNextRequested -= ShowNextCommand;
         _inputHandler.HistoryKeyHeld -= KeepCaretAtEnd;
         _inputHandler.ClearLineRequested -= ClearLine;
+        _inputHandler.ClearScreenRequested -= ClearScreen;
         _inputHandler.KeyPressed -= HandleKey;
         _inputHandler.InterruptRequested -= Interrupt;
         _inputHandler.AddPaneRequested -= AddPane;
@@ -108,6 +110,12 @@ public class TerminalManager : MonoBehaviour
     private void ClearLine()
     {
         _focusedPane.ClearLine();
+    }
+
+    // 활성 pane의 화면을 지운다(Ctrl+L)
+    private void ClearScreen()
+    {
+        _focusedPane.ClearScreen();
     }
 
     // 활성 pane의 실행 중인 프로그램에 키를 전달한다
