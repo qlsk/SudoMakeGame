@@ -532,6 +532,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SoundManager
   _audioSource: {fileID: 893107788}
+  _typingClips:
+  - {fileID: 8300000, guid: 69dbfe589e1088840b31d7af6d7d99d8, type: 3}
+  - {fileID: 8300000, guid: e32a76a1407876744a14a52ec5ebc5ee, type: 3}
+  - {fileID: 8300000, guid: a52de8328de5c7845abd422c51113d3e, type: 3}
+  - {fileID: 8300000, guid: 4b6ac9c0d973cff45a7e8f1ba0285030, type: 3}
+  - {fileID: 8300000, guid: 6d740ccefb3d3cc4aa665759e558d8f8, type: 3}
+  - {fileID: 8300000, guid: 91278717825aa3b4db1fce537b67e85c, type: 3}
+  - {fileID: 8300000, guid: df4fd34ba2f8a304aa2d14250de26641, type: 3}
+  - {fileID: 8300000, guid: de167f8599989a74db08129de5841588, type: 3}
+  - {fileID: 8300000, guid: 1bb061d75414bab41a8aa2060fcd397f, type: 3}
+  - {fileID: 8300000, guid: 6def45daaef05354ea67b2e5c48a6413, type: 3}
+  - {fileID: 8300000, guid: 7f2480697efa5ba4fbaed48600b30eb1, type: 3}
+  - {fileID: 8300000, guid: 0dd74ff629bc31946998a3cd59d44855, type: 3}
+  - {fileID: 8300000, guid: 7fbaaeb56decff14893ddf401e900b91, type: 3}
+  - {fileID: 8300000, guid: 2cf52243d555e0e4b8738cace01fcc90, type: 3}
+  - {fileID: 8300000, guid: ae85658d034ba194bafc5c7448bed4ba, type: 3}
+  - {fileID: 8300000, guid: 0f81e3e5f9ed4b54f97f07293e704d3e, type: 3}
+  - {fileID: 8300000, guid: 23ea999887a6b3341ae120ba3e7de269, type: 3}
+  - {fileID: 8300000, guid: bb4f3a934261c4242be9f828c887a3ff, type: 3}
+  - {fileID: 8300000, guid: b588d50cd1382bf478635883c408a2e4, type: 3}
+  - {fileID: 8300000, guid: cc1cd1f02114c434582c678e2404fe03, type: 3}
+  - {fileID: 8300000, guid: 7a0f171ec1d1f8c4a8c91f8cb9a63cfd, type: 3}
+  - {fileID: 8300000, guid: bfb5e9418013f8f419f7bb7a1b279d6d, type: 3}
+  - {fileID: 8300000, guid: 9c51779e5ddd054498ee650fb9dc6829, type: 3}
 --- !u!82 &893107788
 AudioSource:
   m_ObjectHideFlags: 0

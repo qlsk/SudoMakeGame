@@ -1,0 +1,11 @@
+Keyboard typing sounds
+
+Source: "Keyboard Soundpack #1 [Typing and Single Keystrokes]" by unicaegames
+https://opengameart.org/content/keyboard-soundpack-1-typing-and-single-keystrokes
+License: CC0 1.0 Universal (see keyboard-soundpack-1-CC0.txt)
+
+Real recordings of a Cherry KC 1000 keyboard, recorded with a Shure SM7B.
+
+23 of the 32 files in the "Single Keys" folder are used (keypress-001.wav -> KeyPress001.wav, and so on).
+They were modified for this project: the silence before each key press was trimmed,
+the length was cut to 170 ms with a short fade out, and the loudness was matched.

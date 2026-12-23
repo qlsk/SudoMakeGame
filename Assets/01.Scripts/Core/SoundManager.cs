@@ -9,19 +9,11 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     private const string TypingSoundKey = "option.typingSound";
     private const string VolumeKey = "option.volume";
 
-    // 미리 만들어 둘 타건음 샘플 수와 샘플링 주파수
-    private const int TypingClipCount = 6;
-    private const int SampleRate = 44100;
-
-    // 같은 샘플이 반복돼도 단조롭지 않게 바꿀 음높이 범위
-    private const float MinPitch = 0.92f;
-    private const float MaxPitch = 1.08f;
-
     // 타건음을 낼 오디오 소스
     [SerializeField] private AudioSource _audioSource;
 
-    // 무작위로 고를 타건음 샘플
-    private AudioClip[] _typingClips;
+    // 무작위로 고를 타건음 샘플(실제 키보드를 녹음한 소리)
+    [SerializeField] private AudioClip[] _typingClips;
 
     // 타건음 켜기/끄기와 볼륨(진행 데이터와 따로 PC에 남음)
     public OptionSettings Settings { get; private set; }
@@ -39,7 +31,6 @@ public class SoundManager : SingletonBehaviour<SoundManager>
         int volume = PlayerPrefs.GetInt(VolumeKey, OptionSettings.DefaultVolume);
         Settings = new OptionSettings(isTypingSoundOn, volume);
         Settings.Changed += SaveSettings;
-        CreateTypingClips();
     }
 
     private void Update()
@@ -59,18 +50,9 @@ public class SoundManager : SingletonBehaviour<SoundManager>
         {
             Settings.Changed -= SaveSettings;
         }
-
-        // 코드로 만든 샘플은 직접 지움
-        if (_typingClips != null)
-        {
-            foreach (AudioClip clip in _typingClips)
-            {
-                Destroy(clip);
-            }
-        }
     }
 
-    // 설정을 따라 무작위 샘플과 음높이로 타건음을 낸다
+    // 설정을 따라 무작위 샘플로 타건음을 낸다(빨리 치면 앞 소리와 겹쳐서 남)
     private void PlayTypingSound()
     {
         if (!Settings.IsTypingSoundOn || Settings.Volume == 0)
@@ -79,7 +61,6 @@ public class SoundManager : SingletonBehaviour<SoundManager>
         }
 
         AudioClip clip = _typingClips[Random.Range(0, _typingClips.Length)];
-        _audioSource.pitch = Random.Range(MinPitch, MaxPitch);
         _audioSource.PlayOneShot(clip, (float)Settings.Volume / OptionSettings.MaxVolume);
     }
 
@@ -95,19 +76,6 @@ public class SoundManager : SingletonBehaviour<SoundManager>
         }
 
         return false;
-    }
-
-    // 조금씩 다른 타건음 샘플을 만든다
-    private void CreateTypingClips()
-    {
-        _typingClips = new AudioClip[TypingClipCount];
-        for (int i = 0; i < TypingClipCount; i++)
-        {
-            float[] samples = TypingSoundSynth.Create(i, SampleRate);
-            AudioClip clip = AudioClip.Create($"Typing{i}", samples.Length, 1, SampleRate, false);
-            clip.SetData(samples, 0);
-            _typingClips[i] = clip;
-        }
     }
 
     // 바뀐 설정을 바로 PC에 남긴다
