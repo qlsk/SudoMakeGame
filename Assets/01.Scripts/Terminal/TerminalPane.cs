@@ -187,12 +187,17 @@ public class TerminalPane : MonoBehaviour
         }
     }
 
+    // 캐럿을 줄 끝에 둔다(입력창이 ↑를 받아 캐럿을 맨 앞으로 옮긴 것을 되돌릴 때도 씀)
+    public void MoveCaretToEnd()
+    {
+        _input.stringPosition = _input.text.Length;
+    }
+
     // 입력창 내용을 바꾸고 캐럿을 맨 끝에 둔다
     private void SetInputLine(string line)
     {
-        // 입력창이 ↑를 받으면 캐럿을 맨 앞으로 옮기므로 내용이 같아도 다시 맞춤
         _input.text = line;
-        _input.stringPosition = line.Length;
+        MoveCaretToEnd();
     }
 
     // 입력창을 선택하고 입력을 받기 시작한다

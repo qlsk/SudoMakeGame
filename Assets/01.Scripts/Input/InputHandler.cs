@@ -13,6 +13,7 @@ public class InputHandler : MonoBehaviour
     public event Action AutoCompleteRequested; // Tab - 자동 완성
     public event Action HistoryPreviousRequested; // ↑ - 이전 명령어
     public event Action HistoryNextRequested; // ↓ - 다음 명령어
+    public event Action HistoryKeyHeld; // ↑, ↓를 누르는 동안과 뗀 다음 프레임까지 매 프레임
     public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
     public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
     public event Action InterruptRequested; // Ctrl + X - 실행 중인 프로그램 중단
@@ -20,6 +21,9 @@ public class InputHandler : MonoBehaviour
     public event Action AddPaneRequested; // Ctrl + T - 화면 추가
     public event Action ClosePaneRequested; // Ctrl + W - 화면 제거
     public event Action SwitchPaneRequested; // Ctrl + Tab - 화면 포커스 전환
+
+    // ↑, ↓가 마지막으로 눌려 있던 프레임
+    private int _lastHistoryKeyFrame = -2;
 
     private void Update()
     {
@@ -106,6 +110,23 @@ public class InputHandler : MonoBehaviour
         {
             HistoryNextRequested?.Invoke();
         }
+
+        // 입력창은 같은 키를 한 프레임 늦게 받으므로 다음 프레임까지 알린다
+        if (IsHeld(keyboard.upArrowKey) || IsHeld(keyboard.downArrowKey))
+        {
+            _lastHistoryKeyFrame = Time.frameCount;
+        }
+
+        if (Time.frameCount - _lastHistoryKeyFrame <= 1)
+        {
+            HistoryKeyHeld?.Invoke();
+        }
+    }
+
+    // 누르고 있거나 이번 프레임에 눌렀다 뗀 키인지 확인한다
+    private static bool IsHeld(KeyControl key)
+    {
+        return key.isPressed || key.wasPressedThisFrame;
     }
 
     private void HandleAnyKeys(Keyboard keyboard)

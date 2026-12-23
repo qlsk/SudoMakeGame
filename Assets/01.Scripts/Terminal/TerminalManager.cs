@@ -35,6 +35,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AutoCompleteRequested += AutoComplete;
         _inputHandler.HistoryPreviousRequested += ShowPreviousCommand;
         _inputHandler.HistoryNextRequested += ShowNextCommand;
+        _inputHandler.HistoryKeyHeld += KeepCaretAtEnd;
         _inputHandler.KeyPressed += HandleKey;
         _inputHandler.InterruptRequested += Interrupt;
         _inputHandler.AddPaneRequested += AddPane;
@@ -48,6 +49,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AutoCompleteRequested -= AutoComplete;
         _inputHandler.HistoryPreviousRequested -= ShowPreviousCommand;
         _inputHandler.HistoryNextRequested -= ShowNextCommand;
+        _inputHandler.HistoryKeyHeld -= KeepCaretAtEnd;
         _inputHandler.KeyPressed -= HandleKey;
         _inputHandler.InterruptRequested -= Interrupt;
         _inputHandler.AddPaneRequested -= AddPane;
@@ -92,6 +94,12 @@ public class TerminalManager : MonoBehaviour
     private void ShowNextCommand()
     {
         _focusedPane.ShowNextCommand();
+    }
+
+    // ↑, ↓를 누르는 동안 활성 pane의 캐럿을 줄 끝에 유지한다
+    private void KeepCaretAtEnd()
+    {
+        _focusedPane.MoveCaretToEnd();
     }
 
     // 활성 pane의 실행 중인 프로그램에 키를 전달한다
