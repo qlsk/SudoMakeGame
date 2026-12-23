@@ -28,15 +28,23 @@ public class BugFixer
             return false;
         }
 
-        // 목록에서 빼고 심각도에 맞는 보상을 줌
+        Complete(bug, false, rewards);
+        return true;
+    }
+
+    // 다 고친 버그를 목록에서 빼고 심각도에 맞는 보상을 준다(AI가 고치면 노하우는 없음)
+    public void Complete(Bug bug, bool isByAgent, List<ResourceAmount> rewards)
+    {
+        rewards.Clear();
         _state.Bugs.Remove(bug, BugState.Fixed);
         AddReward(rewards, ResourceType.Code, _state.CodePerKey * bug.Balance.FixCodeKeys);
         foreach (ResourceAmount reward in bug.Balance.FixRewards)
         {
-            AddReward(rewards, reward.Type, reward.Amount);
+            if (!isByAgent || reward.Type != ResourceType.KnowHow)
+            {
+                AddReward(rewards, reward.Type, reward.Amount);
+            }
         }
-
-        return true;
     }
 
     // 버그 분류 레벨에서 wontfix를 쓸 수 있는 가장 높은 심각도를 구한다(0레벨 경미, 1레벨 보통, 2레벨 치명)

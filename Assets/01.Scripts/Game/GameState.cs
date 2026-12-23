@@ -73,6 +73,9 @@ public class GameState
     // AI Agent의 수와 업무 배치
     public AgentTeam Agents { get; }
 
+    // AI Agent가 하는 빌드, 배포, 디버깅
+    public AgentWork AgentWork { get; }
+
     // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
     public double ProductionMultiplier =>
         GetRebootMultiplier(RebootUpgradeType.ListAll) * GetRebootMultiplier(RebootUpgradeType.Unzip);
@@ -136,6 +139,13 @@ public class GameState
     // 배치된 Agent들이 나눠 쓰는 총 연산력
     public double ComputePower => _balance.BaseComputePower + GetLevelEffect(UpgradeType.Gpu);
 
+    // AI가 빌드하거나 디버깅할 때 할루시네이션이 날 확률(grep을 사면 줄고 모델 경량화로 늘어남)
+    public double HallucinationChance =>
+        (HasRebootUpgrade(RebootUpgradeType.Grep)
+            ? _rebootUpgrades[RebootUpgradeType.Grep].Effect
+            : _balance.HallucinationChance)
+        + GetLevelPenalty(UpgradeType.ModelOptimization);
+
     // AI 코딩으로 얻는 초당 코드(유지비를 낼 수 있을 때)
     public double AgentCodePerSecond =>
         _balance.AgentCodePerSecond
@@ -143,12 +153,14 @@ public class GameState
         * ProductionMultiplier
         * Agents.GetSpeed(AgentTask.Coding);
 
-    // random은 버그가 생기는 확률에 쓴다(테스트에서 결과를 고정할 때만 넣음)
+    // random은 버그와 할루시네이션이 생기는 확률에 쓴다(테스트에서 결과를 고정할 때만 넣음)
     public GameState(BalanceData balance, Random random = null)
     {
         _balance = balance;
-        Bugs = new BugTracker(balance, random ?? new Random());
+        random ??= new Random();
+        Bugs = new BugTracker(balance, random);
         Agents = new AgentTeam(this);
+        AgentWork = new AgentWork(this, random);
 
         // 밸런스 데이터를 종류로 찾을 수 있게 정리
         FillTable(_resources, balance.Resources, item => item.Type);
@@ -392,7 +404,7 @@ public class GameState
         return isBlocked ? 0d : rate;
     }
 
-    // 흐른 시간만큼 초당 증가와 패널티, 진행 중인 빌드를 적용한다
+    // 흐른 시간만큼 초당 증가와 패널티, 진행 중인 빌드, AI 업무를 적용한다
     public void Tick(double deltaTime)
     {
         if (deltaTime <= 0d)
@@ -400,6 +412,8 @@ public class GameState
             return;
         }
 
+        // AI가 일한 시간은 유지비를 내기 전의 돈으로 계산
+        double workSeconds = Agents.GetPaidSeconds(deltaTime);
         DecayFlow(deltaTime);
         CollectChanges(deltaTime);
 
@@ -413,17 +427,18 @@ public class GameState
         }
 
         TickBugs(deltaTime);
-        TickBuilds(deltaTime);
+        TickBuilds(deltaTime, workSeconds * Agents.GetSpeed(AgentTask.Build));
+        AgentWork.Tick(workSeconds);
     }
 
-    // 진행 중인 빌드를 모두 진행하고 끝난 빌드를 목록에서 뺀다
-    private void TickBuilds(double deltaTime)
+    // 진행 중인 빌드를 모두 진행하고 끝난 빌드를 목록에서 뺀다(AI 빌드는 업무 속도를 곱한 시간만큼 진행)
+    private void TickBuilds(double deltaTime, double agentSeconds)
     {
         int index = 0;
         while (index < _builds.Count)
         {
             BuildJob job = _builds[index];
-            job.Tick(deltaTime);
+            job.Tick(job.Plan.IsByAgent ? agentSeconds : deltaTime);
 
             // 빼면 다음 빌드가 같은 자리로 오므로 남아 있을 때만 넘어감
             if (job.IsCompleted)

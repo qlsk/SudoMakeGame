@@ -112,6 +112,153 @@ public class AgentTests
         AssertClose(_state.GetAmount(ResourceType.TechnicalDebt), debt);
     }
 
+    [Test]
+    public void Build_PicksLargestScaleWithoutKnowHow()
+    {
+        // 코드 700이면 인디(300)를 두 번 할 수 있음
+        _state.Add(ResourceType.Fans, 15d);
+        _state.AddUpgradeLevel(UpgradeType.Hdd);
+        _state.Add(ResourceType.Code, 700d);
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 900000d);
+        _state.AddUpgradeLevel(UpgradeType.Gpu);
+        _state.Agents.TryAssign(AgentTask.Build, 1);
+        double code = _state.GetAmount(ResourceType.Code);
+        _state.Tick(1d);
+        BuildJob job = _state.AgentWork.CurrentBuild;
+        Assert.That(job.Plan.Scale.Scale, Is.EqualTo(GameScale.Indie));
+        AssertClose(_state.GetAmount(ResourceType.Code), code - job.Plan.RequiredCode);
+
+        // 연산력 20이면 1명이 2배 속도
+        _state.Tick(job.Plan.Seconds / 2d - 1d);
+        Assert.That(job.IsCompleted, Is.False);
+        _state.Tick(1d);
+        Assert.That(job.IsCompleted, Is.True);
+        AssertClose(_state.GetAmount(ResourceType.KnowHow), 0d);
+        AssertClose(_state.GetAmount(ResourceType.Package), job.Plan.Packages);
+    }
+
+    [Test]
+    public void Build_Unassigned_ReturnsCode()
+    {
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 5000d);
+        _state.Add(ResourceType.Code, 100d);
+        _state.Agents.TryAssign(AgentTask.Build, 1);
+        _state.Tick(1d);
+        AssertClose(_state.GetAmount(ResourceType.Code), 70d);
+        _state.Agents.TryAssign(AgentTask.Build, 0);
+        AssertClose(_state.GetAmount(ResourceType.Code), 100d);
+        Assert.That(_state.Builds, Is.Empty);
+        Assert.That(_state.AgentWork.CurrentBuild, Is.Null);
+    }
+
+    [Test]
+    public void Build_StopsWithoutMoney()
+    {
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 1000d);
+        _state.Add(ResourceType.Code, 100d);
+        _state.Agents.TryAssign(AgentTask.Build, 1);
+        _state.Tick(1d);
+        _state.Tick(100d);
+        AssertClose(_state.AgentWork.CurrentBuild.ElapsedSeconds, 1d);
+    }
+
+    [Test]
+    public void BuildHallucination_DropsQualityOrUsesTestCases()
+    {
+        // 확률 0.15보다 작은 값이 나오면 할루시네이션
+        _state = CreateState(0.14d);
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 100000d);
+        _state.Add(ResourceType.Code, 100d);
+        _state.Add(ResourceType.TestCase, 5d);
+        _state.Agents.TryAssign(AgentTask.Build, 1);
+        _state.Tick(1d);
+        BuildPlan plan = _state.AgentWork.CurrentBuild.Plan;
+        Assert.That(plan.IsHallucinationBlocked, Is.True);
+        AssertClose(plan.Quality, 1d);
+        AssertClose(_state.GetAmount(ResourceType.TestCase), 0d);
+
+        // 테스트 케이스를 다 쓰면 품질이 0.3배로 떨어지고 평판도 깎임
+        _state.Tick(20d);
+        plan = _state.AgentWork.CurrentBuild.Plan;
+        Assert.That(plan.IsHallucinating, Is.True);
+        Assert.That(plan.IsHallucinationBlocked, Is.False);
+        AssertClose(plan.Quality, 0.3d);
+        Assert.That(plan.Reputation, Is.LessThan(0d));
+    }
+
+    [Test]
+    public void HallucinationChance_UsesGrepAndModelOptimization()
+    {
+        AssertClose(_state.HallucinationChance, 0.15d);
+        _state.AddUpgradeLevel(UpgradeType.ModelOptimization);
+        AssertClose(_state.HallucinationChance, 0.16d);
+        _state.AddRebootUpgrade(RebootUpgradeType.Grep);
+        AssertClose(_state.HallucinationChance, 0.06d);
+    }
+
+    [Test]
+    public void Release_RunsEveryInterval()
+    {
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 400000d);
+        _state.Add(ResourceType.Package, 3d);
+        _state.Agents.TryAssign(AgentTask.Release, 1);
+        _state.Tick(599d);
+        AssertClose(_state.GetAmount(ResourceType.Package), 3d);
+        AssertClose(_state.AgentWork.SecondsToRelease, 1d);
+        _state.Tick(1d);
+        AssertClose(_state.GetAmount(ResourceType.Package), 0d);
+        Assert.That(_state.ReleaseCount, Is.EqualTo(1));
+
+        // 패키지가 없으면 배포로 세지 않음
+        _state.Tick(600d);
+        Assert.That(_state.ReleaseCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Debugging_FixesOldestWithoutKnowHow()
+    {
+        // 난수가 0.99면 치명 버그(수정량 80)만 생김
+        Bug first = _state.Bugs.Create(false);
+        Bug second = _state.Bugs.Create(false);
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 100000d);
+        double codingPower = _state.GetAmount(ResourceType.CodingPower);
+        _state.Agents.TryAssign(AgentTask.Debugging, 1);
+        _state.Tick(100d);
+        Assert.That(first.Severity, Is.EqualTo(BugSeverity.Critical));
+        Assert.That(first.State, Is.EqualTo(BugState.Fixed));
+        AssertClose(second.FixProgress, 20d);
+        AssertClose(_state.GetAmount(ResourceType.KnowHow), 0d);
+        Assert.That(_state.GetAmount(ResourceType.CodingPower), Is.GreaterThan(codingPower));
+    }
+
+    [Test]
+    public void DebugHallucination_CreatesBugOrUsesTestCases()
+    {
+        // 난수가 0이면 경미 버그(수정량 10 이하)만 생기고 항상 할루시네이션
+        _state = CreateState(0d);
+        Bug first = _state.Bugs.Create(false);
+        Bug second = _state.Bugs.Create(false);
+        BuyAgents(1);
+        _state.Add(ResourceType.Money, 100000d);
+        _state.Add(ResourceType.TestCase, 5d);
+        _state.Agents.TryAssign(AgentTask.Debugging, 1);
+        _state.Tick(first.Balance.FixAmount);
+        Assert.That(first.State, Is.EqualTo(BugState.Fixed));
+        AssertClose(_state.GetAmount(ResourceType.TestCase), 0d);
+
+        // 막지 못하면 그 버그는 남고 새 버그가 생김
+        _state.Tick(second.Balance.FixAmount);
+        Assert.That(second.State, Is.EqualTo(BugState.Open));
+        AssertClose(second.FixProgress, 0d);
+        Assert.That(_state.Bugs.Items.Count, Is.EqualTo(2));
+    }
+
     // 터미널 지식을 배운 상태를 만든다(roll은 확률 계산에 나올 값)
     private static GameState CreateState(double roll)
     {

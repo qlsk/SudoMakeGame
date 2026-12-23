@@ -30,6 +30,11 @@ public class BuildPlan
     public int BlockedBugs { get; }
     public IReadOnlyList<Bug> RemainingBugs { get; }
 
+    // AI가 하는 빌드인지, 할루시네이션이 났는지, 났다면 테스트 케이스로 막았는지 여부
+    public bool IsByAgent { get; }
+    public bool IsHallucinating { get; }
+    public bool IsHallucinationBlocked { get; }
+
     // 끝나면 얻는 패키지, 노하우, 출시 대기 평판
     public int Packages { get; }
     public double KnowHow { get; }
@@ -42,10 +47,17 @@ public class BuildPlan
     // 시작할 때 내는 코드와 재료
     public IReadOnlyList<ResourceAmount> Costs { get; }
 
-    public BuildPlan(GameState state, GameScaleBalance scale, BuildMaterials materials)
+    public BuildPlan(
+        GameState state,
+        GameScaleBalance scale,
+        BuildMaterials materials,
+        bool isByAgent = false,
+        bool isHallucinating = false)
     {
         Scale = scale;
         Materials = materials;
+        IsByAgent = isByAgent;
+        IsHallucinating = isHallucinating;
         BalanceData balance = state.Balance;
 
         // 필요한 코드: 에셋, 자료구조, 컴파일러 최적화로 줄고 기술 부채로 늘어남
@@ -56,9 +68,19 @@ public class BuildPlan
             * state.GetReductionMultiplier(UpgradeType.CompilerOptimization);
         RequiredCode = Math.Ceiling(code - RoundingTolerance);
 
+        // 피해가 큰 할루시네이션을 버그보다 먼저 테스트 케이스로 막음
+        double testCases = state.GetAmount(ResourceType.TestCase);
+        double hallucinationTestCases = 0d;
+        if (isHallucinating && testCases >= balance.TestCasesPerHallucination)
+        {
+            IsHallucinationBlocked = true;
+            hallucinationTestCases = balance.TestCasesPerHallucination;
+            testCases -= hallucinationTestCases;
+        }
+
         // 보유 코드 중 쓰는 비율만큼 오래된 버그부터 들어가고, 테스트 케이스가 심각한 것부터 막음
         Bugs = state.Bugs.Items.Take(GetBugCount(state)).ToList();
-        double blockable = state.GetAmount(ResourceType.TestCase) / balance.TestCasesPerBug;
+        double blockable = testCases / balance.TestCasesPerBug;
         BlockedBugs = Math.Min(Bugs.Count, (int)Math.Floor(blockable));
         RemainingBugs = Bugs.OrderByDescending(bug => bug.Severity).Skip(BlockedBugs).ToList();
 
@@ -88,6 +110,10 @@ public class BuildPlan
             + materials.Assets * balance.QualityPerAsset * state.GetKnowledgeMultiplier(KnowledgeType.Graphics)
             - bugQuality;
         Quality = Math.Max(balance.MinQuality, quality);
+        if (isHallucinating && !IsHallucinationBlocked)
+        {
+            Quality *= balance.HallucinationQualityMultiplier;
+        }
 
         // 생산 개수: 0.5는 올리고 최소 1개
         ProductionFactor = Math.Sqrt(state.ProductionMultiplier);
@@ -95,8 +121,8 @@ public class BuildPlan
         double packages = scale.BasePackages * Quality * ProductionFactor * EngineFactor * BugFactor;
         Packages = Math.Max(1, (int)Math.Floor(packages + 0.5d + RoundingTolerance));
 
-        // 노하우는 품질과 상관없고, 커뮤니티 매니저는 오르는 평판만 늘림
-        KnowHow = scale.KnowHow * (1d + state.GetLevelEffect(UpgradeType.StudyGroup));
+        // 노하우는 품질과 상관없고(AI 빌드는 없음), 커뮤니티 매니저는 오르는 평판만 늘림
+        KnowHow = isByAgent ? 0d : scale.KnowHow * (1d + state.GetLevelEffect(UpgradeType.StudyGroup));
         Reputation = scale.ReputationPerQuality * (Quality - 1d);
         if (Reputation > 0d)
         {
@@ -105,7 +131,7 @@ public class BuildPlan
 
         DebtReduction = materials.Modules * balance.DebtReductionPerModule;
         DebtIncrease = state.GetLevelPenalty(UpgradeType.BuildCache);
-        Costs = BuildCosts(BlockedBugs * balance.TestCasesPerBug);
+        Costs = BuildCosts(BlockedBugs * balance.TestCasesPerBug + hallucinationTestCases);
     }
 
     // 보유 코드 중 이 빌드에 쓰는 비율만큼 들어갈 버그 수를 구한다(0.5는 올림)
@@ -117,7 +143,7 @@ public class BuildPlan
         return (int)Math.Floor(state.Bugs.Items.Count * ratio + 0.5d + RoundingTolerance);
     }
 
-    // 코드, 실제로 넣은 재료, 버그를 막는 테스트 케이스만 비용으로 묶는다
+    // 코드, 실제로 넣은 재료, 버그와 할루시네이션을 막는 테스트 케이스만 비용으로 묶는다
     private List<ResourceAmount> BuildCosts(double testCases)
     {
         List<ResourceAmount> costs = new() { new ResourceAmount(ResourceType.Code, RequiredCode) };
