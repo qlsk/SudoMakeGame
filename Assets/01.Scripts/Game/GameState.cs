@@ -486,25 +486,25 @@ public class GameState
     }
 
     // 배웠으면 지식의 효과 배율, 아니면 1을 돌려준다
-    private double GetKnowledgeMultiplier(KnowledgeType type)
+    public double GetKnowledgeMultiplier(KnowledgeType type)
     {
         return HasKnowledge(type) ? _knowledge[type].Effect : 1d;
     }
 
     // 레벨마다 곱해지는 감소 효과의 배율을 구한다(예: 15% 감소 2레벨 = 0.85 × 0.85)
-    private double GetReductionMultiplier(UpgradeType type)
+    public double GetReductionMultiplier(UpgradeType type)
     {
         return Math.Pow(1d - _upgrades[type].EffectPerLevel, GetUpgradeLevel(type));
     }
 
     // 레벨마다 더해지는 효과의 합을 구한다
-    private double GetLevelEffect(UpgradeType type)
+    public double GetLevelEffect(UpgradeType type)
     {
         return GetUpgradeLevel(type) * _upgrades[type].EffectPerLevel;
     }
 
     // 레벨마다 더해지는 패널티의 합을 구한다
-    private double GetLevelPenalty(UpgradeType type)
+    public double GetLevelPenalty(UpgradeType type)
     {
         return GetUpgradeLevel(type) * _upgrades[type].PenaltyPerLevel;
     }
