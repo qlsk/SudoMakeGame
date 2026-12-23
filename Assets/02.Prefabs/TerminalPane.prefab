@@ -1579,6 +1579,7 @@ MonoBehaviour:
   _inputLine: {fileID: 8014772120279633002}
   _statusLine: {fileID: 1691980587139483541}
   _statusText: {fileID: 6750045957076900512}
+  _exitHint: {fileID: 5839115326861249150}
   _borderLines:
   - {fileID: 7031701731337145242}
   - {fileID: 7120269596236958108}

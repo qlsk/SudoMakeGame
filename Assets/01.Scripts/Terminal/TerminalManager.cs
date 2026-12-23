@@ -17,6 +17,9 @@ public class TerminalManager : MonoBehaviour
     // 현재 생성되어 있는 pane 리스트(화면 위치 순서, 포커스 전환 순서)
     private readonly List<TerminalPane> _panes = new();
 
+    // AI 업무마다 하나씩 띄운 관찰 전용 pane(포커스를 받지 않음)
+    private readonly Dictionary<AgentTask, TerminalPane> _agentPanes = new();
+
     // 화면 분할 트리
     private readonly PaneLayout _layout = new();
 
@@ -54,6 +57,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AddPaneRequested += AddPane;
         _inputHandler.ClosePaneRequested += ClosePane;
         _inputHandler.SwitchPaneRequested += SwitchPane;
+        _state.Agents.AssignmentChanged += UpdateAgentPane;
     }
 
     private void OnDisable()
@@ -70,6 +74,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AddPaneRequested -= AddPane;
         _inputHandler.ClosePaneRequested -= ClosePane;
         _inputHandler.SwitchPaneRequested -= SwitchPane;
+        _state.Agents.AssignmentChanged -= UpdateAgentPane;
     }
 
     private void Start()
@@ -144,66 +149,127 @@ public class TerminalManager : MonoBehaviour
         _focusedPane.Session.InterruptProgram();
     }
 
+    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, 터미널 지식과 RAM으로 최대 6개)
+    private bool HasPaneRoom()
+    {
+        return _panes.Count < _state.PaneCapacity;
+    }
+
     // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다
     private void AddPane()
     {
-        // 한도(처음 1개, 터미널 지식과 RAM으로 최대 6개)를 넘으면 추가하지 않음
-        if (_panes.Count >= _state.PaneCapacity)
+        if (HasPaneRoom())
         {
-            return;
+            Focus(OpenPane(_focusedPane));
         }
+    }
 
+    // target pane을 반으로 나눠 새 세션을 연결한 pane을 띄운다(target이 null이면 첫 pane)
+    private TerminalPane OpenPane(TerminalPane target)
+    {
         // pane 생성 후 새 세션 연결
         TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
         pane.Bind(new TerminalSession(_shell, _fileSystem));
 
-        // 활성 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
+        // 나눌 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
         bool isVerticalSplit = false;
-        if (_focusedPane != null)
+        if (target != null)
         {
-            Rect rect = _focusedPane.RectTransform.rect;
+            Rect rect = target.RectTransform.rect;
             isVerticalSplit = rect.height > rect.width;
         }
 
         // 분할 트리에 넣고 배치
-        _layout.Split(_focusedPane, pane, isVerticalSplit);
+        _layout.Split(target, pane, isVerticalSplit);
         _layout.Apply();
         _layout.CollectPanes(_panes);
-
-        Focus(pane);
+        return pane;
     }
 
-    // 현재 포커싱 된 pane 제거
+    // 현재 포커싱 된 pane 제거(AI pane은 포커스를 받지 않으므로 단축키로 닫히지 않음)
     private void ClosePane()
     {
-        // pane의 수가 1개면 제거 x
-        if (_panes.Count <= 1)
+        // 조작할 수 있는 pane의 수가 1개면 제거 x
+        if (_panes.Count - _agentPanes.Count <= 1)
         {
             return;
         }
 
-        // TODO: AI pane은 닫지 않음
+        // 자리를 채운 형제 pane으로 포커스 이동(AI pane이면 그다음 pane)
+        TerminalPane nextFocus = RemovePane(_focusedPane);
+        _focusedPane = null;
+        Focus(FindFocusablePane(_panes.IndexOf(nextFocus)));
+    }
 
+    // pane을 닫고 그 자리를 채운 pane을 돌려준다
+    private TerminalPane RemovePane(TerminalPane pane)
+    {
         // 실행 중인 프로그램은 Ctrl+X와 같이 중단
-        TerminalPane closingPane = _focusedPane;
-        closingPane.Session.InterruptProgram();
+        pane.Session.InterruptProgram();
 
         // 트리에서 제거하고 형제가 자리를 채움
-        TerminalPane nextFocus = _layout.Remove(closingPane);
+        TerminalPane sibling = _layout.Remove(pane);
         _layout.Apply();
         _layout.CollectPanes(_panes);
-        Destroy(closingPane.gameObject);
+        Destroy(pane.gameObject);
+        return sibling;
+    }
 
-        // 자리를 채운 형제 pane으로 포커스 이동
-        _focusedPane = null;
-        Focus(nextFocus);
+    // 업무에 Agent가 배치되면 관찰 전용 pane을 띄우고, 모두 빠지면 닫는다
+    private void UpdateAgentPane(AgentTask task)
+    {
+        bool isAssigned = _state.Agents.GetAssigned(task) > 0;
+        bool isOpen = _agentPanes.TryGetValue(task, out TerminalPane pane);
+        if (isAssigned && !isOpen)
+        {
+            // 조작하는 pane이 계속 좁아지지 않도록 AI pane끼리 자리를 나눔
+            pane = OpenPane(FindLargestAgentPane() ?? _focusedPane);
+            pane.SetReadOnly();
+            pane.Session.StartProgram(AgentProgram.Create(_state, task));
+            _agentPanes.Add(task, pane);
+        }
+        else if (!isAssigned && isOpen)
+        {
+            _agentPanes.Remove(task);
+            RemovePane(pane);
+        }
+    }
+
+    // 가장 넓은 AI pane을 찾는다(없으면 null)
+    private TerminalPane FindLargestAgentPane()
+    {
+        TerminalPane largest = null;
+        float largestArea = 0f;
+        foreach (TerminalPane pane in _agentPanes.Values)
+        {
+            Rect rect = pane.RectTransform.rect;
+            if (rect.width * rect.height > largestArea)
+            {
+                largest = pane;
+                largestArea = rect.width * rect.height;
+            }
+        }
+
+        return largest;
     }
 
     // 포커싱 pane을 화면 위치상 다음 pane으로 변경
     private void SwitchPane()
     {
-        int index = _panes.IndexOf(_focusedPane);
-        Focus(_panes[(index + 1) % _panes.Count]);
+        Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) + 1));
+    }
+
+    // index번째부터 화면 순서로 돌며 AI pane이 아닌 pane을 찾는다
+    private TerminalPane FindFocusablePane(int index)
+    {
+        TerminalPane pane = _panes[index % _panes.Count];
+        while (_agentPanes.ContainsValue(pane))
+        {
+            index++;
+            pane = _panes[index % _panes.Count];
+        }
+
+        return pane;
     }
 
     // 이전 pane의 포커스를 끄고 새 pane에 포커스를 준다

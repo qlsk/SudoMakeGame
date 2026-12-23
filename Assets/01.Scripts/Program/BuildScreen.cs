@@ -130,8 +130,17 @@ public class BuildScreen
             lines.Add($"<color={WarningColor}>보관할 곳이 없어 {TerminalFormat.Number(wasted)}개를 버렸습니다.</color>");
         }
 
+        if (plan.IsHallucinating && !plan.IsHallucinationBlocked)
+        {
+            lines.Add($"<color={WarningColor}>할루시네이션으로 품질이 크게 떨어졌습니다.</color>");
+        }
+
         AddBugResult(lines, plan);
-        lines.Add($"노하우 {FormatDecimal("{0:+0.##;-0.##;0}", plan.KnowHow)}");
+        if (!plan.IsByAgent)
+        {
+            lines.Add($"노하우 {FormatDecimal("{0:+0.##;-0.##;0}", plan.KnowHow)}");
+        }
+
         if (plan.Reputation != 0d)
         {
             lines.Add($"출시 대기 평판 {FormatDecimal("{0:+0.##;-0.##;0}", plan.Reputation)}");

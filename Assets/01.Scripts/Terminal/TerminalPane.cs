@@ -23,6 +23,9 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private RectTransform _statusLine;
     [SerializeField] private TMP_Text _statusText;
 
+    // 상태 줄 오른쪽의 종료 안내(AI pane에는 숨김)
+    [SerializeField] private GameObject _exitHint;
+
     // 활성 상태를 색으로 표시할 테두리 선(위, 아래, 왼쪽, 오른쪽)
     [SerializeField] private Graphic[] _borderLines;
     [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
@@ -98,6 +101,13 @@ public class TerminalPane : MonoBehaviour
         // 현재 폭과 상태로 화면 갱신
         UpdateColumns();
         OnProgramChanged();
+    }
+
+    // 조작할 수 없는 관찰 전용 pane으로 바꾼다
+    public void SetReadOnly()
+    {
+        _exitHint.SetActive(false);
+        SetFocused(false);
     }
 
     // 활성 pane 여부를 바꾸고 테두리와 입력창에 반영한다
