@@ -73,6 +73,12 @@ public class EndingTests
         TerminalSession session = new(shell, new VirtualFileSystem());
         session.Submit("sudo make game");
         Assert.That(session.LineInputPrompt, Is.EqualTo("[sudo] password for dev_01:"));
+
+        // 4분할 pane에서는 긴 아이디를 줄여 한 줄에 맞춤
+        shell = new CommandShell(_state, getLoginId: () => "abcdefghijklmnopqrst");
+        session = new TerminalSession(shell, new VirtualFileSystem()) { Columns = QuarterPaneColumns };
+        session.Submit("sudo make game");
+        Assert.That(session.LineInputPrompt, Is.EqualTo("[sudo] password for abcdefghi..:"));
     }
 
     [Test]

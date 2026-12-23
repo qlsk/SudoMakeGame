@@ -47,10 +47,14 @@ public class TerminalPaneTests
         Assert.That(GetDrawnOutput(), Does.Contain("hello"));
     }
 
-    [TestCase(null, "user@sudo:~$")]
-    [TestCase("dev_01", "dev_01@sudo:~$")]
-    public void Prompt_ShowsLoginIdOrUser(string loginId, string expected)
+    [TestCase(null, 480f, "user@sudo:~$")]
+    [TestCase("dev_01", 480f, "dev_01@sudo:~$")]
+    [TestCase("abcdefghijklmnopqrst", 960f, "abcdefghijklmnopqrst@sudo:~$")]
+    [TestCase("abcdefghijklmnopqrst", 480f, "abcdefghij..@sudo:~$")]
+    public void Prompt_ShowsLoginIdOrUser(string loginId, float width, string expected)
     {
+        // 4분할(480, 34열)에서는 입력할 자리가 남도록 긴 아이디를 줄임
+        _pane.RectTransform.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
         GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         CommandShell shell = new(state, getLoginId: () => loginId);
         _pane.Bind(new TerminalSession(shell, new VirtualFileSystem()));

@@ -3,6 +3,15 @@
 // 게임 화면의 숫자가 GDD 2장의 축약 표기를 따르는지 확인하는 테스트
 public class TerminalFormatTests
 {
+    [TestCase("user", 4, "user")]
+    [TestCase("abcdefghijklmnopqrst", 20, "abcdefghijklmnopqrst")]
+    [TestCase("abcdefghijklmnopqrst", 9, "abcdefg..")]
+    [TestCase("abcdefghijklmnopqrst", -3, "ab..")]
+    public void ShortenName_CutsOnlyLongNames(string name, int maxLength, string expected)
+    {
+        Assert.That(TerminalFormat.ShortenName(name, maxLength), Is.EqualTo(expected));
+    }
+
     // GDD 예: 999 / 1.24k / 12.4k / 124k / 1.24M / 20.0M / 1.50B / 1.00T, 아래 자리는 버림
     [TestCase(999d, "999")]
     [TestCase(999.9d, "999")]

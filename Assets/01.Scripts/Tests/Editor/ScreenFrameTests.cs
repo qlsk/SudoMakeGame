@@ -191,6 +191,7 @@ public class ScreenFrameTests
     private class FakeHost : IOptionHost
     {
         public bool IsLocal => true;
+        public bool CanReset => true;
 
         public void Logout()
         {
@@ -199,8 +200,6 @@ public class ScreenFrameTests
         public void Quit()
         {
         }
-
-        public bool CanReset => true;
 
         public void ResetProgress()
         {

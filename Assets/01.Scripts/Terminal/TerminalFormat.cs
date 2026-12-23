@@ -17,6 +17,10 @@ public static class TerminalFormat
     private const double AbbreviateFrom = 1000d;
     private const int SignificantDigits = 3;
 
+    // 줄인 이름 끝에 붙이는 글자와, 아무리 좁아도 남기는 이름의 글자 수
+    private const string Ellipsis = "..";
+    private const int MinNameLength = 4;
+
     // 큰 단위부터 찾는 축약 단위(k만 소문자, 소문자 m은 밀리와 헷갈림)
     private static readonly (double Size, string Suffix)[] Units =
     {
@@ -77,6 +81,14 @@ public static class TerminalFormat
         return roundUp
             ? Math.Ceiling(value * scale - DisplayTolerance) / scale
             : Math.Floor(value * scale + DisplayTolerance) / scale;
+    }
+
+    // 이름이 최대 글자 수보다 길면 뒤를 줄여 표시한다(예: abcdefg..)
+    public static string ShortenName(string name, int maxLength)
+    {
+        // 누구인지 알아볼 수 있게 앞 글자는 조금이라도 남김
+        maxLength = Math.Max(maxLength, MinNameLength);
+        return name.Length <= maxLength ? name : name.Substring(0, maxLength - Ellipsis.Length) + Ellipsis;
     }
 
     // 시간을 큰 단위 두 개까지 표시한다(예: 2시간, 8분 30초)

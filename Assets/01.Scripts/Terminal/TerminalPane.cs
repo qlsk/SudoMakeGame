@@ -10,6 +10,10 @@ public class TerminalPane : MonoBehaviour
 {
     private const string PromptUserColor = "#3FB950";
     private const string PromptPathColor = "#58A6FF";
+    private const string PromptHost = "@sudo:";
+
+    // 프롬프트 뒤에 입력할 자리로 남기는 칸 수(긴 아이디는 이만큼 남도록 줄여서 표시)
+    private const int MinInputColumns = 14;
     private const string CandidateSeparator = "  ";
 
     // 숨겨야 하는 글자 대신 그리는 폭이 없는 글자(별표와 달리 글자 수도 드러나지 않음)
@@ -334,6 +338,7 @@ public class TerminalPane : MonoBehaviour
             return;
         }
 
+        int oldColumns = Session.Columns;
         float characterWidth = _outputText.fontSize * TerminalColumns.CharacterWidth;
         Rect viewport = _outputScroll.viewport.rect;
         Session.Columns = Mathf.FloorToInt(viewport.width / characterWidth);
@@ -341,6 +346,12 @@ public class TerminalPane : MonoBehaviour
         // 공지가 떴다 사라져도 화면 구성이 바뀌지 않게 공지 줄의 자리는 항상 빼고 셈
         float noticeHeight = _noticeLine.gameObject.activeSelf ? 0f : _noticeLine.rect.height;
         Session.Rows = Mathf.FloorToInt((viewport.height - noticeHeight) / MeasureLineHeight());
+
+        // 너비에 맞게 줄인 아이디를 다시 맞춤
+        if (Session.Columns != oldColumns)
+        {
+            RenderPrompt();
+        }
     }
 
     // 글꼴 정보로 한 줄의 높이를 구한다(한글 대체 폰트가 더 낮아서 한글이 섞여도 같음)
@@ -500,7 +511,10 @@ public class TerminalPane : MonoBehaviour
     // 이름과 현재 경로로 프롬프트 문자열을 만든다
     private string BuildPrompt()
     {
-        return $"<color={PromptUserColor}>{Session.UserName}@sudo</color>:<color={PromptPathColor}>{Session.CurrentPath}</color>$";
+        string path = Session.CurrentPath;
+        int otherLength = PromptHost.Length + path.Length + 1;
+        string name = TerminalFormat.ShortenName(Session.UserName, Session.Columns - MinInputColumns - otherLength);
+        return $"<color={PromptUserColor}>{name}@sudo</color>:<color={PromptPathColor}>{path}</color>$";
     }
 
     // 출력 스크롤을 맨 아래로 내린다

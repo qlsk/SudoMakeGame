@@ -5,6 +5,12 @@ public class SudoProgram : IProgram
 {
     private const string Status = "sudo";
 
+    private const string PromptStart = "[sudo] password for ";
+    private const string PromptEnd = ":";
+
+    // 프롬프트 뒤에 캐럿을 보일 칸 수
+    private const int CaretColumns = 2;
+
     // 이만큼 틀리면 잠깐 멈췄다가 끝남(실제 sudo와 같음)
     private const int MaxAttempts = 3;
     private const float LockSeconds = 3f;
@@ -33,7 +39,11 @@ public class SudoProgram : IProgram
         // 셸 출력 아래에서 길이 힌트 없이 암호를 숨겨서 입력받음
         _session = session;
         _output = new InlineOutput(session);
-        _prompt = $"[sudo] password for {session.UserName}:";
+
+        // 긴 아이디는 좁은 pane에서 캐럿 자리까지 한 줄에 들어가게 줄임
+        int maxLength = session.Columns - PromptStart.Length - PromptEnd.Length - CaretColumns;
+        _prompt = PromptStart + TerminalFormat.ShortenName(session.UserName, maxLength) + PromptEnd;
+
         _session.SetStatus(Status);
         _output.Show();
         _session.EnableLineInput(_prompt, true);

@@ -126,6 +126,13 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         StartNotice = notice;
         _store = store;
         LoginId = IsLocal ? null : _account.Id;
+        if (LoginId != null)
+        {
+            // 제목도 프롬프트처럼 아이디로 바꿈
+            _title = $"{LoginId}@sudo: ~";
+            _titleText.text = _title;
+        }
+
         _saver = new AutoSaver(store, Capture);
         _saver.ErrorChanged += ShowError;
         GameManager.Instance.State.CheckpointReached += _saver.Request;
