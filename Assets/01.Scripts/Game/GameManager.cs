@@ -26,6 +26,7 @@ public class GameManager : SingletonBehaviour<GameManager>
         if (Instance == this)
         {
             State = new GameState(_balance);
+            FileSystem.InstallSecrets(State.Secret);
         }
     }
 
@@ -47,6 +48,9 @@ public class GameManager : SingletonBehaviour<GameManager>
             string buildLog = TextCompressor.Decompress(data.BuildLog);
             State.Restore(data);
             FileSystem.RestoreBuildLog(buildLog);
+
+            // 불러온 암호로 단서를 다시 만듦
+            FileSystem.InstallSecrets(State.Secret);
         }
 
         HasStarted = true;

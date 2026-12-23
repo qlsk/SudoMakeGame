@@ -1,4 +1,4 @@
-﻿// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내를 늘리는 클래스
+﻿// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내와 숨김 파일을 여는 클래스
 public class ProgramInstaller
 {
     // 해금을 확인할 프로그램(해금 순서)
@@ -50,6 +50,9 @@ public class ProgramInstaller
                 _fileSystem.Root.Add(new VirtualFile(name, VirtualFileType.Executable));
             }
         }
+
+        // 포맷 업그레이드 ls -a를 사면 숨김 파일이 보임
+        _fileSystem.CanSeeHidden = _state.HasFormatUpgrade(FormatUpgradeType.ListAll);
 
         // 터미널 지식을 배우면 화면 분할 단축키를 알려 줌
         if (!_hasPaneGuide && _state.HasKnowledge(KnowledgeType.Terminal))

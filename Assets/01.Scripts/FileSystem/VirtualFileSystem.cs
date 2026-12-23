@@ -10,6 +10,12 @@ public class VirtualFileSystem
     private const string ParentDirectoryName = "..";
     private const string ReadmeFileName = "README.txt";
     private const string BuildLogFileName = "build.log";
+    private const string BashHistoryFileName = ".bash_history";
+    private const string SecretZipFileName = ".secret.zip";
+    private const string DesignNoteFileName = "design_note.txt";
+
+    // build.log를 처음 만들 때 맨 앞에 남기는 줄(단서를 넣기 전이면 null)
+    private string _buildIdLine;
 
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
@@ -17,8 +23,10 @@ public class VirtualFileSystem
     // 루트의 README.txt(읽으면 code가 열림)
     public VirtualFile Readme { get; }
 
-    // 숨김 파일을 찾을 수 있는지 여부(ls -a를 사기 전에는 이름을 직접 입력해도 없는 파일로 처리)
-    // TODO: 포맷 업그레이드 ls -a와 연결
+    // 루트의 .secret.zip(unzip으로 design_note.txt를 꺼냄, 단서를 넣기 전이면 null)
+    public VirtualFile SecretZip { get; private set; }
+
+    // 숨김 파일을 찾을 수 있는지 여부(포맷 업그레이드 ls -a를 사기 전에는 이름을 직접 입력해도 없는 파일로 처리)
     public bool CanSeeHidden { get; set; }
 
     public VirtualFileSystem()
@@ -37,6 +45,36 @@ public class VirtualFileSystem
         Readme.Content = ReadmeText.Build(true);
     }
 
+    // 관리자 암호의 단서를 루트에 넣는다(암호가 바뀌는 불러오기 뒤에 다시 부름)
+    public void InstallSecrets(AdminSecret secret)
+    {
+        // 숨김 파일을 지금 암호로 다시 만듦
+        ReplaceFile(new VirtualFile(BashHistoryFileName, VirtualFileType.File, SecretText.BuildBashHistory(secret)));
+        SecretZip = new VirtualFile(SecretZipFileName, VirtualFileType.Archive, SecretText.ZipContent);
+        ReplaceFile(SecretZip);
+
+        // 이미 꺼낸 기획 메모는 그대로 남김
+        Root.Remove(DesignNoteFileName);
+        if (secret.HasExtractedNote)
+        {
+            ExtractDesignNote(secret);
+        }
+
+        // 뒷 조각이 없는 예전 build.log는 맨 앞에 넣음
+        _buildIdLine = SecretText.BuildBuildIdLine(secret);
+        VirtualFile log = Root.GetChild(BuildLogFileName);
+        if (log != null && !log.Content.Contains(SecretText.BuildIdKeyword, StringComparison.Ordinal))
+        {
+            log.Content = _buildIdLine + "\n" + log.Content;
+        }
+    }
+
+    // .secret.zip에서 꺼낸 design_note.txt를 루트에 만든다
+    public void ExtractDesignNote(AdminSecret secret)
+    {
+        ReplaceFile(new VirtualFile(DesignNoteFileName, VirtualFileType.File, SecretText.BuildDesignNote(secret)));
+    }
+
     // build.log의 내용을 돌려준다(첫 빌드 전이면 null)
     public string GetBuildLog()
     {
@@ -53,13 +91,18 @@ public class VirtualFileSystem
         }
     }
 
-    // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만듦)
+    // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만들고 뒷 조각 줄을 한 번 남김)
     public void AppendBuildLog(IEnumerable<string> lines)
     {
         string text = string.Join("\n", lines);
         VirtualFile log = Root.GetChild(BuildLogFileName);
         if (log == null)
         {
+            if (_buildIdLine != null)
+            {
+                text = _buildIdLine + "\n" + text;
+            }
+
             Root.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
             return;
         }
@@ -119,6 +162,13 @@ public class VirtualFileSystem
         }
 
         return node;
+    }
+
+    // 루트에 같은 이름의 파일이 있으면 지우고 넣는다
+    private void ReplaceFile(VirtualFile file)
+    {
+        Root.Remove(file.Name);
+        Root.Add(file);
     }
 
     // 파일의 전체 경로를 만든다(예: ~/docs/note.txt)
