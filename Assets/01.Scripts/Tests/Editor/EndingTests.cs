@@ -66,6 +66,16 @@ public class EndingTests
     }
 
     [Test]
+    public void Sudo_AsksPasswordForLoginId()
+    {
+        // 로그인했으면 user 대신 아이디로 물어봄
+        CommandShell shell = new(_state, getLoginId: () => "dev_01");
+        TerminalSession session = new(shell, new VirtualFileSystem());
+        session.Submit("sudo make game");
+        Assert.That(session.LineInputPrompt, Is.EqualTo("[sudo] password for dev_01:"));
+    }
+
+    [Test]
     public void Sudo_RightPasswordPlaysEndingAndReturns()
     {
         // 통계에 쓸 기록

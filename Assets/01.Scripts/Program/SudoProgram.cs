@@ -4,7 +4,6 @@
 public class SudoProgram : IProgram
 {
     private const string Status = "sudo";
-    private const string Prompt = "[sudo] password for user:";
 
     // 이만큼 틀리면 잠깐 멈췄다가 끝남(실제 sudo와 같음)
     private const int MaxAttempts = 3;
@@ -14,6 +13,9 @@ public class SudoProgram : IProgram
 
     private TerminalSession _session;
     private InlineOutput _output;
+
+    // 암호를 묻는 줄(로그인했으면 아이디, 로컬이면 user)
+    private string _prompt;
 
     // 틀린 횟수와 다 틀린 뒤 기다린 시간
     private int _failures;
@@ -31,9 +33,10 @@ public class SudoProgram : IProgram
         // 셸 출력 아래에서 길이 힌트 없이 암호를 숨겨서 입력받음
         _session = session;
         _output = new InlineOutput(session);
+        _prompt = $"[sudo] password for {session.UserName}:";
         _session.SetStatus(Status);
         _output.Show();
-        _session.EnableLineInput(Prompt, true);
+        _session.EnableLineInput(_prompt, true);
     }
 
     public void HandleKey(Key key)
@@ -44,7 +47,7 @@ public class SudoProgram : IProgram
     public void HandleLine(string line)
     {
         // 입력한 암호는 남기지 않고 프롬프트만 남김
-        _output.Add(Prompt);
+        _output.Add(_prompt);
 
         // 맞으면 지금까지의 줄을 셸에 남기고 엔딩으로 넘어감
         if (line == _state.Secret.Password)

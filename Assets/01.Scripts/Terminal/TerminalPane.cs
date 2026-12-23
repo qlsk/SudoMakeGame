@@ -8,7 +8,7 @@ using UnityEngine.UI;
 // 터미널 세션 하나를 화면에 그리는 pane
 public class TerminalPane : MonoBehaviour
 {
-    private const string PromptUser = "<color=#3FB950>user@sudo</color>";
+    private const string PromptUserColor = "#3FB950";
     private const string PromptPathColor = "#58A6FF";
     private const string CandidateSeparator = "  ";
 
@@ -497,10 +497,10 @@ public class TerminalPane : MonoBehaviour
         _promptText.SetText(BuildPrompt());
     }
 
-    // 현재 경로로 프롬프트 문자열을 만든다
+    // 이름과 현재 경로로 프롬프트 문자열을 만든다
     private string BuildPrompt()
     {
-        return $"{PromptUser}:<color={PromptPathColor}>{Session.CurrentPath}</color>$";
+        return $"<color={PromptUserColor}>{Session.UserName}@sudo</color>:<color={PromptPathColor}>{Session.CurrentPath}</color>$";
     }
 
     // 출력 스크롤을 맨 아래로 내린다

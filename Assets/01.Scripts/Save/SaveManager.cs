@@ -38,6 +38,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 게임을 시작하면서 셸에 보일 안내(없으면 빈 문자열)
     public string StartNotice { get; private set; } = string.Empty;
 
+    // 로그인해서 하는 중이면 그 아이디(로컬이면 null, 도중에 로그인이 만료되어도 그대로)
+    public string LoginId { get; private set; }
+
     // 계정 없이 PC에 저장하며 하는 중인지 여부
     public bool IsLocal => _store == null || _store == _localStore;
 
@@ -116,6 +119,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         GameManager.Instance.StartGame(data);
         StartNotice = notice;
         _store = store;
+        LoginId = IsLocal ? null : _account.Id;
         _saver = new AutoSaver(store, GameManager.Instance.Capture);
         _saver.ErrorChanged += ShowError;
         GameManager.Instance.State.CheckpointReached += _saver.Request;

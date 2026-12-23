@@ -47,6 +47,18 @@ public class TerminalPaneTests
         Assert.That(GetDrawnOutput(), Does.Contain("hello"));
     }
 
+    [TestCase(null, "user@sudo:~$")]
+    [TestCase("dev_01", "dev_01@sudo:~$")]
+    public void Prompt_ShowsLoginIdOrUser(string loginId, string expected)
+    {
+        GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
+        CommandShell shell = new(state, getLoginId: () => loginId);
+        _pane.Bind(new TerminalSession(shell, new VirtualFileSystem()));
+        TMP_Text prompt = (TMP_Text)new SerializedObject(_pane).FindProperty("_promptText").objectReferenceValue;
+        prompt.ForceMeshUpdate(true);
+        Assert.That(prompt.GetParsedText(), Is.EqualTo(expected));
+    }
+
     [Test]
     public void ScrollLines_MovesByLinesAndFollowsOutputAgainAtBottom()
     {

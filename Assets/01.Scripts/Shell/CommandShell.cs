@@ -6,6 +6,9 @@ public class CommandShell
 {
     private const char PathSeparator = '/';
 
+    // 계정 없이 로컬로 할 때의 이름
+    private const string LocalUserName = "user";
+
     private static readonly char[] Separators = { ' ', '\t' };
 
     // 이름으로 명령어를 찾는 표
@@ -23,13 +26,25 @@ public class CommandShell
     // 입력 중인 단어를 채우는 자동 완성
     private readonly AutoCompleter _autoCompleter;
 
+    // 로그인한 아이디를 돌려주는 함수(로컬이면 null을 돌려줌)
+    private readonly Func<string> _getLoginId;
+
+    // 프롬프트와 sudo에 보일 이름(로그인했으면 아이디)
+    public string UserName => _getLoginId?.Invoke() ?? LocalUserName;
+
     // 등록된 명령어 목록(등록 순서, 잠긴 명령어 포함)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
     // hasPaneRoom은 pane을 하나 더 띄울 수 있는지 알려 준다(넣지 않으면 항상 가능)
     // createOption은 option을 만든다(넣지 않으면 option을 실행할 수 없음)
-    public CommandShell(GameState state, Func<bool> hasPaneRoom = null, Func<IProgram> createOption = null)
+    // getLoginId는 로그인한 아이디를 돌려준다(넣지 않으면 로컬)
+    public CommandShell(
+        GameState state,
+        Func<bool> hasPaneRoom = null,
+        Func<IProgram> createOption = null,
+        Func<string> getLoginId = null)
     {
+        _getLoginId = getLoginId;
         _autoCompleter = new AutoCompleter(this);
 
         // 기본 명령어 등록(README의 기본 명령어 순서)

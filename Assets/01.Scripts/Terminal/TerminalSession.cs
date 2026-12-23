@@ -67,6 +67,9 @@ public class TerminalSession
     // 프롬프트에 보일 현재 경로(예: ~/docs)
     public string CurrentPath => FileSystem.GetPath(CurrentDirectory);
 
+    // 프롬프트와 sudo에 보일 이름(로그인했으면 아이디, 로컬이면 user)
+    public string UserName => _shell.UserName;
+
     // 출력된 줄 목록(오래된 줄부터)
     public IReadOnlyCollection<string> OutputLines => _outputLines;
 
