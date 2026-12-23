@@ -50,11 +50,24 @@ public class BuildProgram : IProgram
         _screen = new BuildScreen(state);
     }
 
+    // 저장했다가 되살린 빌드를 이어서 보여 준다
+    public BuildProgram(GameState state, BuildJob job) : this(state)
+    {
+        _job = job;
+    }
+
     public void Start(TerminalSession session)
     {
-        // 규모를 고르는 화면부터 시작
+        // 이어서 할 빌드가 없으면 규모를 고르는 화면부터 시작
         _session = session;
-        ShowScales();
+        if (_job == null)
+        {
+            ShowScales();
+        }
+        else
+        {
+            ResumeBuild();
+        }
     }
 
     public void HandleKey(Key key)
@@ -228,6 +241,21 @@ public class BuildProgram : IProgram
         ShowProgress();
     }
 
+    // 저장하기 전까지 나온 로그를 다시 보인다(build.log에는 이미 있으므로 화면에만 그림)
+    private void ResumeBuild()
+    {
+        GameScale scale = _job.Plan.Scale.Scale;
+        _writtenLogLines = (int)(_job.Progress * BuildLogText.GetLineCount(scale));
+        _logLines.Add($"make {BuildLogText.GetTarget(scale)}");
+        for (int i = Math.Max(0, _writtenLogLines - MaxLogLines); i < _writtenLogLines; i++)
+        {
+            _logLines.Add(BuildLogText.GetLine(scale, i));
+        }
+
+        ShowLog();
+        ShowProgress();
+    }
+
     // 끝난 빌드의 결과를 규모 목록 위에 보인다
     private void FinishBuild()
     {
@@ -280,15 +308,20 @@ public class BuildProgram : IProgram
     // 새 로그 줄을 화면과 build.log에 함께 쓴다
     private void FlushLog()
     {
-        // 화면에는 마지막 줄들만 남김
         _logLines.AddRange(_newLogLines);
+        ShowLog();
+        _session.FileSystem.AppendBuildLog(_newLogLines);
+    }
+
+    // 로그의 마지막 줄들만 남겨 화면에 그린다
+    private void ShowLog()
+    {
         if (_logLines.Count > MaxLogLines)
         {
             _logLines.RemoveRange(0, _logLines.Count - MaxLogLines);
         }
 
         _session.SetScreen(_logLines);
-        _session.FileSystem.AppendBuildLog(_newLogLines);
     }
 
     // 진행률과 남은 시간을 상태 줄에 표시한다

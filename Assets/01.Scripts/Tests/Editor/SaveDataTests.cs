@@ -105,6 +105,41 @@ public class SaveDataTests
     }
 
     [Test]
+    public void Restore_ShowsBuildLogWithoutRepeatingFile()
+    {
+        // 미니게임 로그 10줄 중 절반까지 나온 상태에서 저장
+        VirtualFileSystem fileSystem = new();
+        TerminalSession session = new(new CommandShell(_state), fileSystem);
+        _state.Add(ResourceType.Code, 1000d);
+        session.StartProgram(new BuildProgram(_state));
+        session.Submit("1");
+        BuildJob job = _state.Builds.Single();
+        _state.Tick(job.Plan.Seconds / 2d);
+        session.Tick(0.1f);
+        string logBeforeQuit = fileSystem.GetBuildLog();
+        string screenBeforeQuit = string.Join("\n", session.ScreenLines);
+        Assert.That(logBeforeQuit, Does.Contain("[ 50%]").And.Not.Contain("[ 60%]"));
+
+        GameState restored = SaveAndRestore();
+        VirtualFileSystem restoredFiles = new();
+        restoredFiles.RestoreBuildLog(logBeforeQuit);
+        TerminalSession restoredSession = new(new CommandShell(restored), restoredFiles);
+        restoredSession.StartProgram(new BuildProgram(restored, restored.Builds.Single()));
+        restoredSession.Tick(0.1f);
+        Assert.That(string.Join("\n", restoredSession.ScreenLines), Is.EqualTo(screenBeforeQuit));
+        Assert.That(restoredFiles.GetBuildLog(), Is.EqualTo(logBeforeQuit));
+        Assert.That(restoredSession.StatusText, Does.Contain("50%"));
+
+        // 끝나면 결과가 나오고 로그는 한 번씩만 남음
+        restored.Tick(job.Plan.Seconds);
+        restoredSession.Tick(0.1f);
+        Assert.That(string.Join("\n", restoredSession.ScreenLines), Does.Contain("규모"));
+        string[] log = restoredFiles.GetBuildLog().Split('\n');
+        Assert.That(log.Count(line => line.StartsWith("[")), Is.EqualTo(10));
+        Assert.That(log.Last(), Does.StartWith("Build succeeded"));
+    }
+
+    [Test]
     public void Restore_RefundsCanceledBuild()
     {
         _state.Bugs.Create(false);
