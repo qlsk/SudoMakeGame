@@ -4,7 +4,6 @@ using System.Collections.Generic;
 // 입력 중인 단어에 맞는 명령어와 파일 이름을 찾아 자동 완성하는 클래스
 public class AutoCompleter
 {
-    private const string ExecutablePrefix = "./";
     private const string DirectoryOnlyCommand = "cd";
     private const char PathSeparator = '/';
     private const char HiddenPrefix = '.';
@@ -29,14 +28,14 @@ public class AutoCompleter
 
         // 단어에서 이미 입력한 이름 부분(경로면 마지막 / 뒤)
         string typedName = word;
-        if (commandName == null && !word.StartsWith(ExecutablePrefix, StringComparison.Ordinal))
+        if (commandName == null && !word.Contains(PathSeparator))
         {
             // 첫 단어는 명령어 이름
             AddCommands(typedName, candidates);
         }
         else
         {
-            // 나머지 단어와 ./로 시작하는 첫 단어는 파일 경로
+            // 나머지 단어와 /가 들어간 첫 단어는 파일 경로
             int nameStart = word.LastIndexOf(PathSeparator) + 1;
             typedName = word.Substring(nameStart);
             AddFiles(session, word.Substring(0, nameStart), typedName, commandName, candidates);

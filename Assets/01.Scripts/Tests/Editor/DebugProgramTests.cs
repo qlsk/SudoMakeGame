@@ -177,7 +177,7 @@ public class DebugProgramTests
 
     private void Open()
     {
-        _session.Submit("./debug");
+        _session.Submit("./bin/debug");
     }
 
     private void PressKeys(int count)

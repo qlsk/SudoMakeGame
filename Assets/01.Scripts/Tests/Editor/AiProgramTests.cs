@@ -25,7 +25,7 @@ public class AiProgramTests
     [Test]
     public void Buy_ShowsResultAndReason()
     {
-        _session.Submit("./ai");
+        _session.Submit("./bin/ai");
         _session.Submit("buy");
         Assert.That(GetScreen(), Does.Contain("부족: 돈, 연구"));
 
@@ -117,14 +117,14 @@ public class AiProgramTests
         Assert.That(screen, Does.Contain("feelings/love.o").And.Contain("할루시네이션으로 품질이"));
         Assert.That(screen, Does.Not.Contain("노하우"));
         Assert.That(pane.StatusText, Does.Contain("AI 빌드 1명").And.Contain("코드 부족"));
-        string log = _fileSystem.Root.GetChild("build.log").Content;
+        string log = _fileSystem.GetBuildLog();
         Assert.That(log, Is.EqualTo("make minigame\nBuild succeeded: minigame"));
 
         // 화면을 닫은 뒤에는 기록하지 않음
         pane.InterruptProgram();
         _state.Add(ResourceType.Code, 30d);
         Advance(30f);
-        Assert.That(_fileSystem.Root.GetChild("build.log").Content, Is.EqualTo(log));
+        Assert.That(_fileSystem.GetBuildLog(), Is.EqualTo(log));
     }
 
     [Test]
@@ -183,7 +183,7 @@ public class AiProgramTests
     {
         if (!_session.IsProgramRunning)
         {
-            _session.Submit("./ai");
+            _session.Submit("./bin/ai");
         }
 
         for (int i = 0; i < count; i++)

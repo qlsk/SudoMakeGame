@@ -97,7 +97,7 @@ public class StatsProgramTests
     // stats를 실행하고 화면을 돌려준다
     private string OpenStats()
     {
-        _session.Submit("./stats");
+        _session.Submit("./bin/stats");
         return GetScreen();
     }
 

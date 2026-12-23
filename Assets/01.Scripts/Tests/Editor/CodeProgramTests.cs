@@ -19,7 +19,7 @@ public class CodeProgramTests
         _session = new TerminalSession(new CommandShell(_state), fileSystem);
         _session.Submit("cat docs/README.txt");
         new ProgramInstaller(_state, fileSystem).Update();
-        _session.Submit("./code");
+        _session.Submit("./bin/code");
     }
 
     [Test]
@@ -95,7 +95,7 @@ public class CodeProgramTests
     {
         _session.HandleKey(Key.A);
         _session.InterruptProgram();
-        _session.Submit("./code");
+        _session.Submit("./bin/code");
 
         Assert.That(_session.StatusText, Is.EqualTo("코드 1 / 500"));
     }

@@ -230,7 +230,7 @@ public class UpgradeProgramTests
 
     private string OpenUpgrade()
     {
-        _session.Submit("./upgrade");
+        _session.Submit("./bin/upgrade");
         return GetScreen();
     }
 

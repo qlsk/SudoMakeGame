@@ -33,13 +33,13 @@ public class GrepTests
     [Test]
     public void Grep_IsLockedBeforeUpgrade()
     {
-        _session.Submit("grep BUILD_ID build.log");
+        _session.Submit("grep BUILD_ID logs/build.log");
         Assert.That(GetOutput(), Is.EqualTo("bash: grep: command not found"));
     }
 
-    [TestCase("grep BUILD_ID build.log")]
-    [TestCase("grep \"BUILD_ID\" build.log")]
-    [TestCase("grep 'BUILD_ID' ~/build.log")]
+    [TestCase("grep BUILD_ID logs/build.log")]
+    [TestCase("grep \"BUILD_ID\" logs/build.log")]
+    [TestCase("grep 'BUILD_ID' ~/logs/build.log")]
     public void Grep_FindsLastPieceInLongLog(string command)
     {
         // 수천 줄 속에서 BUILD_ID 줄 하나만 찾고 검색어를 색으로 표시
@@ -53,7 +53,7 @@ public class GrepTests
     public void Grep_PrefixesFileNamesWhenSearchingSeveralFiles()
     {
         _state.AddFormatUpgrade(FormatUpgradeType.Grep);
-        _session.Submit("grep README docs/README.txt build.log");
+        _session.Submit("grep README docs/README.txt logs/build.log");
         Assert.That(GetOutput(), Does.StartWith("docs/README.txt:").And.Not.Contain("build.log:"));
     }
 
@@ -69,7 +69,7 @@ public class GrepTests
     [TestCase("grep", "usage: grep <검색어> <파일>")]
     [TestCase("grep BUILD_ID", "usage: grep <검색어> <파일>")]
     [TestCase("grep BUILD_ID nothing.log", "grep: nothing.log: No such file or directory")]
-    [TestCase("grep nothing-here build.log", "")]
+    [TestCase("grep nothing-here logs/build.log", "")]
     public void Grep_ExplainsWrongInput(string command, string expected)
     {
         _state.AddFormatUpgrade(FormatUpgradeType.Grep);

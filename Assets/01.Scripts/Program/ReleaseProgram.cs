@@ -72,7 +72,7 @@ public class ReleaseProgram : IProgram
     {
         _message = ReleaseResult.TryRelease(_state, out _lastResult)
             ? string.Empty
-            : "배포할 패키지가 없습니다. 먼저 ./build로 빌드하세요.";
+            : "배포할 패키지가 없습니다. 먼저 build로 빌드하세요.";
         Render();
     }
 

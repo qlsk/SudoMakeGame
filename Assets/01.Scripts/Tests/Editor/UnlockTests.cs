@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using UnityEditor;
 
-// 조건을 채울 때마다 프로그램이 루트에 하나씩 생기는지 확인하는 테스트
+// 조건을 채울 때마다 프로그램이 bin/에 하나씩 생기는지 확인하는 테스트
 public class UnlockTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -22,11 +22,12 @@ public class UnlockTests
     }
 
     [Test]
-    public void Root_AtStart_HasOnlyDocsAndOption()
+    public void Root_AtStart_HasOnlyBinAndDocs()
     {
-        // 루트에는 docs/와 option만 있고, docs 안에 조작법과 게임 설명이 있음
+        // 루트에는 bin/과 docs/만, bin 안에는 option만 있고, docs 안에 조작법과 게임 설명이 있음
         _installer.Update();
-        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "docs", "option" }));
+        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "bin", "docs" }));
+        Assert.That(_fileSystem.Bin.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "option" }));
         VirtualFile docs = _fileSystem.Root.GetChild("docs");
         Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt", "GUIDE.txt" }));
     }
@@ -56,7 +57,7 @@ public class UnlockTests
         AssertInstalled(ProgramNames.Build, false);
 
         // stats를 한 번 실행하면 생김
-        _session.Submit("./stats");
+        _session.Submit("./bin/stats");
         AssertInstalled(ProgramNames.Build, true);
     }
 
@@ -110,10 +111,12 @@ public class UnlockTests
         _state.Format();
 
         // debug는 지식이 조건이라 남음
-        foreach (string name in new[] { "option", "code", "stats", "format", "debug", "docs", "build.log" })
+        foreach (string name in new[] { "option", "code", "stats", "format", "debug" })
         {
             AssertInstalled(name, true);
         }
+
+        Assert.That(_fileSystem.GetBuildLog(), Is.EqualTo("make minigame"));
 
         foreach (string name in new[] { "build", "release", "learn", "upgrade" })
         {
@@ -123,14 +126,14 @@ public class UnlockTests
         // 코드만으로는 돌아오지 않고, stats를 다시 실행하면 돌아옴
         _state.Add(ResourceType.Code, 30d);
         AssertInstalled(ProgramNames.Build, false);
-        _session.Submit("./stats");
+        _session.Submit("./bin/stats");
         AssertInstalled(ProgramNames.Build, true);
     }
 
-    // 해금을 반영한 뒤 실행 파일이 루트에 있는지 확인한다
+    // 해금을 반영한 뒤 실행 파일이 bin/에 있는지 확인한다
     private void AssertInstalled(string name, bool isInstalled)
     {
         _installer.Update();
-        Assert.That(_fileSystem.Root.GetChild(name) != null, Is.EqualTo(isInstalled), name);
+        Assert.That(_fileSystem.Bin.GetChild(name) != null, Is.EqualTo(isInstalled), name);
     }
 }

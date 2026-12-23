@@ -75,7 +75,7 @@ public class NoticeTests
     {
         _state.MarkReadmeRead();
         new ProgramInstaller(_state, _fileSystem).Update();
-        _session.Submit("./code");
+        _session.Submit("./bin/code");
         Assert.That(_session.IsProgramRunning, Is.True);
     }
 }

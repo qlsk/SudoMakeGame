@@ -212,7 +212,7 @@ public class LearnTests
         _state.Add(ResourceType.Code, 400d);
         TerminalSession other = new(new CommandShell(_state), _fileSystem);
         OpenLearn();
-        other.Submit("./learn");
+        other.Submit("./bin/learn");
         other.HandleKey(Key.DownArrow);
         other.HandleKey(Key.DownArrow);
         Choose("게임 디자인");
@@ -326,7 +326,7 @@ public class LearnTests
 
     private string OpenLearn()
     {
-        _session.Submit("./learn");
+        _session.Submit("./bin/learn");
         return GetScreen();
     }
 

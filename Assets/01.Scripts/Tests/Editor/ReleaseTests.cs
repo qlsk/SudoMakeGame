@@ -28,7 +28,7 @@ public class ReleaseTests
     {
         // 실행만 하면 배포하지 않고 받을 값을 미리 보여 줌
         _state.Add(ResourceType.Package, 13d);
-        _session.Submit("./release");
+        _session.Submit("./bin/release");
         Assert.That(_session.IsProgramRunning, Is.True);
         AssertAmount(ResourceType.Package, 13d);
         Assert.That(GetScreen(), Does.Contain("13개").And.Contain("+195").And.Contain("+52"));
@@ -49,7 +49,7 @@ public class ReleaseTests
     [Test]
     public void Preview_FollowsNewPackages()
     {
-        _session.Submit("./release");
+        _session.Submit("./bin/release");
         Assert.That(GetScreen(), Does.Contain("0개"));
 
         // 다른 pane의 빌드가 끝나 패키지가 생기면 다음 갱신에 반영
@@ -62,7 +62,7 @@ public class ReleaseTests
     public void Release_WithoutPackage_DoesNothing()
     {
         _state.AddPendingReputation(3d);
-        _session.Submit("./release");
+        _session.Submit("./bin/release");
         _session.HandleKey(Key.Enter);
 
         Assert.That(_state.ReleaseCount, Is.EqualTo(0));
@@ -135,7 +135,7 @@ public class ReleaseTests
 
         // 위시리스트가 모자라면 가진 정수만큼만 씀
         _state.Add(ResourceType.Package, 10d);
-        _session.Submit("./release");
+        _session.Submit("./bin/release");
         _session.HandleKey(Key.Enter);
         AssertAmount(ResourceType.Wishlist, 0.5d);
         Assert.That(GetScreen(), Does.Contain("2개 사용"));

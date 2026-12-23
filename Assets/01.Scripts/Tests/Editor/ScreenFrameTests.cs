@@ -55,7 +55,7 @@ public class ScreenFrameTests
         [Values(145, 71, 34)] int columns)
     {
         _session.Columns = columns;
-        _session.Submit($"./{program}");
+        _session.Submit($"./bin/{program}");
         Assert.That(_session.IsProgramRunning, Is.True);
         AssertScreenFits(columns);
     }
@@ -67,7 +67,7 @@ public class ScreenFrameTests
     {
         // 재료를 묻는 화면과 가장 큰 규모의 진행 화면
         _session.Columns = columns;
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("3");
         AssertScreenFits(columns);
         for (int i = 0; i < 3; i++)
@@ -81,7 +81,7 @@ public class ScreenFrameTests
         AssertScreenFits(columns);
         _session.InterruptProgram();
 
-        _session.Submit("./release");
+        _session.Submit("./bin/release");
         _session.HandleKey(Key.Enter);
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Contain("배포 완료"));
         AssertScreenFits(columns);
@@ -92,7 +92,7 @@ public class ScreenFrameTests
     {
         _session.Columns = 71;
         _session.Rows = 60;
-        _session.Submit("./stats");
+        _session.Submit("./bin/stats");
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Contain(StatsArt));
 
         // 낮은 pane에서는 내용이 밀려나지 않게 이름만 한 줄로 표시
@@ -111,7 +111,7 @@ public class ScreenFrameTests
         CreateEmptyCode();
         _session.Columns = columns;
         _session.Rows = rows;
-        _session.Submit("./code");
+        _session.Submit("./bin/code");
         for (int i = 0; i < 450; i++)
         {
             _session.HandleKey(Key.A);
@@ -129,7 +129,7 @@ public class ScreenFrameTests
     {
         CreateEmptyCode();
         _session.Columns = 145;
-        _session.Submit("./code");
+        _session.Submit("./bin/code");
         _session.Columns = 34;
         _session.Tick(0.1f);
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Not.Contain(CodeArt));

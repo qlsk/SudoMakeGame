@@ -4,7 +4,7 @@ using System.Collections.Generic;
 // 입력한 줄을 명령어와 인자로 나누고 맞는 명령어를 실행하는 클래스
 public class CommandShell
 {
-    private const string ExecutablePrefix = "./";
+    private const char PathSeparator = '/';
 
     private static readonly char[] Separators = { ' ', '\t' };
 
@@ -75,8 +75,8 @@ public class CommandShell
         string name = tokens[0];
         string[] args = tokens[1..];
 
-        // 프로그램은 ./이름으로만 실행하고 맨 이름은 기본 명령어로만 찾음
-        if (name.StartsWith(ExecutablePrefix, StringComparison.Ordinal))
+        // 프로그램은 /가 들어간 경로로만 실행하고 맨 이름은 기본 명령어로만 찾음
+        if (name.Contains(PathSeparator))
         {
             RunExecutable(session, name);
             return;
@@ -105,7 +105,7 @@ public class CommandShell
         return _autoCompleter.Complete(session, textBeforeCaret, candidates);
     }
 
-    // ./이름으로 현재 폴더의 실행 파일을 찾아 실행한다
+    // 경로로 실행 파일을 찾아 실행한다(예: ./bin/code, ~/bin/code)
     private void RunExecutable(TerminalSession session, string path)
     {
         // 파일을 찾고 종류에 맞게 안내

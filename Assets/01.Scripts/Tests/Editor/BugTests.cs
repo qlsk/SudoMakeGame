@@ -179,13 +179,13 @@ public class BugTests
         TerminalSession session = new(new CommandShell(_state), fileSystem);
         _state.MarkStatsRun();
         new ProgramInstaller(_state, fileSystem).Update();
-        session.Submit("./build");
+        session.Submit("./bin/build");
         Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("남은 버그 치명 1"));
 
         session.Submit("1");
         _state.Tick(20d);
         session.Tick(20f);
-        string log = fileSystem.Root.GetChild("build.log").Content;
+        string log = fileSystem.GetBuildLog();
         Assert.That(log, Does.Contain($"{location}: Segmentation fault"));
         Assert.That(log, Does.EndWith("Build succeeded: minigame"));
         Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("함께 출시된 버그 치명 1"));

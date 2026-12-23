@@ -1,6 +1,6 @@
 ﻿using System;
 
-// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내와 숨김 파일을 여는 클래스
+// 해금 조건을 채운 프로그램의 실행 파일을 bin/에 만들고, 포맷하면 지우고, README.txt의 안내와 숨김 파일을 여는 클래스
 public class ProgramInstaller
 {
     // 해금을 확인할 프로그램(해금 순서)
@@ -38,7 +38,7 @@ public class ProgramInstaller
         _fileSystem = fileSystem;
     }
 
-    // 새로 해금된 프로그램과 안내가 있으면 루트에 반영한다
+    // 새로 해금된 프로그램과 안내가 있으면 파일 시스템에 반영한다
     public void Update()
     {
         // 포맷했으면 조건이 초기화된 프로그램부터 지움
@@ -51,9 +51,9 @@ public class ProgramInstaller
         foreach (string name in Names)
         {
             // 이미 있는 파일은 조건을 다시 확인하지 않음
-            if (_fileSystem.Root.GetChild(name) == null && _rules.IsProgramUnlocked(name))
+            if (_fileSystem.Bin.GetChild(name) == null && _rules.IsProgramUnlocked(name))
             {
-                _fileSystem.Root.Add(new VirtualFile(name, VirtualFileType.Executable));
+                _fileSystem.Bin.Add(new VirtualFile(name, VirtualFileType.Executable));
                 ProgramInstalled?.Invoke(name);
             }
         }
@@ -76,7 +76,7 @@ public class ProgramInstaller
         {
             if (!_rules.IsProgramUnlocked(name))
             {
-                _fileSystem.Root.Remove(name);
+                _fileSystem.Bin.Remove(name);
             }
         }
     }

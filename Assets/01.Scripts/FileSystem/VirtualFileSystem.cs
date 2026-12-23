@@ -9,6 +9,8 @@ public class VirtualFileSystem
     private const string CurrentDirectoryName = ".";
     private const string ParentDirectoryName = "..";
     private const string DocsDirectoryName = "docs";
+    private const string BinDirectoryName = "bin";
+    private const string LogsDirectoryName = "logs";
     private const string ReadmeFileName = "README.txt";
     private const string GuideFileName = "GUIDE.txt";
     private const string BuildLogFileName = "build.log";
@@ -22,6 +24,9 @@ public class VirtualFileSystem
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
 
+    // 해금된 프로그램이 생기는 폴더
+    public VirtualFile Bin { get; }
+
     // docs/의 README.txt(읽으면 code가 열림)
     public VirtualFile Readme { get; }
 
@@ -33,8 +38,10 @@ public class VirtualFileSystem
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 넣음
+        // 처음에는 루트에 bin/과 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 bin/에 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
+        Bin = new VirtualFile(BinDirectoryName, VirtualFileType.Directory);
+        Root.Add(Bin);
         VirtualFile docs = new(DocsDirectoryName, VirtualFileType.Directory);
         Root.Add(docs);
 
@@ -67,7 +74,7 @@ public class VirtualFileSystem
 
         // 뒷 조각이 없는 예전 build.log는 맨 앞에 넣음
         _buildIdLine = SecretText.BuildBuildIdLine(secret);
-        VirtualFile log = Root.GetChild(BuildLogFileName);
+        VirtualFile log = FindBuildLog();
         if (log != null && !log.Content.Contains(SecretText.BuildIdKeyword, StringComparison.Ordinal))
         {
             log.Content = _buildIdLine + "\n" + log.Content;
@@ -83,24 +90,24 @@ public class VirtualFileSystem
     // build.log의 내용을 돌려준다(첫 빌드 전이면 null)
     public string GetBuildLog()
     {
-        return Root.GetChild(BuildLogFileName)?.Content;
+        return FindBuildLog()?.Content;
     }
 
-    // 저장한 build.log로 바꾼다(null이면 파일이 없는 상태)
+    // 저장한 build.log로 바꾼다(null이면 logs/ 폴더도 없는 상태)
     public void RestoreBuildLog(string text)
     {
-        Root.Remove(BuildLogFileName);
+        Root.Remove(LogsDirectoryName);
         if (text != null)
         {
-            Root.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
+            CreateBuildLog(text);
         }
     }
 
-    // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만들고 뒷 조각 줄을 한 번 남김)
+    // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 logs/에 파일을 만들고 뒷 조각 줄을 한 번 남김)
     public void AppendBuildLog(IEnumerable<string> lines)
     {
         string text = string.Join("\n", lines);
-        VirtualFile log = Root.GetChild(BuildLogFileName);
+        VirtualFile log = FindBuildLog();
         if (log == null)
         {
             if (_buildIdLine != null)
@@ -108,11 +115,25 @@ public class VirtualFileSystem
                 text = _buildIdLine + "\n" + text;
             }
 
-            Root.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
+            CreateBuildLog(text);
             return;
         }
 
         log.Content += "\n" + text;
+    }
+
+    // logs/의 build.log를 찾는다(첫 빌드 전이면 null)
+    private VirtualFile FindBuildLog()
+    {
+        return Root.GetChild(LogsDirectoryName)?.GetChild(BuildLogFileName);
+    }
+
+    // 루트에 logs/를 만들고 build.log를 넣는다
+    private void CreateBuildLog(string text)
+    {
+        VirtualFile logs = new(LogsDirectoryName, VirtualFileType.Directory);
+        logs.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
+        Root.Add(logs);
     }
 
     // 경로로 파일을 찾는다(없거나 숨김 파일을 볼 수 없으면 null)

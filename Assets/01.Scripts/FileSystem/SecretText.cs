@@ -13,8 +13,8 @@ public static class SecretText
         return string.Join(
             "\n",
             "cat README.txt",
-            "./code",
-            "./build",
+            "./bin/code",
+            "./bin/build",
             "vim design_note.txt",
             $"export ZIP_PASS={secret.ZipPassword}",
             "zip -e -P \"$ZIP_PASS\" .secret.zip design_note.txt",
@@ -38,7 +38,7 @@ public static class SecretText
             string.Empty,
             $"관리자 암호 가운데: {secret.FormatPiece(1)}",
             string.Empty,
-            $"마지막 조각은 처음 빌드할 때 build.log의 {BuildIdKeyword} 줄에 적어 두었다.",
+            $"마지막 조각은 처음 빌드할 때 logs/build.log의 {BuildIdKeyword} 줄에 적어 두었다.",
             "로그가 길어지면 눈으로는 못 찾으니 검색할 것.");
     }
 

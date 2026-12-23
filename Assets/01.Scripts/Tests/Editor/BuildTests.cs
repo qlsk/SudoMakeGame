@@ -87,7 +87,7 @@ public class BuildTests
     public void Build_Mini_GivesRewardAndWritesLog()
     {
         // 가진 재료가 없으므로 규모만 고르면 바로 시작
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("1");
         AssertAmount(ResourceType.Code, 370d);
         Assert.That(_session.IsLineInputEnabled, Is.False);
@@ -103,7 +103,7 @@ public class BuildTests
         // 결과와 규모 목록이 다시 보이고 로그가 남음
         Assert.That(GetScreen(), Does.Contain("패키지 1개 (기본 1 × 품질 1.00)"));
         Assert.That(_session.IsLineInputEnabled, Is.True);
-        string log = _fileSystem.Root.GetChild("build.log").Content;
+        string log = _fileSystem.GetBuildLog();
         Assert.That(log.Split('\n').Length, Is.EqualTo(12));
         Assert.That(log, Does.EndWith("Build succeeded: minigame"));
     }
@@ -114,7 +114,7 @@ public class BuildTests
         _state.Add(ResourceType.Fans, 15d);
         _state.Add(ResourceType.Idea, 20d);
         _state.Add(ResourceType.Asset, 2.5d);
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("2");
 
         // 아이디어는 최대 10개, 에셋은 가진 2개까지
@@ -136,7 +136,7 @@ public class BuildTests
     [Test]
     public void Interrupt_RefundsWithoutCountingAsNewCode()
     {
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("1");
         Advance(3d);
         _session.InterruptProgram();
@@ -151,12 +151,12 @@ public class BuildTests
     public void Build_WithoutEnoughCode_DoesNotStart()
     {
         _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, 390d) });
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("1");
 
         AssertAmount(ResourceType.Code, 10d);
         Assert.That(GetScreen(), Does.Contain("부족합니다"));
-        Assert.That(_fileSystem.Root.GetChild("build.log"), Is.Null);
+        Assert.That(_fileSystem.GetBuildLog(), Is.Null);
     }
 
     [Test]
@@ -164,7 +164,7 @@ public class BuildTests
     {
         // 코드가 모자라 안내가 보이는 목록에서 시작
         _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, 390d) });
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("1");
         Assert.That(GetScreen(), Does.Contain("보유 코드 10"));
 
@@ -184,7 +184,7 @@ public class BuildTests
         TerminalSession other = new(new CommandShell(_state), _fileSystem);
         foreach (TerminalSession session in new[] { _session, other })
         {
-            session.Submit("./build");
+            session.Submit("./bin/build");
             session.Submit("1");
         }
 
@@ -227,7 +227,7 @@ public class BuildTests
     public void Build_OverPackageLimit_ReportsWaste()
     {
         _state.Add(ResourceType.Package, 50d);
-        _session.Submit("./build");
+        _session.Submit("./bin/build");
         _session.Submit("1");
         Advance(20d);
 

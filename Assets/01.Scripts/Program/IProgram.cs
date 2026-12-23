@@ -1,6 +1,6 @@
 ﻿using UnityEngine.InputSystem;
 
-// ./이름으로 실행하는 게임 프로그램
+// ./bin/이름처럼 경로로 실행하는 게임 프로그램
 // 실행 중에는 셸 명령어를 받지 않고, 화면은 session.SetScreen으로 통째로 그린다
 // 맨 아래 상태 줄의 정보는 session.SetStatus로 바꾼다
 // 끝날 때 셸에 남길 결과는 session.AppendOutput으로 쓰고 session.ExitProgram을 부른다

@@ -21,7 +21,7 @@ public class FormatProgramTests
         VirtualFileSystem fileSystem = new();
         new ProgramInstaller(_state, fileSystem).Update();
         _session = new TerminalSession(new CommandShell(_state), fileSystem) { Columns = 145 };
-        _session.Submit("./format");
+        _session.Submit("./bin/format");
     }
 
     [Test]
