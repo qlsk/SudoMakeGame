@@ -134,9 +134,6 @@ public class BalanceData : ScriptableObject
     // wontfix로 받는 아이디어
     [SerializeField] private double _wontfixIdeaReward;
 
-    // wontfix 개당 다음 배포의 팬 감소 비율
-    [SerializeField] private double _wontfixFanPenalty;
-
     // 빌드에 들어갈 버그 1개를 막는 데 쓰는 테스트 케이스
     [SerializeField] private double _testCasesPerBug;
 
@@ -230,7 +227,6 @@ public class BalanceData : ScriptableObject
     public int MaxBugs => _maxBugs;
     public double HiddenBugFileChance => _hiddenBugFileChance;
     public double WontfixIdeaReward => _wontfixIdeaReward;
-    public double WontfixFanPenalty => _wontfixFanPenalty;
     public double TestCasesPerBug => _testCasesPerBug;
     public double TestCasesPerHallucination => _testCasesPerHallucination;
     public IReadOnlyList<RebootUpgradeBalance> RebootUpgrades => _rebootUpgrades;

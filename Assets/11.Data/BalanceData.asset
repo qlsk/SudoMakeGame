@@ -1184,6 +1184,7 @@ MonoBehaviour:
     _fixAmount: 10
     _fixCodeKeys: 0
     _fixRewards: []
+    _wontfixFanPenalty: 0.02
   - _severity: 1
     _ratio: 0.25
     _qualityPenalty: 0.03
@@ -1194,6 +1195,7 @@ MonoBehaviour:
     _fixRewards:
     - _type: 10
       _amount: 1
+    _wontfixFanPenalty: 0.05
   - _severity: 2
     _ratio: 0.05
     _qualityPenalty: 0
@@ -1206,11 +1208,11 @@ MonoBehaviour:
       _amount: 0.05
     - _type: 10
       _amount: 3
+    _wontfixFanPenalty: 0.15
   _bugChancePerKey: 0.02
   _maxBugs: 100
   _hiddenBugFileChance: 0.02
   _wontfixIdeaReward: 1
-  _wontfixFanPenalty: 0.02
   _testCasesPerBug: 1
   _testCasesPerHallucination: 5
   _rebootUpgrades:

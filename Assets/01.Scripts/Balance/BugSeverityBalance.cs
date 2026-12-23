@@ -30,6 +30,9 @@ public class BugSeverityBalance
     // 고쳤을 때 받는 보상(품질 복구만이면 비움)
     [SerializeField] private ResourceAmount[] _fixRewards;
 
+    // wontfix로 넘겼을 때 개당 다음 배포의 팬 감소 비율
+    [SerializeField] private double _wontfixFanPenalty;
+
     public BugSeverity Severity => _severity;
     public double Ratio => _ratio;
     public double QualityPenalty => _qualityPenalty;
@@ -38,4 +41,5 @@ public class BugSeverityBalance
     public double FixAmount => _fixAmount;
     public double FixCodeKeys => _fixCodeKeys;
     public IReadOnlyList<ResourceAmount> FixRewards => _fixRewards;
+    public double WontfixFanPenalty => _wontfixFanPenalty;
 }
