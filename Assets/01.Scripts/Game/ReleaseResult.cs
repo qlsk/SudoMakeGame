@@ -1,6 +1,7 @@
 ﻿using System;
 
 // 가진 패키지를 한 번에 모두 배포하고 그 결과를 담는 클래스(공식은 GDD 8.2)
+// 배포하지 않고 지금 배포하면 받을 값만 계산할 수도 있음(release 화면의 미리보기)
 public class ReleaseResult
 {
     // 배포한 패키지와 짝지어 쓴 위시리스트
@@ -16,8 +17,9 @@ public class ReleaseResult
 
     // 배포하기 전과 후의 평판
     public double PreviousReputation { get; }
-    public double CurrentReputation { get; }
+    public double CurrentReputation { get; private set; }
 
+    // 상태는 바꾸지 않고 packages개를 배포했을 때의 값만 계산한다
     private ReleaseResult(GameState state, int packages)
     {
         // 패키지 1개당 위시리스트 1개를 짝지음
@@ -29,7 +31,12 @@ public class ReleaseResult
         WontfixMultiplier = state.WontfixFanMultiplier;
         Fans = GetPackageFans(state) * (Packages + Wishlists) * WontfixMultiplier;
         PreviousReputation = state.GetAmount(ResourceType.Reputation);
+        CurrentReputation = PreviousReputation;
+    }
 
+    // 계산한 대로 패키지와 위시리스트를 내고 돈, 팬, 평판을 받는다
+    private void Apply(GameState state)
+    {
         // 패키지와 위시리스트를 내고 돈과 팬을 받음
         state.TrySpend(new[]
         {
@@ -53,7 +60,14 @@ public class ReleaseResult
     {
         int packages = (int)state.GetAmount(ResourceType.Package);
         result = packages > 0 ? new ReleaseResult(state, packages) : null;
+        result?.Apply(state);
         return result != null;
+    }
+
+    // 지금 가진 패키지를 모두 배포하면 받을 값을 계산한다(상태는 바꾸지 않음)
+    public static ReleaseResult Preview(GameState state)
+    {
+        return new ReleaseResult(state, (int)state.GetAmount(ResourceType.Package));
     }
 
     // 패키지 1개를 팔아 얻는 돈을 구한다

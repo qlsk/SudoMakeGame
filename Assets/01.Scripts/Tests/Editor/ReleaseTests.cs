@@ -1,9 +1,9 @@
 ﻿using System;
-using System.Linq;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
-// 배포 계산이 GDD와 맞는지, release 프로그램이 결과를 남기고 끝나는지 확인하는 테스트
+// 배포 계산이 GDD와 맞는지, release 프로그램이 미리보기를 보이고 Enter로 배포하는지 확인하는 테스트
 public class ReleaseTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -24,21 +24,38 @@ public class ReleaseTests
     }
 
     [Test]
-    public void Release_SellsAllPackages_AndReturnsToShell()
+    public void Release_ShowsPreview_ThenSellsAllPackagesOnEnter()
     {
+        // 실행만 하면 배포하지 않고 받을 값을 미리 보여 줌
         _state.Add(ResourceType.Package, 13d);
         _session.Submit("./release");
+        Assert.That(_session.IsProgramRunning, Is.True);
+        AssertAmount(ResourceType.Package, 13d);
+        Assert.That(GetScreen(), Does.Contain("13개").And.Contain("+195").And.Contain("+52"));
 
+        // Enter로 배포하고 결과 표를 남긴 채 화면에 머묾
+        _session.HandleKey(Key.Enter);
         AssertAmount(ResourceType.Package, 0d);
         AssertAmount(ResourceType.Money, 195d);
         AssertAmount(ResourceType.Fans, 52d);
         Assert.That(_state.ReleaseCount, Is.EqualTo(1));
-        Assert.That(_session.IsProgramRunning, Is.False);
+        Assert.That(_session.IsProgramRunning, Is.True);
+        Assert.That(GetScreen(), Does.Contain("배포 완료").And.Contain("판매량"));
 
-        // 위시리스트가 해금되기 전에는 표에 보이지 않음
-        string output = GetOutput();
-        Assert.That(output, Does.Contain("13개").And.Contain("+195").And.Contain("+52"));
-        Assert.That(output, Does.Not.Contain("위시리스트"));
+        // 위시리스트가 해금되기 전에는 보이지 않음
+        Assert.That(GetScreen(), Does.Not.Contain("위시리스트"));
+    }
+
+    [Test]
+    public void Preview_FollowsNewPackages()
+    {
+        _session.Submit("./release");
+        Assert.That(GetScreen(), Does.Contain("0개"));
+
+        // 다른 pane의 빌드가 끝나 패키지가 생기면 다음 갱신에 반영
+        _state.Add(ResourceType.Package, 2d);
+        _session.Tick(0.2f);
+        Assert.That(GetScreen(), Does.Contain("2개").And.Contain("+30"));
     }
 
     [Test]
@@ -46,11 +63,16 @@ public class ReleaseTests
     {
         _state.AddPendingReputation(3d);
         _session.Submit("./release");
+        _session.HandleKey(Key.Enter);
 
         Assert.That(_state.ReleaseCount, Is.EqualTo(0));
         AssertClose(_state.PendingReputation, 3d);
-        Assert.That(_session.IsProgramRunning, Is.False);
-        Assert.That(GetOutput(), Does.Contain("배포할 패키지가 없습니다"));
+        Assert.That(GetScreen(), Does.Contain("배포할 패키지가 없습니다"));
+
+        // 다른 키로는 배포하지 않음
+        _state.Add(ResourceType.Package, 1d);
+        _session.HandleKey(Key.A);
+        Assert.That(_state.ReleaseCount, Is.EqualTo(0));
     }
 
     [Test]
@@ -114,8 +136,9 @@ public class ReleaseTests
         // 위시리스트가 모자라면 가진 정수만큼만 씀
         _state.Add(ResourceType.Package, 10d);
         _session.Submit("./release");
+        _session.HandleKey(Key.Enter);
         AssertAmount(ResourceType.Wishlist, 0.5d);
-        Assert.That(GetOutput(), Does.Contain("2개 사용"));
+        Assert.That(GetScreen(), Does.Contain("2개 사용"));
     }
 
     [Test]
@@ -150,9 +173,9 @@ public class ReleaseTests
         return result;
     }
 
-    private string GetOutput()
+    private string GetScreen()
     {
-        return string.Join("\n", _session.OutputLines.ToArray());
+        return string.Join("\n", _session.ScreenLines);
     }
 
     private void AssertAmount(ResourceType type, double expected)
