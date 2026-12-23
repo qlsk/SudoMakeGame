@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 37de0bf3ed56b064d8a8a857b250efa0, type: 3}
   m_Name: SupabaseSettings
   m_EditorClassIdentifier: Assembly-CSharp::SupabaseSettings
-  _url: 
-  _publishableKey: 
+  _url: https://visimruptzimzyxplarm.supabase.co
+  _publishableKey: sb_publishable_nMH52ADyeMkyUIKq1tcPpw_x7QEkLyP
