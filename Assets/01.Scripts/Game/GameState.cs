@@ -262,6 +262,27 @@ public class GameState
         return remaining >= _resources[cost.Type].MinimumAfterSpending - CostTolerance;
     }
 
+    // 한계치까지 모아도 낼 수 없는 비용이 있는지 확인한다(한계치를 먼저 늘려야 함)
+    public bool ExceedsLimit(IReadOnlyList<ResourceAmount> costs)
+    {
+        foreach (ResourceAmount cost in costs)
+        {
+            if (ExceedsLimit(cost))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // 비용 하나가 한계치까지 모아도 낼 수 없는 양인지 확인한다
+    public bool ExceedsLimit(ResourceAmount cost)
+    {
+        double remaining = GetLimit(cost.Type) - cost.Amount;
+        return remaining < _resources[cost.Type].MinimumAfterSpending - CostTolerance;
+    }
+
     // 비용을 모두 낼 수 있을 때만 한꺼번에 차감한다
     public bool TrySpend(IReadOnlyList<ResourceAmount> costs)
     {

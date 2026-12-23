@@ -45,4 +45,19 @@ public class CostText
 
         return string.Join(", ", names);
     }
+
+    // 비용이 한계치보다 큰 재화의 이름을 쉼표로 이어 돌려준다
+    public string GetOverLimit(IReadOnlyList<ResourceAmount> costs)
+    {
+        List<string> names = new();
+        foreach (ResourceAmount cost in costs)
+        {
+            if (_state.ExceedsLimit(cost))
+            {
+                names.Add(_state.GetResource(cost.Type).DisplayName);
+            }
+        }
+
+        return string.Join(", ", names);
+    }
 }
