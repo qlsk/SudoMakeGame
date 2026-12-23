@@ -8,8 +8,7 @@ public class StatsScreen
     // 테두리를 포함한 표의 폭(좌우로 나눈 pane에 들어가는 크기)
     private const int FrameColumns = 70;
 
-    // 표에서 이름, 막대, 값, 오른쪽 정보가 시작하는 칸
-    private const int NameColumn = 2;
+    // 표에서 막대, 값, 오른쪽 정보가 시작하는 칸
     private const int BarColumn = 13;
     private const int ValueColumn = 33;
     private const int InfoColumn = 55;
@@ -19,7 +18,7 @@ public class StatsScreen
 
     // 표가 들어가지 않는 좁은 pane에서 값과 오른쪽 정보가 시작하는 칸
     private const int CompactValueColumn = 11;
-    private const int CompactInfoColumn = 22;
+    private const int CompactInfoColumn = 20;
 
     private const int BarLength = 16;
 
@@ -33,19 +32,26 @@ public class StatsScreen
     // 시간당 이 값보다 적게 바뀌면 변화가 없는 것으로 보고 비움(0.0으로 보이는 크기)
     private const double MinRatePerHour = 0.05;
 
-    // 소수 오차로 막대나 단위가 달라지지 않게 하는 허용치
+    // 소수 오차로 단위가 달라지지 않게 하는 허용치
     private const double DisplayTolerance = 1e-6;
 
     private const string GoodColor = "#3FB950";
     private const string BadColor = "#F85149";
     private const string LimitText = "MAX";
 
+    // 맨 위에 그리는 stats 글자와 대표 색
+    private const string TitleColor = "#39C5CF";
+    private static readonly string[] Art =
+    {
+        "    _        _",
+        " __| |_ __ _| |_ ___",
+        "(_-<  _/ _` |  _(_-<",
+        "/__/\\__\\__,_|\\__/__/",
+    };
+
+    private readonly ScreenFrame _frame = new("stats", Art, TitleColor, FrameColumns, FrameColumns);
     private readonly GameState _state;
     private readonly UnlockRules _rules;
-
-    // 지금 만들고 있는 화면과 좁은 화면인지 여부
-    private List<string> _lines;
-    private bool _isCompact;
 
     public StatsScreen(GameState state)
     {
@@ -54,16 +60,18 @@ public class StatsScreen
     }
 
     // 화면 폭에 맞는 줄을 만들어 목록에 담는다
-    public void Build(int columns, List<string> lines)
+    public void Build(int columns, int rows, List<string> lines)
     {
-        _lines = lines;
-        _isCompact = columns < FrameColumns;
-        _lines.Clear();
+        _frame.Begin(lines, columns, rows);
 
         AddSummary();
         AddRows("재화", StatsSection.Resource);
         AddRows("능력치", StatsSection.Ability);
         AddEquipment();
+
+        // 마지막 상자를 닫고 맨 위에 이름을 넣음
+        _frame.AddBorder();
+        _frame.InsertFittingHeader();
     }
 
     // 포맷 횟수와 누적 값을 넣는다
@@ -76,21 +84,20 @@ public class StatsScreen
             : string.Empty;
 
         // 좁으면 항목마다 한 줄씩, 넓으면 한 줄에 모두 표시
-        if (_isCompact)
+        _frame.AddBorder("기록");
+        if (_frame.IsCompact)
         {
-            _lines.Add(format);
-            _lines.Add(code);
+            _frame.AddFramed(format);
+            _frame.AddFramed(code);
             if (fans.Length > 0)
             {
-                _lines.Add(fans);
+                _frame.AddFramed(fans);
             }
 
             return;
         }
 
-        AddBorder("stats");
-        AddFramed($"{format}{TerminalColumns.At(BarColumn)}{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
-        AddBorder(string.Empty);
+        _frame.AddFramed($"{format}{TerminalColumns.At(BarColumn)}{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
     }
 
     // 해금된 재화만 데이터에 적힌 순서대로 상자 하나에 넣는다(보일 것이 없으면 상자도 넣지 않음)
@@ -104,21 +111,16 @@ public class StatsScreen
                 continue;
             }
 
-            // 첫 항목 앞에만 제목을 넣음
+            // 첫 항목 앞에만 제목을 넣음(위 상자의 아래 테두리를 겸함)
             if (!hasTitle)
             {
-                AddTitle(title);
+                _frame.AddBorder(title);
                 hasTitle = true;
             }
 
             double amount = _state.GetAmount(resource.Type);
             double limit = _state.GetLimit(resource.Type);
             AddValue(resource.ShortName, amount, limit, resource.Decimals, BuildInfo(resource.Type));
-        }
-
-        if (hasTitle)
-        {
-            AddEnd();
         }
     }
 
@@ -136,7 +138,7 @@ public class StatsScreen
             return;
         }
 
-        AddTitle("장비");
+        _frame.AddBorder("장비");
         if (hasCpu)
         {
             double reduction = Math.Round((1d - _state.CpuBuildTimeMultiplier) * 100d);
@@ -170,15 +172,13 @@ public class StatsScreen
         {
             AddValue("몰입", _state.Flow, _state.Balance.MaxFlow, 0, FormatBuff(_state.FlowMultiplier));
         }
-
-        AddEnd();
     }
 
     // 이름, 막대, 값, 오른쪽 정보가 있는 줄을 넣는다(한계치가 없으면 막대도 없음)
     private void AddValue(string label, double amount, double limit, int decimals, string info)
     {
         string value = TerminalFormat.Number(amount, decimals);
-        if (_isCompact)
+        if (_frame.IsCompact)
         {
             AddCompact(label, value, info);
             return;
@@ -187,11 +187,11 @@ public class StatsScreen
         string bar = string.Empty;
         if (!double.IsPositiveInfinity(limit))
         {
-            bar = BuildBar(amount / limit);
+            bar = _frame.BuildBar(amount / limit, BarLength);
             value = $"{value} / {TerminalFormat.Number(limit, decimals > 1 ? decimals : 0)}";
         }
 
-        AddFramed(
+        _frame.AddFramed(
             $"{label}{TerminalColumns.At(BarColumn)}{bar}"
             + $"{TerminalColumns.At(ValueColumn)}{value}{TerminalColumns.At(InfoColumn)}{info}");
     }
@@ -199,63 +199,20 @@ public class StatsScreen
     // 이름, 레벨, 효과가 있는 줄을 넣는다(좁으면 레벨은 생략)
     private void AddDevice(string label, string level, string effect)
     {
-        if (_isCompact)
+        if (_frame.IsCompact)
         {
-            _lines.Add($"{label}{TerminalColumns.At(CompactValueColumn)}{effect}");
+            _frame.AddFramed($"{label}{TerminalColumns.At(CompactValueColumn)}{effect}");
             return;
         }
 
-        AddFramed($"{label}{TerminalColumns.At(BarColumn)}{level}{TerminalColumns.At(ValueColumn)}{effect}");
+        _frame.AddFramed($"{label}{TerminalColumns.At(BarColumn)}{level}{TerminalColumns.At(ValueColumn)}{effect}");
     }
 
     // 좁은 화면의 한 줄을 넣는다
     private void AddCompact(string label, string value, string info)
     {
-        _lines.Add(
+        _frame.AddFramed(
             $"{label}{TerminalColumns.At(CompactValueColumn)}{value}{TerminalColumns.At(CompactInfoColumn)}{info}");
-    }
-
-    // 상자의 제목 줄을 넣는다
-    private void AddTitle(string title)
-    {
-        if (_isCompact)
-        {
-            _lines.Add($"- {title} -");
-            return;
-        }
-
-        AddBorder(title);
-    }
-
-    // 상자의 아래 테두리를 넣는다(좁은 화면에는 테두리가 없음)
-    private void AddEnd()
-    {
-        if (!_isCompact)
-        {
-            AddBorder(string.Empty);
-        }
-    }
-
-    // 가로 테두리를 넣는다(제목이 있으면 왼쪽에 끼워 넣음)
-    private void AddBorder(string title)
-    {
-        // 제목이 있으면 한 칸 띄우고 다음 칸부터 선을 이어 그림
-        int start = 1;
-        string head = "+";
-        if (title.Length > 0)
-        {
-            head = $"+- {title}";
-            start = TerminalColumns.Measure(head) + 1;
-            head += TerminalColumns.At(start);
-        }
-
-        _lines.Add($"{head}{new string('-', FrameColumns - 1 - start)}+");
-    }
-
-    // 좌우 테두리 사이에 내용을 넣는다
-    private void AddFramed(string content)
-    {
-        _lines.Add($"|{TerminalColumns.At(NameColumn)}{content}{TerminalColumns.At(FrameColumns - 1)}|");
     }
 
     // 값의 오른쪽에 보일 정보를 만든다(보너스가 있는 재화는 보너스, 나머지는 증감량)
@@ -301,13 +258,6 @@ public class StatsScreen
         return Math.Abs(rate) >= MinRatePerSecond - DisplayTolerance
             ? $"{TerminalFormat.Compact(rate, RateFormat)}/초"
             : $"{TerminalFormat.Compact(rate * SecondsPerHour, RateFormat)}/시간";
-    }
-
-    // 찬 비율만큼 #으로 채운 막대를 만든다
-    private static string BuildBar(double ratio)
-    {
-        int filled = (int)(Math.Min(1d, ratio) * BarLength + DisplayTolerance);
-        return $"[{new string('#', filled)}{new string('-', BarLength - filled)}]";
     }
 
     private static string Colorize(string text, bool isGood)

@@ -45,8 +45,8 @@ public class AiProgram : IProgram
         // 현황을 보이고 명령어를 입력받음
         _session = session;
         _session.SetStatus(ProgramNames.Ai);
-        Render();
         _session.EnableLineInput(Prompt);
+        Render();
     }
 
     public void HandleKey(Key key)
@@ -157,13 +157,7 @@ public class AiProgram : IProgram
     private void Render()
     {
         _elapsedSeconds = 0f;
-        _screen.Build(_lines, _session.Columns);
-        if (_message.Length > 0)
-        {
-            _lines.Add(string.Empty);
-            _lines.Add(_message);
-        }
-
+        _screen.Build(_lines, _session.Columns, _session.Rows, _message);
         if (!_lines.SequenceEqual(_shownLines))
         {
             _session.SetScreen(_lines);

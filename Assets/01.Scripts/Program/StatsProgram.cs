@@ -66,7 +66,7 @@ public class StatsProgram : IProgram
     private void Render()
     {
         _elapsedSeconds = 0f;
-        _screen.Build(_session.Columns, _lines);
+        _screen.Build(_session.Columns, _session.Rows, _lines);
         _session.SetScreen(_lines);
     }
 }

@@ -5,23 +5,36 @@ using System.Globalization;
 // format에서 포맷 조건과 포맷 업그레이드 표의 줄을 만드는 클래스
 public class FormatScreen
 {
-    // 표에서 이름, 비용, 효과, 상태가 시작하는 칸
-    private const int NameColumn = 4;
-    private const int CostColumn = 14;
-    private const int EffectColumn = 28;
+    // 테두리가 있는 표에서 이름, 비용, 효과, 상태가 시작하는 칸
+    private const int NameColumn = 6;
+    private const int CostColumn = 15;
+    private const int EffectColumn = 29;
     private const int StateColumn = 57;
 
-    // 표를 넣을 수 있는 최소 폭과, 그보다 좁을 때 시작하는 칸(효과는 다음 줄)
-    private const int FullColumns = 70;
+    // 좁은 화면에서 시작하는 칸(효과는 다음 줄)
     private const int CompactNameColumn = 2;
     private const int CompactCostColumn = 9;
     private const int CompactStateColumn = 17;
 
-    // 현황에서 값이 시작하는 칸
-    private const int ValueColumn = 10;
+    // 현황과 명령어 안내에서 값이 시작하는 칸
+    private const int ValueColumn = 13;
+    private const int CompactValueColumn = 10;
+
+    private const int BarLength = 20;
 
     private const string SuccessColor = "#3FB950";
 
+    // 맨 위에 그리는 format 글자와 대표 색(지워진 디스크처럼 흰색)
+    private const string TitleColor = "#F0F6FC";
+    private static readonly string[] Art =
+    {
+        "  __                    _",
+        " / _|___ _ _ _ __  __ _| |_",
+        "|  _/ _ \\ '_| '  \\/ _` |  _|",
+        "|_| \\___/_| |_|_|_\\__,_|\\__|",
+    };
+
+    private readonly ScreenFrame _frame = new(ProgramNames.Format, Art, TitleColor);
     private readonly GameState _state;
     private readonly FormatRules _rules;
     private readonly FormatShop _shop;
@@ -45,52 +58,66 @@ public class FormatScreen
         };
     }
 
-    // 포맷 조건, 업그레이드 표, 명령어 안내를 넣는다
-    public void Build(List<string> lines, int columns)
+    // 포맷 조건, 업그레이드 표, 명령어 안내를 넣는다(결과가 있으면 맨 아래에 보임)
+    public void Build(List<string> lines, int columns, int rows, string message)
     {
-        lines.Clear();
-        AddSummary(lines);
-        lines.Add(string.Empty);
+        _frame.Begin(lines, columns, rows);
+        _frame.AddBorder("현황");
+        AddSummary();
 
-        bool isCompact = columns < FullColumns;
-        if (!isCompact)
+        _frame.AddBorder("포맷 업그레이드");
+        if (!_frame.IsCompact)
         {
-            lines.Add(FormatRow("#", "이름", "비용", "효과", "상태"));
+            string header = FormatRow("#", "이름", "비용", "효과", "상태");
+            _frame.AddFramed(ScreenFrame.Colorize(header, CostText.DimColor));
         }
 
         IReadOnlyList<FormatUpgradeBalance> upgrades = _state.Balance.FormatUpgrades;
         for (int i = 0; i < upgrades.Count; i++)
         {
-            AddUpgrade(lines, upgrades[i], i + 1, isCompact);
+            AddUpgrade(upgrades[i], i + 1);
         }
 
-        lines.Add(string.Empty);
-        lines.Add("format  포맷");
-        lines.Add("buy     다음 업그레이드 구매");
+        _frame.AddBorder("명령어");
+        AddValue(_frame.Accent("format"), "포맷");
+        AddValue(_frame.Accent("buy"), "다음 업그레이드 구매");
+        Finish(lines, message);
     }
 
     // 포맷하기 전에 사라지는 것과 남는 것을 알려 준다
-    public void BuildConfirm(List<string> lines)
+    public void BuildConfirm(List<string> lines, int columns, int rows, string message)
     {
-        lines.Clear();
+        _frame.Begin(lines, columns, rows);
         lines.Add("포맷하면 처음부터 다시 시작합니다.");
-        lines.Add(string.Empty);
-        lines.Add($"<color={CostText.ShortageColor}>사라짐</color>");
-        lines.Add("  재화, 능력치, 팬");
-        lines.Add("  업그레이드, AI Agent");
-        lines.Add("  진행 중인 빌드, 버그");
-        lines.Add($"<color={SuccessColor}>남음</color>");
-        lines.Add("  배운 지식, build.log");
-        lines.Add("  권한 조각, 포맷 업그레이드");
-        lines.Add(string.Empty);
-        lines.Add($"권한 조각 +{_rules.GetFragments()}");
+        _frame.AddBorder("사라짐", CostText.ShortageColor);
+        _frame.AddFramed("재화, 능력치, 팬");
+        _frame.AddFramed("업그레이드, AI Agent");
+        _frame.AddFramed("진행 중인 빌드, 버그");
+        _frame.AddBorder("남음", SuccessColor);
+        _frame.AddFramed("배운 지식, build.log");
+        _frame.AddFramed("권한 조각, 포맷 업그레이드");
+        _frame.AddBorder("받음");
+        _frame.AddFramed($"권한 조각 +{_rules.GetFragments()}");
+        Finish(lines, message);
+    }
+
+    // 마지막 상자를 닫고 결과와 맨 위 이름을 넣는다
+    private void Finish(List<string> lines, string message)
+    {
+        _frame.AddBorder();
+        if (message.Length > 0)
+        {
+            lines.Add(message);
+        }
+
+        _frame.InsertFittingHeader();
     }
 
     // 포맷 횟수, 누적 팬, 권한 조각을 넣는다
-    private void AddSummary(List<string> lines)
+    private void AddSummary()
     {
-        string fans = $"{TerminalFormat.Number(_state.GetAmount(ResourceType.Fans))}"
-            + $" / {TerminalFormat.Number(_rules.RequiredFans)}";
+        double currentFans = _state.GetAmount(ResourceType.Fans);
+        string fans = $"{TerminalFormat.Number(currentFans)} / {TerminalFormat.Number(_rules.RequiredFans)}";
         string fragments = TerminalFormat.Number(_state.GetAmount(ResourceType.PermissionFragment));
         if (_rules.CanFormat)
         {
@@ -98,14 +125,20 @@ public class FormatScreen
             fragments += $" (포맷하면 +{_rules.GetFragments()})";
         }
 
-        lines.Add($"포맷 {_state.FormatCount}회");
-        AddValue(lines, "누적 팬", fans);
-        if (!_rules.CanFormat)
+        // 넓으면 조건을 얼마나 채웠는지 막대로도 표시
+        if (!_frame.IsCompact)
         {
-            AddValue(lines, "남은 팬", FormatMissingFans());
+            fans = $"{_frame.BuildBar(currentFans / _rules.RequiredFans, BarLength)}  {fans}";
         }
 
-        AddValue(lines, "권한 조각", fragments);
+        _frame.AddFramed($"포맷 {_state.FormatCount}회");
+        AddValue("누적 팬", fans);
+        if (!_rules.CanFormat)
+        {
+            AddValue("남은 팬", FormatMissingFans());
+        }
+
+        AddValue("권한 조각", fragments);
     }
 
     // 조건까지 남은 팬을 표시한다(1명 미만이 남거나 줄여서 표시해도 적어 보이지 않게 올림)
@@ -115,18 +148,20 @@ public class FormatScreen
     }
 
     // 업그레이드 하나의 비용, 효과, 상태를 넣는다
-    private void AddUpgrade(List<string> lines, FormatUpgradeBalance upgrade, int number, bool isCompact)
+    private void AddUpgrade(FormatUpgradeBalance upgrade, int number)
     {
         string name = GetName(upgrade.Type);
-        if (isCompact)
+        if (_frame.IsCompact)
         {
-            lines.Add($"{number}{At(CompactNameColumn)}{name}{At(CompactCostColumn)}조각 {upgrade.Cost}"
-                + $"{At(CompactStateColumn)}{GetState(upgrade)}");
-            lines.Add($"{At(CompactNameColumn)}{GetEffect(upgrade)}");
+            _frame.AddFramed($"{_frame.Accent($"{number}")}{At(CompactNameColumn)}{name}"
+                + $"{At(CompactCostColumn)}조각 {upgrade.Cost}{At(CompactStateColumn)}{GetState(upgrade)}");
+            _frame.AddFramed($"{At(CompactNameColumn)}{GetEffect(upgrade)}");
             return;
         }
 
-        lines.Add(FormatRow($"{number}", name, $"권한 조각 {upgrade.Cost}", GetEffect(upgrade), GetState(upgrade)));
+        string row = FormatRow(
+            _frame.Accent($"{number}"), name, $"권한 조각 {upgrade.Cost}", GetEffect(upgrade), GetState(upgrade));
+        _frame.AddFramed(row);
     }
 
     // 살 수 있는지, 없으면 무엇이 필요한지 표시한다
@@ -158,9 +193,9 @@ public class FormatScreen
         return string.Format(CultureInfo.InvariantCulture, "{0:0.##}%", value * 100d);
     }
 
-    private static void AddValue(List<string> lines, string name, string value)
+    private void AddValue(string name, string value)
     {
-        lines.Add($"{name}{At(ValueColumn)}{value}");
+        _frame.AddFramed($"{name}{At(_frame.IsCompact ? CompactValueColumn : ValueColumn)}{value}");
     }
 
     private static string FormatRow(string number, string name, string cost, string effect, string state)

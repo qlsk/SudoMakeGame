@@ -43,8 +43,8 @@ public class FormatProgram : IProgram
         // 조건과 업그레이드를 보이고 명령어를 입력받음
         _session = session;
         _session.SetStatus(ProgramNames.Format);
-        Render();
         _session.EnableLineInput(Prompt);
+        Render();
     }
 
     public void HandleKey(Key key)
@@ -125,8 +125,8 @@ public class FormatProgram : IProgram
     private void SetConfirming(bool isConfirming)
     {
         _isConfirming = isConfirming;
-        Render();
         _session.EnableLineInput(isConfirming ? ConfirmPrompt : Prompt);
+        Render();
     }
 
     // 다음 포맷 업그레이드를 사고 결과를 돌려준다
@@ -157,17 +157,11 @@ public class FormatProgram : IProgram
         _elapsedSeconds = 0f;
         if (_isConfirming)
         {
-            _screen.BuildConfirm(_lines);
+            _screen.BuildConfirm(_lines, _session.Columns, _session.Rows, _message);
         }
         else
         {
-            _screen.Build(_lines, _session.Columns);
-        }
-
-        if (_message.Length > 0)
-        {
-            _lines.Add(string.Empty);
-            _lines.Add(_message);
+            _screen.Build(_lines, _session.Columns, _session.Rows, _message);
         }
 
         _session.SetScreen(_lines);

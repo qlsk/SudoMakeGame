@@ -11,6 +11,9 @@ public class TerminalPane : MonoBehaviour
     private const string PromptPathColor = "#58A6FF";
     private const string CandidateSeparator = "  ";
 
+    // 줄 높이를 잴 때 쓰는 글자
+    private const string LineSample = "가A";
+
     // 숨겨야 하는 글자 대신 그리는 폭이 없는 글자(별표와 달리 글자 수도 드러나지 않음)
     private const char HiddenCharacter = '\u200B';
 
@@ -75,8 +78,8 @@ public class TerminalPane : MonoBehaviour
 
     private void OnRectTransformDimensionsChange()
     {
-        // 화면 분할이나 창 크기 변경으로 달라진 폭을 세션에 알림
-        UpdateColumns();
+        // 화면 분할이나 창 크기 변경으로 달라진 크기를 세션에 알림
+        UpdateSize();
     }
 
     private void LateUpdate()
@@ -109,8 +112,7 @@ public class TerminalPane : MonoBehaviour
         Session.StatusChanged += RenderStatus;
         Session.NoticeChanged += LayoutBottomLines;
 
-        // 현재 폭과 상태로 화면 갱신
-        UpdateColumns();
+        // 현재 상태로 화면을 갱신하고 크기를 알림
         OnProgramChanged();
     }
 
@@ -311,8 +313,8 @@ public class TerminalPane : MonoBehaviour
         _input.ActivateInputField();
     }
 
-    // 출력 영역 한 줄에 들어가는 영문 글자 수를 세션에 전달한다
-    private void UpdateColumns()
+    // 출력 영역 한 줄에 들어가는 영문 글자 수와 한 화면에 들어가는 줄 수를 세션에 전달한다
+    private void UpdateSize()
     {
         if (Session == null)
         {
@@ -320,7 +322,19 @@ public class TerminalPane : MonoBehaviour
         }
 
         float characterWidth = _outputText.fontSize * TerminalColumns.CharacterWidth;
-        Session.Columns = Mathf.FloorToInt(_outputScroll.viewport.rect.width / characterWidth);
+        Rect viewport = _outputScroll.viewport.rect;
+        Session.Columns = Mathf.FloorToInt(viewport.width / characterWidth);
+
+        // 공지가 떴다 사라져도 화면 구성이 바뀌지 않게 공지 줄의 자리는 항상 빼고 셈
+        float noticeHeight = _noticeLine.gameObject.activeSelf ? 0f : _noticeLine.rect.height;
+        Session.Rows = Mathf.FloorToInt((viewport.height - noticeHeight) / MeasureLineHeight());
+    }
+
+    // 한글이 섞인 줄의 높이를 잰다(한 줄과 두 줄의 높이 차이라 위아래 여백은 빠짐)
+    private float MeasureLineHeight()
+    {
+        float oneLine = _outputText.GetPreferredValues(LineSample).y;
+        return _outputText.GetPreferredValues($"{LineSample}\n{LineSample}").y - oneLine;
     }
 
     // 연결된 세션의 이벤트 구독을 해제한다
@@ -360,6 +374,9 @@ public class TerminalPane : MonoBehaviour
         _bottomScrollY = float.MinValue;
         RenderOutput();
         RenderPrompt();
+
+        // 입력줄과 상태 줄을 뺀 크기를 알림(출력을 그리면서 레이아웃이 갱신된 뒤)
+        UpdateSize();
 
         // 활성 pane이면 입력창 포커스를 다시 잡음
         if (IsFocused && showInputLine)

@@ -10,10 +10,6 @@ public class OptionProgram : IProgram
     private const string VolumePrompt = "볼륨 (0~100):";
     private const string SavingText = "저장하는 중입니다...";
 
-    // 항목 이름 뒤 값이 시작하는 칸과 구분선의 최대 길이
-    private const int ValueColumn = 20;
-    private const int MaxRuleColumns = 76;
-
     // 메뉴 번호
     private const string TypingSoundMenu = "1";
     private const string VolumeMenu = "2";
@@ -22,6 +18,7 @@ public class OptionProgram : IProgram
 
     private readonly OptionSettings _settings;
     private readonly IOptionHost _host;
+    private readonly OptionScreen _screen = new();
 
     // 화면 줄을 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
@@ -74,7 +71,11 @@ public class OptionProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 설정이 바뀔 때만 다시 그림
+        // 설정이 바뀔 때 말고는 pane 크기가 달라졌을 때만 다시 그림
+        if (!_screen.HasSameSize(_session.Columns, _session.Rows))
+        {
+            Render();
+        }
     }
 
     public void Interrupt()
@@ -92,14 +93,14 @@ public class OptionProgram : IProgram
                 break;
             case TypingSoundMenu:
                 _settings.ToggleTypingSound();
-                _message = $"타건음: {GetSoundText()}";
+                _message = $"타건음: {OptionScreen.GetSoundText(_settings)}";
                 break;
             case VolumeMenu:
                 // 이어서 볼륨 값을 물음
                 _isAskingVolume = true;
                 _message = string.Empty;
-                Render();
                 _session.EnableLineInput(VolumePrompt);
+                Render();
                 return;
             case LogoutMenu:
                 Leave(_host.Logout);
@@ -142,41 +143,22 @@ public class OptionProgram : IProgram
     {
         _isLeaving = true;
         _message = SavingText;
-        Render();
         _session.DisableLineInput();
+        Render();
         leave();
     }
 
     // 메뉴 화면과 번호 입력줄을 보인다
     private void ShowMenu()
     {
-        Render();
         _session.EnableLineInput(MenuPrompt);
+        Render();
     }
 
     // 현재 설정으로 화면을 그린다
     private void Render()
     {
-        string rule = new('=', Math.Max(1, Math.Min(_session.Columns, MaxRuleColumns)));
-        string logout = _host.IsLocal ? "시작 메뉴로" : "로그아웃";
-        _lines.Clear();
-        _lines.Add(" option");
-        _lines.Add(rule);
-        _lines.Add($"  [1] 타건음{TerminalColumns.At(ValueColumn)}{GetSoundText()}");
-        _lines.Add($"  [2] 볼륨{TerminalColumns.At(ValueColumn)}{_settings.Volume}");
-        _lines.Add($"  [3] {logout}");
-        _lines.Add("  [4] 게임 종료");
-        _lines.Add(rule);
-        if (_message.Length > 0)
-        {
-            _lines.Add($" {_message}");
-        }
-
+        _screen.Build(_lines, _session.Columns, _session.Rows, _settings, _host.IsLocal, _message);
         _session.SetScreen(_lines);
-    }
-
-    private string GetSoundText()
-    {
-        return _settings.IsTypingSoundOn ? "켜짐" : "꺼짐";
     }
 }

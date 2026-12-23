@@ -7,6 +7,7 @@ public class TerminalSession
 {
     private const int MaxOutputLines = 500;
     private const int DefaultColumns = 80;
+    private const int DefaultRows = 40;
 
     // 프로그램 화면에 공지를 보이는 시간(초)과 셸 출력에 남길 공지의 색
     private const float NoticeSeconds = 5f;
@@ -50,6 +51,9 @@ public class TerminalSession
 
     // 한 줄에 들어가는 영문 글자 수(pane 크기가 바뀌면 갱신)
     public int Columns { get; set; } = DefaultColumns;
+
+    // 스크롤 없이 한 화면에 보이는 줄 수(pane 크기가 바뀌면 갱신)
+    public int Rows { get; set; } = DefaultRows;
 
     // 프로그램이 그린 화면 줄 목록(셸 출력과 따로 보관)
     public IReadOnlyList<string> ScreenLines => _screenLines;
