@@ -156,9 +156,15 @@ public class FakeSupabase : IHttpSender
         bool hasRow = Rows.TryGetValue(userId, out JObject row);
         if (request.Method == "POST")
         {
-            if (hasRow || (string)body["user_id"] != userId)
+            if ((string)body["user_id"] != userId)
             {
-                return Answer(hasRow ? 409 : 403, new JObject { ["code"] = hasRow ? "23505" : "42501" });
+                return Answer(403, new JObject { ["code"] = "42501" });
+            }
+
+            // 이미 행이 있으면 아무것도 바꾸지 않고 빈 목록(resolution=ignore-duplicates)
+            if (hasRow)
+            {
+                return Answer(200, new JArray());
             }
 
             Rows[userId] = new JObject { ["data"] = null };

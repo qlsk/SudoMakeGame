@@ -1,0 +1,188 @@
+﻿using System.IO;
+using System.Linq;
+using System.Threading.Tasks;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEditor;
+
+// Supabase 저장, 연결 끊김, 두 PC에서의 동시 플레이를 가짜 서버로 확인하는 테스트
+public class CloudSaveTests
+{
+    private const string Email = "dev@example.com";
+    private const string Password = "hunter22";
+
+    private static readonly string UserId = FakeSupabase.GetUserId(Email);
+
+    private string _firstPath;
+    private string _secondPath;
+    private FakeSupabase _server;
+
+    [SetUp]
+    public void SetUp()
+    {
+        // PC 두 대를 흉내 내는 저장 폴더
+        _firstPath = FileUtil.GetUniqueTempPathInProject();
+        _secondPath = FileUtil.GetUniqueTempPathInProject();
+        _server = new FakeSupabase();
+        CreateAccount(_firstPath).SignUpAsync(Email, Password).Wait();
+    }
+
+    [TearDown]
+    public void TearDown()
+    {
+        foreach (string path in new[] { _firstPath, _secondPath }.Where(Directory.Exists))
+        {
+            Directory.Delete(path, true);
+        }
+    }
+
+    [Test]
+    public void Save_IsLoadedOnAnotherPc()
+    {
+        CloudSaveStore first = Login(_firstPath, out SaveData empty);
+        Assert.That(empty, Is.Null);
+        SaveData data = new() { FormatCount = 2, TotalCode = 0.1d + 0.2d };
+        data.Amounts[ResourceType.Money] = 1e20;
+        first.SaveAsync(data).Wait();
+
+        Login(_secondPath, out SaveData loaded);
+        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+        Assert.That(loaded.TotalCode, Is.EqualTo(0.1d + 0.2d));
+        Assert.That(loaded.Amounts[ResourceType.Money], Is.EqualTo(1e20));
+    }
+
+    [Test]
+    public void Save_StopsAfterLoginElsewhere()
+    {
+        CloudSaveStore first = Login(_firstPath, out _);
+        Save(first, 1);
+        CloudSaveStore second = Login(_secondPath, out _);
+
+        // 먼저 켜 둔 쪽은 새 진행을 덮어쓰지 못하고 PC에도 남기지 않음
+        AssertFails(first.SaveAsync(CreateData(9)), ServerError.SavedElsewhere);
+        Assert.That(GetPendingFiles(_firstPath), Is.Empty);
+        Save(second, 2);
+        Assert.That(GetServerFormatCount(), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void OfflineProgress_IsUploadedAtNextLogin()
+    {
+        CloudSaveStore store = Login(_firstPath, out _);
+        Save(store, 1);
+        _server.IsOffline = true;
+        AssertFails(store.SaveAsync(CreateData(5)), ServerError.Offline);
+        Assert.That(GetPendingFiles(_firstPath), Has.Length.EqualTo(1));
+
+        _server.IsOffline = false;
+        CloudSaveStore restarted = Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.FormatCount, Is.EqualTo(5));
+        Assert.That(restarted.HasDiscardedPending, Is.False);
+        Assert.That(GetServerFormatCount(), Is.EqualTo(5));
+        Assert.That(GetPendingFiles(_firstPath), Is.Empty);
+    }
+
+    [Test]
+    public void OfflineProgress_IsClearedWhenSavingWorksAgain()
+    {
+        CloudSaveStore store = Login(_firstPath, out _);
+        _server.IsOffline = true;
+        AssertFails(store.SaveAsync(CreateData(1)), ServerError.Offline);
+        _server.IsOffline = false;
+        Save(store, 2);
+        Assert.That(GetPendingFiles(_firstPath), Is.Empty);
+        Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void OfflineProgress_DoesNotOverwriteNewerPc()
+    {
+        // 첫 번째 PC가 못 올린 진행을 남긴 뒤 두 번째 PC에서 플레이
+        CloudSaveStore first = Login(_firstPath, out _);
+        first.SaveToDisk(CreateData(9));
+        Save(Login(_secondPath, out _), 2);
+
+        CloudSaveStore restarted = Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+        Assert.That(restarted.HasDiscardedPending, Is.True);
+        Assert.That(GetPendingFiles(_firstPath), Is.Empty);
+    }
+
+    [Test]
+    public void ExpiredToken_IsRefreshedAndRetried()
+    {
+        CloudSaveStore store = Login(_firstPath, out _);
+        _server.ExpireAccessTokens();
+        Save(store, 3);
+        Assert.That(GetServerFormatCount(), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void ExpiredLogin_KeepsProgressOnDisk()
+    {
+        CloudSaveStore store = Login(_firstPath, out _);
+        _server.ExpireAccessTokens();
+        _server.RevokeRefreshTokens();
+        AssertFails(store.SaveAsync(CreateData(4)), ServerError.LoginExpired);
+        AssertFails(store.SaveAsync(CreateData(5)), ServerError.LoginExpired);
+
+        // 다시 로그인하면 마지막 진행이 올라감
+        Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.FormatCount, Is.EqualTo(5));
+    }
+
+    [Test]
+    public void BrokenServerData_IsNotOverwritten()
+    {
+        Save(Login(_firstPath, out _), 1);
+        _server.Rows[UserId]["data"] = new JObject { ["version"] = SaveData.CurrentVersion + 1 };
+        Assert.Throws<SaveDataException>(() => Login(_firstPath, out _));
+        Assert.That((int)_server.Rows[UserId]["data"]["version"], Is.EqualTo(SaveData.CurrentVersion + 1));
+    }
+
+    private CloudSaveStore Login(string path, out SaveData data)
+    {
+        Account account = CreateAccount(path);
+        account.SignInAsync(Email, Password).Wait();
+        CloudSaveStore store = new(CreateClient(), account, new SaveFolder(path));
+        data = store.LoadAsync().GetAwaiter().GetResult();
+        return store;
+    }
+
+    private Account CreateAccount(string path)
+    {
+        return new Account(CreateClient(), new SaveFolder(path));
+    }
+
+    private SupabaseClient CreateClient()
+    {
+        return new SupabaseClient(FakeSupabase.CreateSettings(), _server);
+    }
+
+    private int GetServerFormatCount()
+    {
+        return (int)_server.Rows[UserId]["data"]["formatCount"];
+    }
+
+    private static string[] GetPendingFiles(string path)
+    {
+        return Directory.GetFiles(path, "pending-*");
+    }
+
+    private static void Save(CloudSaveStore store, int formatCount)
+    {
+        store.SaveAsync(CreateData(formatCount)).GetAwaiter().GetResult();
+    }
+
+    private static SaveData CreateData(int formatCount)
+    {
+        return new SaveData { FormatCount = formatCount };
+    }
+
+    private static void AssertFails(Task task, ServerError expected)
+    {
+        ServerException exception = Assert.Throws<ServerException>(() => task.GetAwaiter().GetResult());
+        Assert.That(exception.Error, Is.EqualTo(expected));
+    }
+}
