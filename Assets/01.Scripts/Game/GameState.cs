@@ -152,6 +152,12 @@ public class GameState
     // 재화의 현재 한계치를 돌려준다(한계치가 없으면 무한대)
     public double GetLimit(ResourceType type)
     {
+        return GetLimitAtLevel(type, GetUpgradeLevel(_resources[type].LimitUpgrade));
+    }
+
+    // 한계치 업그레이드가 level일 때의 한계치를 돌려준다(한계치가 없으면 무한대)
+    public double GetLimitAtLevel(ResourceType type, int level)
+    {
         ResourceBalance resource = _resources[type];
         if (!resource.HasLimit)
         {
@@ -159,7 +165,6 @@ public class GameState
         }
 
         // 한계치 업그레이드 레벨만큼 곱하고 더함
-        int level = GetUpgradeLevel(resource.LimitUpgrade);
         return resource.BaseLimit * Math.Pow(resource.LimitMultiplierPerLevel, level)
             + resource.LimitBonusPerLevel * level;
     }
@@ -396,14 +401,8 @@ public class GameState
             return;
         }
 
-        double gain = production.OutputPerLevel * level * GetScale(production.OutputScaling) * deltaTime;
+        double gain = GetProductionRate(production, level) * deltaTime;
         double drain = production.DrainPerLevel * level * deltaTime;
-
-        // 코드 생산에만 learn 배율과 생산량 배율 적용
-        if (production.Output == ResourceType.Code)
-        {
-            gain *= KnowledgeCodeMultiplier * ProductionMultiplier;
-        }
 
         // 재료가 있어야 돌아가는 항목은 남은 재료로 낼 수 있는 비율만큼만 생산
         if (production.StopsWithoutDrain && drain > 0d)
@@ -425,6 +424,17 @@ public class GameState
         {
             CollectChange(ResourceType.TechnicalDebt, GetDebtFromCode(gain));
         }
+    }
+
+    // 업그레이드가 level일 때 막히지 않으면 낼 수 있는 초당 생산량을 구한다
+    public double GetProductionRate(ProductionBalance production, int level)
+    {
+        double rate = production.OutputPerLevel * level * GetScale(production.OutputScaling);
+
+        // 코드 생산에만 learn 배율과 생산량 배율 적용
+        return production.Output == ResourceType.Code
+            ? rate * KnowledgeCodeMultiplier * ProductionMultiplier
+            : rate;
     }
 
     // 늘어나는 양(양수)과 줄어드는 양(음수)을 버퍼에 나눠 담는다
