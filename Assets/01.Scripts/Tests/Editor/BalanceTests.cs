@@ -64,11 +64,11 @@ public class BalanceTests
     [Test]
     public void EveryUpgrade_AppearsOnceInShop()
     {
-        // 레벨이 0이면 해금된 모든 업그레이드에 번호가 붙음
+        // 레벨이 0이면 해금된 모든 업그레이드를 고를 수 있음
         UnlockEverything();
         UpgradeScreen screen = new(_state);
-        screen.Build(145, string.Empty, new List<string>());
-        AssertCoversAll(screen.Choices.Select(upgrade => upgrade.Type));
+        screen.Build(145, 40, string.Empty, new List<string>());
+        AssertCoversAll(screen.Items.Select(upgrade => upgrade.Type));
     }
 
     [Test]

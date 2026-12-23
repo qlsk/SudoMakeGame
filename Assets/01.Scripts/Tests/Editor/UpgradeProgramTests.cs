@@ -4,8 +4,9 @@ using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
-// upgrade가 해금된 항목만 상점 표로 보이고 번호로 살 수 있는지 확인하는 테스트
+// upgrade가 해금된 항목만 상점 표로 보이고 방향키와 Enter로 살 수 있는지 확인하는 테스트
 public class UpgradeProgramTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -42,32 +43,61 @@ public class UpgradeProgramTests
     {
         _state.Add(ResourceType.Code, 100d);
         OpenUpgrade();
-        _session.Submit("1");
+        Assert.That(_session.StatusText, Is.EqualTo("upgrade  ↑ / ↓ 이동  Enter 구매"));
+        _session.HandleKey(Key.Enter);
 
         Assert.That(_state.GetUpgradeLevel(UpgradeType.CodingPractice), Is.EqualTo(1));
         Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(40d));
         string screen = GetScreen();
         Assert.That(screen, Does.Contain("구매 완료: 코딩 연습 Lv.1"));
         Assert.That(screen, Does.Contain("코드 78"));
-        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
 
-        _session.Submit("1");
+        // 산 항목을 고른 채로 두어 이어서 살 수 있음
+        _session.HandleKey(Key.Enter);
         Assert.That(GetScreen(), Does.Contain("재화가 부족합니다: 코드"));
         Assert.That(_state.GetUpgradeLevel(UpgradeType.CodingPractice), Is.EqualTo(1));
     }
 
-    [TestCase("0")]
-    [TestCase("7")]
-    [TestCase("abc")]
-    public void Buy_InvalidNumber_ShowsRange(string line)
+    [Test]
+    public void Arrows_MoveSelectionAndClearMessage()
     {
         OpenUpgrade();
-        _session.Submit(line);
-        Assert.That(GetScreen(), Does.Contain("1부터 6 사이의 번호"));
+        Assert.That(GetSelectedLine(), Does.Contain("코딩 연습"));
+
+        // Enter의 안내는 다른 항목으로 옮기면 사라짐
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain("재화가 부족합니다"));
+        _session.HandleKey(Key.UpArrow);
+        Assert.That(GetSelectedLine(), Does.Contain("코딩 연습"));
+        Assert.That(GetScreen(), Does.Not.Contain("재화가 부족합니다"));
+
+        // 다음 상자의 항목으로 이어지고, 끝에서 멈춤
+        _session.HandleKey(Key.DownArrow);
+        Assert.That(GetSelectedLine(), Does.Contain("외주"));
+        for (int i = 0; i < 10; i++)
+        {
+            _session.HandleKey(Key.DownArrow);
+        }
+
+        string last = GetSelectedLine();
+        _session.HandleKey(Key.DownArrow);
+        Assert.That(GetSelectedLine(), Is.EqualTo(last));
     }
 
     [Test]
-    public void MaxLevel_HasNoNumber()
+    public void NoUpgrades_KeysDoNotFail()
+    {
+        // 배포 전이라 열린 업그레이드가 없어도 오류 없이 안내함
+        _state = new GameState(_state.Balance);
+        _session.StartProgram(new UpgradeProgram(_state));
+        _session.HandleKey(Key.DownArrow);
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain("살 수 있는 업그레이드가 없습니다"));
+    }
+
+    [Test]
+    public void MaxLevel_CannotBuyMore()
     {
         _state.AddKnowledge(KnowledgeType.Terminal);
         for (int i = 0; i < 4; i++)
@@ -75,12 +105,54 @@ public class UpgradeProgramTests
             _state.AddUpgradeLevel(UpgradeType.Ram);
         }
 
-        string line = OpenUpgrade().Split('\n').First(text => text.Contains("RAM"));
-        Assert.That(line, Does.Contain("MAX"));
+        OpenUpgrade();
+        for (int i = 0; i < 10 && !GetSelectedLine().Contains("RAM"); i++)
+        {
+            _session.HandleKey(Key.DownArrow);
+        }
 
-        // 터미널 지식으로 마우스도 열려 번호는 7개
-        _session.Submit("8");
-        Assert.That(GetScreen(), Does.Contain("1부터 7 사이의 번호"));
+        Assert.That(GetSelectedLine(), Does.Contain("RAM").And.Contain("MAX"));
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain("이미 최대 레벨입니다: RAM"));
+        Assert.That(_state.GetUpgradeLevel(UpgradeType.Ram), Is.EqualTo(4));
+    }
+
+    // 모든 업그레이드가 열려 표가 화면보다 길어도 고른 항목이 항상 보여야 함
+    [TestCase(145, 36)]
+    [TestCase(71, 16)]
+    [TestCase(34, 16)]
+    public void LongTable_KeepsSelectionVisible(int columns, int rows)
+    {
+        UnlockAll();
+        _session.Columns = columns;
+        _session.Rows = rows;
+        OpenUpgrade();
+        int count = _state.Balance.Upgrades.Count;
+        string[] names = new string[count];
+        for (int i = 0; i < count; i++)
+        {
+            names[i] = _state.Balance.Upgrades.Single(
+                upgrade => Regex.IsMatch(GetSelectedLine(), $@"em>{Regex.Escape(upgrade.DisplayName)}<pos")).DisplayName;
+            Assert.That(_session.ScreenLines.Count, Is.LessThanOrEqualTo(rows));
+
+            // 이름만 한 줄로 보이는 낮은 pane에서는 둘째 줄이 상자 제목이나 항목의 첫 줄
+            if (rows < 24)
+            {
+                Assert.That(GetScreen().Split('\n')[1], Does.StartWith("+-").Or.Contain("Lv."));
+            }
+
+            _session.HandleKey(Key.DownArrow);
+        }
+
+        // 내려가는 동안 모든 항목을 한 번씩 고름
+        Assert.That(names, Is.Unique);
+        for (int i = count - 2; i >= 0; i--)
+        {
+            _session.HandleKey(Key.UpArrow);
+            Assert.That(GetSelectedLine(), Does.Contain(names[i]));
+        }
+
+        Assert.That(GetScreen(), Does.Contain("+- 능력치"));
     }
 
     [Test]
@@ -99,12 +171,7 @@ public class UpgradeProgramTests
     [TestCase(34, 12)]
     public void AllUpgrades_FitInColumns(int columns, int level)
     {
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            _state.AddKnowledge(knowledge.Type);
-        }
-
-        _state.Add(ResourceType.Fans, 1000000d);
+        UnlockAll();
         foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
         {
             for (int i = 0; i < level && (upgrade.MaxLevel == 0 || i < upgrade.MaxLevel); i++)
@@ -114,6 +181,7 @@ public class UpgradeProgramTests
         }
 
         _session.Columns = columns;
+        _session.Rows = 1000;
         string screen = OpenUpgrade();
         foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
         {
@@ -141,6 +209,23 @@ public class UpgradeProgramTests
             Assert.That(end, Is.LessThanOrEqualTo(next), line);
             start = next;
         }
+    }
+
+    // 모든 업그레이드가 보이게 한다
+    private void UnlockAll()
+    {
+        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
+        {
+            _state.AddKnowledge(knowledge.Type);
+        }
+
+        _state.Add(ResourceType.Fans, 1000000d);
+    }
+
+    // 선택 표시가 있는 줄을 찾는다(표시는 한 줄에만 있어야 함)
+    private string GetSelectedLine()
+    {
+        return GetScreen().Split('\n').Single(line => Regex.IsMatch(line, @"^(\|<pos=[^>]*>)?><pos="));
     }
 
     private string OpenUpgrade()

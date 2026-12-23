@@ -1,13 +1,16 @@
 ﻿using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 상점 표를 보여 주고 번호로 업그레이드를 사는 프로그램
+// 상점 표를 보여 주고 방향키로 고른 업그레이드를 Enter로 사는 프로그램
 public class UpgradeProgram : IProgram
 {
     // 재화 값을 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
 
-    private const string StatusText = "upgrade";
+    // 프로그램 이름과 조작 안내를 상태 줄에 함께 넣을 수 있는 최소 폭
+    private const int FullStatusColumns = 56;
+    private const string FullStatus = "upgrade  ↑ / ↓ 이동  Enter 구매";
+    private const string CompactStatus = "Enter 구매";
 
     private readonly GameState _state;
     private readonly UpgradeShop _shop;
@@ -19,7 +22,7 @@ public class UpgradeProgram : IProgram
 
     private TerminalSession _session;
 
-    // 마지막 입력의 결과로 화면 아래에 보일 안내
+    // 마지막 Enter의 결과로 화면 아래에 보일 안내
     private string _message = string.Empty;
 
     // 마지막으로 그린 뒤 흐른 시간
@@ -35,23 +38,33 @@ public class UpgradeProgram : IProgram
 
     public void Start(TerminalSession session)
     {
-        // 첫 화면을 그리고 번호를 입력받음
+        // 첫 화면을 그림(키를 하나씩 받으므로 입력줄은 켜지 않음)
         _session = session;
-        _session.SetStatus(StatusText);
         Render();
-        _session.EnableLineInput("살 번호:");
     }
 
     public void HandleKey(Key key)
     {
-        // 번호는 입력줄로 받으므로 키 하나씩은 쓰지 않음
+        switch (key)
+        {
+            case Key.UpArrow:
+                Move(-1);
+                break;
+            case Key.DownArrow:
+                Move(1);
+                break;
+            case Key.Enter:
+            case Key.NumpadEnter:
+                // 산 결과나 안내를 화면에 바로 반영
+                _message = Buy(_screen.Selected);
+                Render();
+                break;
+        }
     }
 
     public void HandleLine(string line)
     {
-        // 산 결과나 안내를 화면에 바로 반영
-        _message = Buy(line);
-        Render();
+        // 입력줄을 쓰지 않음
     }
 
     public void Tick(float deltaTime)
@@ -69,29 +82,29 @@ public class UpgradeProgram : IProgram
         // 정리할 것이 없음
     }
 
-    // 입력한 번호의 업그레이드를 사고 결과 안내를 돌려준다
-    private string Buy(string line)
+    // 고른 업그레이드를 옮기고 지난 안내를 지운다
+    private void Move(int direction)
     {
-        if (string.IsNullOrWhiteSpace(line))
+        _message = string.Empty;
+        _screen.MoveSelection(direction);
+        Render();
+    }
+
+    // 고른 업그레이드를 사고 결과 안내를 돌려준다
+    private string Buy(UpgradeBalance upgrade)
+    {
+        if (upgrade == null)
         {
-            return string.Empty;
+            return "살 수 있는 업그레이드가 없습니다.";
         }
 
-        // 화면에 보이는 번호로 업그레이드를 찾음
-        IReadOnlyList<UpgradeBalance> choices = _screen.Choices;
-        if (!int.TryParse(line.Trim(), out int number) || number < 1 || number > choices.Count)
-        {
-            return $"1부터 {choices.Count} 사이의 번호를 입력하세요.";
-        }
-
-        UpgradeBalance upgrade = choices[number - 1];
         string name = upgrade.DisplayName;
         if (_shop.TryBuy(upgrade))
         {
             return $"구매 완료: {name} Lv.{_state.GetUpgradeLevel(upgrade.Type)}";
         }
 
-        // 다른 pane에서 방금 최대 레벨까지 샀을 수도 있음
+        // 최대 레벨인 항목도 고를 수 있으므로 재화 부족과 나눠 알림
         return _shop.IsMaxLevel(upgrade)
             ? $"이미 최대 레벨입니다: {name}"
             : $"재화가 부족합니다: {_costText.GetShortage(_shop.GetCosts(upgrade))}";
@@ -101,7 +114,18 @@ public class UpgradeProgram : IProgram
     private void Render()
     {
         _elapsedSeconds = 0f;
-        _screen.Build(_session.Columns, _message, _lines);
+        _screen.Build(_session.Columns, _session.Rows, _message, _lines);
         _session.SetScreen(_lines);
+        ShowStatus();
+    }
+
+    // 조작 안내를 상태 줄에 표시한다(좁으면 Enter 안내만)
+    private void ShowStatus()
+    {
+        string status = _session.Columns >= FullStatusColumns ? FullStatus : CompactStatus;
+        if (status != _session.StatusText)
+        {
+            _session.SetStatus(status);
+        }
     }
 }

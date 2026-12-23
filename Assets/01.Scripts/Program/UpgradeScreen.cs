@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 // 해금된 업그레이드를 종류별 상자로 나눈 상점 표로 upgrade 화면의 줄을 만드는 클래스
 public class UpgradeScreen
@@ -7,16 +8,17 @@ public class UpgradeScreen
     private const int FrameColumns = 140;
 
     // 표에서 이름, 레벨, 이득, 패널티, 비용이 시작하는 칸
-    private const int NameColumn = 7;
+    private const int NameColumn = 4;
     private const int LevelColumn = 27;
     private const int GainColumn = 35;
     private const int PenaltyColumn = 73;
     private const int CostColumn = 97;
 
-    // 표가 들어가지 않는 pane에서 레벨, 비용이 시작하는 칸과 이득이 시작하는 칸
+    // 표가 들어가지 않는 pane에서 이름, 레벨, 비용이 시작하는 칸과 이득이 시작하는 칸
+    private const int CompactNameColumn = 2;
     private const int CompactLevelColumn = 23;
     private const int CompactCostColumn = 32;
-    private const int CompactDetailColumn = 5;
+    private const int CompactDetailColumn = 4;
 
     // 표가 들어가지 않아도 비용을 이름 옆에 놓을 수 있는 최소 폭
     private const int SideCostColumns = 64;
@@ -25,6 +27,7 @@ public class UpgradeScreen
     private const string GainColor = "#3FB950";
     private const string PenaltyColor = "#F85149";
     private const string DimColor = CostText.DimColor;
+    private const string SelectedMark = ">";
     private const string MaxText = "MAX";
     private const string AmountSeparator = "   ";
 
@@ -48,15 +51,29 @@ public class UpgradeScreen
     private readonly UpgradeText _text;
     private readonly CostText _costText;
 
-    // 화면에 붙인 번호 순서대로 담은 살 수 있는 업그레이드
-    private readonly List<UpgradeBalance> _choices = new();
+    // 화면에 보이는 순서대로 담은 해금된 업그레이드
+    private readonly List<UpgradeBalance> _items = new();
+
+    // 표의 줄을 만들 때 재사용하는 목록
+    private readonly List<string> _table = new();
+
+    // 표에서 항목마다 첫 줄의 위치(제목이 있으면 제목 줄)
+    private readonly List<int> _itemStarts = new();
+
+    // 표에서 고른 항목이 차지하는 첫 줄과 다음 항목의 첫 줄, 화면에 보이는 첫 줄
+    private int _selectedStart;
+    private int _selectedEnd;
+    private int _firstVisible;
 
     // 지금 만들고 있는 화면과 폭
     private List<string> _lines;
     private int _columns;
 
-    // 마지막으로 만든 화면에서 고를 수 있는 업그레이드(번호 순서)
-    public IReadOnlyList<UpgradeBalance> Choices => _choices;
+    // 마지막으로 만든 표에서 고를 수 있는 업그레이드(보이는 순서)
+    public IReadOnlyList<UpgradeBalance> Items => _items;
+
+    // 지금 고른 업그레이드(새 항목이 열려 표가 바뀌어도 유지, 열린 항목이 없으면 null)
+    public UpgradeBalance Selected { get; private set; }
 
     public UpgradeScreen(GameState state)
     {
@@ -67,81 +84,133 @@ public class UpgradeScreen
         _costText = new CostText(state);
     }
 
-    // 화면 폭에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
-    public void Build(int columns, string message, List<string> lines)
+    // 화면 크기에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
+    public void Build(int columns, int rows, string message, List<string> lines)
     {
-        _lines = lines;
+        // 표를 먼저 따로 만들어 고른 항목의 위치를 구함
         _columns = columns;
-        _frame.Begin(lines, columns, 0);
-        _choices.Clear();
+        CollectItems();
+        AddTable();
 
         // 재화 값은 stats에서 보므로 이름만 넣음
-        _frame.AddHeader();
-        for (int i = 0; i < SectionTitles.Length; i++)
+        _frame.Begin(lines, columns, rows);
+        _frame.AddPinnedHeader();
+
+        // 표가 다 들어가지 않으면 고른 항목이 보이는 부분만 넣음(안내 자리는 항상 비워 둠)
+        int messageRows = Math.Max(1, (TerminalColumns.Measure(message) + columns - 1) / columns);
+        int visible = Math.Clamp(rows - lines.Count - messageRows, 1, _table.Count);
+        _firstVisible = Math.Max(_firstVisible, _selectedEnd - visible);
+        _firstVisible = Math.Min(_firstVisible, _selectedStart);
+        _firstVisible = Math.Clamp(_firstVisible, 0, _table.Count - visible);
+
+        // 맨 위에서 항목의 중간이 잘리지 않게 다음 항목의 첫 줄부터 보임
+        foreach (int start in _itemStarts)
         {
-            AddSection((UpgradeSection)i, SectionTitles[i]);
+            if (start >= _firstVisible)
+            {
+                _firstVisible = start;
+                break;
+            }
         }
 
-        // 마지막 상자를 닫고 안내를 넣음
-        _frame.AddBorder();
+        lines.AddRange(_table.GetRange(_firstVisible, Math.Min(visible, _table.Count - _firstVisible)));
         if (message.Length > 0)
         {
-            _lines.Add(message);
+            lines.Add(message);
         }
     }
 
-    // 해금된 업그레이드만 상자 하나에 모아 넣는다(보일 것이 없으면 상자도 넣지 않음)
-    private void AddSection(UpgradeSection section, string title)
+    // 고른 업그레이드를 위(-1)나 아래(1)로 옮긴다(처음과 끝에서 멈춤)
+    public void MoveSelection(int direction)
     {
-        bool hasTitle = false;
-        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+        if (_items.Count == 0)
         {
-            if (upgrade.Section != section || !_rules.IsUpgradeUnlocked(upgrade))
-            {
-                continue;
-            }
+            return;
+        }
 
-            // 첫 항목 앞에만 제목을 넣음(위 상자의 아래 테두리를 겸함)
-            if (!hasTitle)
-            {
-                _frame.AddBorder(title);
-                hasTitle = true;
-            }
+        int index = Math.Max(0, _items.IndexOf(Selected));
+        Selected = _items[Math.Clamp(index + direction, 0, _items.Count - 1)];
+    }
 
-            AddUpgrade(upgrade);
+    // 해금된 업그레이드를 상자 순서대로 모으고, 고른 것이 없으면 첫 번째를 고른다(열린 항목이 없으면 null)
+    private void CollectItems()
+    {
+        _items.Clear();
+        for (int i = 0; i < SectionTitles.Length; i++)
+        {
+            foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+            {
+                if (upgrade.Section == (UpgradeSection)i && _rules.IsUpgradeUnlocked(upgrade))
+                {
+                    _items.Add(upgrade);
+                }
+            }
+        }
+
+        if (!_items.Contains(Selected))
+        {
+            Selected = _items.Count > 0 ? _items[0] : null;
         }
     }
 
-    // 업그레이드 하나의 번호, 이름, 레벨, 이득, 패널티, 비용을 넣는다
+    // 업그레이드를 종류별 상자로 나눈 표를 만든다
+    private void AddTable()
+    {
+        _lines = _table;
+        _frame.Begin(_table, _columns, 0);
+        _itemStarts.Clear();
+        _selectedStart = 0;
+        _selectedEnd = 0;
+        for (int i = 0; i < _items.Count; i++)
+        {
+            // 종류가 바뀌면 제목을 넣음(위 상자의 아래 테두리를 겸함)
+            int start = _table.Count;
+            _itemStarts.Add(start);
+            if (i == 0 || _items[i].Section != _items[i - 1].Section)
+            {
+                _frame.AddBorder(SectionTitles[(int)_items[i].Section]);
+            }
+
+            AddUpgrade(_items[i]);
+            if (_items[i] == Selected)
+            {
+                _selectedStart = start;
+                _selectedEnd = _table.Count;
+            }
+        }
+
+        // 마지막 상자를 닫고, 마지막 항목을 골랐으면 닫는 테두리까지 보이게 함
+        _frame.AddBorder();
+        if (_items.Count > 0 && _items[^1] == Selected)
+        {
+            _selectedEnd = _table.Count;
+        }
+    }
+
+    // 업그레이드 하나의 선택 표시, 이름, 레벨, 이득, 패널티, 비용을 넣는다
     private void AddUpgrade(UpgradeBalance upgrade)
     {
-        // 최대 레벨이면 번호를 붙이지 않고 비용 대신 MAX를 표시
+        // 최대 레벨이면 비용 대신 MAX를 표시
         bool isMaxLevel = _shop.IsMaxLevel(upgrade);
         List<ResourceAmount> costs = _shop.GetCosts(upgrade);
         List<ColoredText> costParts = isMaxLevel
             ? new List<ColoredText> { new(MaxText, GainColor) }
             : _costText.CreateCosts(costs);
-        string number = "-";
-        if (!isMaxLevel)
-        {
-            _choices.Add(upgrade);
-            number = _choices.Count.ToString();
-        }
 
         // 살 수 없는 항목은 흐리게 표시
         bool isDim = !isMaxLevel && !_state.CanAfford(costs);
-        number = Colorize(number, isDim ? DimColor : TitleColor);
+        string mark = upgrade == Selected ? _frame.Accent(SelectedMark) : string.Empty;
         string name = Dim(upgrade.DisplayName, isDim);
         string level = Dim($"Lv.{_state.GetUpgradeLevel(upgrade.Type)}", isDim);
         ColoredText gain = new(_text.GetGain(upgrade), isDim ? DimColor : GainColor);
         ColoredText penalty = new(_text.GetPenalty(upgrade), isDim ? DimColor : PenaltyColor);
         if (_frame.IsCompact)
         {
-            AddCompact($"{number}{At(CompactDetailColumn)}{name}{At(CompactLevelColumn)}{level}", gain, penalty, costParts);
+            AddCompact($"{mark}{At(CompactNameColumn)}{name}{At(CompactLevelColumn)}{level}", gain, penalty, costParts);
         }
         else
         {
-            AddWide($"{number}{At(NameColumn)}{name}{At(LevelColumn)}{level}", gain, penalty, costParts);
+            AddWide($"{mark}{At(NameColumn)}{name}{At(LevelColumn)}{level}", gain, penalty, costParts);
         }
     }
 
