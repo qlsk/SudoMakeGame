@@ -53,6 +53,19 @@ public class UnlockRules
         return true;
     }
 
+    // upgrade에 보일 수 있는 업그레이드인지 확인한다
+    public bool IsUpgradeUnlocked(UpgradeBalance upgrade)
+    {
+        return upgrade.UnlockCondition switch
+        {
+            UpgradeUnlockCondition.FirstRelease => _state.ReleaseCount > 0,
+            UpgradeUnlockCondition.Caffeine => _state.IsCaffeineUnlocked,
+            UpgradeUnlockCondition.Knowledge => _state.HasKnowledge(upgrade.UnlockKnowledge),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(upgrade), upgrade.UnlockCondition, "처리하지 않은 해금 조건입니다."),
+        };
+    }
+
     // 재화나 능력치를 화면에 보여 줘도 되는지 확인한다
     public bool IsResourceUnlocked(ResourceType type)
     {
