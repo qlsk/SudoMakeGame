@@ -713,6 +713,10 @@ MonoBehaviour:
     _effect: 0
   _upgrades:
   - _type: 0
+    _displayName: "\uAE30\uD68D"
+    _section: 0
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -725,6 +729,10 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 1
+    _displayName: "\uD64D\uBCF4"
+    _section: 0
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 9
     _costs:
@@ -737,196 +745,24 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 2
+    _displayName: "\uCF54\uB529 \uC5F0\uC2B5"
+    _section: 0
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
     - _type: 0
       _amount: 60
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 3
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 60
-    - _type: 0
-      _amount: 50
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 4
-    _unlockCondition: 2
-    _unlockKnowledge: 10
-    _costs:
-    - _type: 0
-      _amount: 7000
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.015
-    _penaltyPerLevel: 0.05
-  - _type: 5
-    _unlockCondition: 2
-    _unlockKnowledge: 11
-    _costs:
-    - _type: 0
-      _amount: 400
-    - _type: 5
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0.0005
-  - _type: 6
-    _unlockCondition: 2
-    _unlockKnowledge: 6
-    _costs:
-    - _type: 2
-      _amount: 400
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.15
-    _penaltyPerLevel: 0
-  - _type: 7
-    _unlockCondition: 2
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 300
-    - _type: 1
-      _amount: 10
-    _costGrowth: 2
-    _maxLevel: 4
-    _effectPerLevel: 1
-    _penaltyPerLevel: 0.05
-  - _type: 8
-    _unlockCondition: 2
-    _unlockKnowledge: 7
-    _costs:
-    - _type: 2
-      _amount: 500000
-    - _type: 15
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 10
-    _penaltyPerLevel: 0
-  - _type: 9
-    _unlockCondition: 1
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 1
-      _amount: 10
-    - _type: 4
-      _amount: 1
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0
-  - _type: 10
-    _unlockCondition: 2
-    _unlockKnowledge: 13
-    _costs:
-    - _type: 15
-      _amount: 90
-    - _type: 17
-      _amount: 1
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.01
-  - _type: 11
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 100
-    - _type: 1
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 12
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 0
-      _amount: 200
-    - _type: 5
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 13
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 150
-    - _type: 0
-      _amount: 100
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 14
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 0
-      _amount: 200
-    - _type: 5
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 15
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 0
-      _amount: 150
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 16
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 5
-      _amount: 15
-    - _type: 1
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 17
-    _unlockCondition: 2
-    _unlockKnowledge: 9
-    _costs:
-    - _type: 11
-      _amount: 15
-    - _type: 9
-      _amount: 5
     _costGrowth: 1.3
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 18
+    _displayName: "\uC0AC\uB0B4 \uC2A4\uD130\uB514"
+    _section: 0
+    _gainText: "\uBE4C\uB4DC \uB178\uD558\uC6B0 +{percent}"
+    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -939,6 +775,10 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0.05
   - _type: 19
+    _displayName: "1\uC778 \uC791\uC5C5\uC2E4"
+    _section: 0
+    _gainText: "\uBAB0\uC785 \uCD5C\uB300 \uBC30\uC728 +{amount}"
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 14
     _costs:
@@ -950,31 +790,43 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0.05
     _penaltyPerLevel: 0
-  - _type: 20
-    _unlockCondition: 1
+  - _type: 3
+    _displayName: "\uC678\uC8FC"
+    _section: 1
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
     - _type: 2
-      _amount: 300
-    - _type: 4
-      _amount: 2
+      _amount: 60
+    - _type: 0
+      _amount: 50
     _costGrowth: 1.3
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
-  - _type: 21
+  - _type: 5
+    _displayName: "\uC624\uD508 \uC18C\uC2A4 \uAE30\uC5EC\uC790"
+    _section: 1
+    _gainText: 
+    _penaltyText: "\uBC84\uADF8 +{perHour}"
     _unlockCondition: 2
-    _unlockKnowledge: 14
+    _unlockKnowledge: 11
     _costs:
+    - _type: 0
+      _amount: 400
     - _type: 5
-      _amount: 15
-    - _type: 1
-      _amount: 5
+      _amount: 10
     _costGrowth: 1.3
     _maxLevel: 0
-    _effectPerLevel: 0.2
-    _penaltyPerLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0.0005
   - _type: 22
+    _displayName: "\uBAA8\uB4C8\uD654"
+    _section: 1
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
@@ -986,7 +838,27 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
+  - _type: 31
+    _displayName: "\uB85C\uADF8 \uC218\uC9D1"
+    _section: 1
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 21
+    _costs:
+    - _type: 2
+      _amount: 200000
+    - _type: 0
+      _amount: 50000
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
   - _type: 23
+    _displayName: "\uD14C\uC2A4\uD2B8 \uC790\uB3D9\uD654"
+    _section: 1
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 19
     _costs:
@@ -998,7 +870,27 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
+  - _type: 32
+    _displayName: "A/B \uD14C\uC2A4\uD2B8"
+    _section: 2
+    _gainText: "\uBC30\uD3EC \uD310\uB9E4\uC561 +{percent}"
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 22
+    _costs:
+    - _type: 0
+      _amount: 100000
+    - _type: 15
+      _amount: 30
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0
   - _type: 24
+    _displayName: "\uCEE4\uBBA4\uB2C8\uD2F0 \uB9E4\uB2C8\uC800"
+    _section: 2
+    _gainText: "\uC624\uB974\uB294 \uD3C9\uD310 +{percent}"
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 17
     _costs:
@@ -1011,6 +903,10 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0
   - _type: 25
+    _displayName: "\uAD7F\uC988 \uC2A4\uD1A0\uC5B4"
+    _section: 2
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 17
     _costs:
@@ -1023,6 +919,10 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 26
+    _displayName: "\uD2B8\uB808\uC77C\uB7EC \uC81C\uC791"
+    _section: 2
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 18
     _costs:
@@ -1035,6 +935,10 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 27
+    _displayName: "\uC138\uC77C \uC774\uBCA4\uD2B8"
+    _section: 2
+    _gainText: "\uC704\uC2DC\uB9AC\uC2A4\uD2B8 \uC218\uC775 +{percent}"
+    _penaltyText: "\uBC30\uD3EC\uB9C8\uB2E4 \uD3C9\uD310 -{amount}"
     _unlockCondition: 2
     _unlockKnowledge: 18
     _costs:
@@ -1046,67 +950,11 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0.5
     _penaltyPerLevel: 1
-  - _type: 28
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 0
-      _amount: 7000
-    - _type: 12
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 29
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 12
-      _amount: 5
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.25
-  - _type: 30
-    _unlockCondition: 2
-    _unlockKnowledge: 20
-    _costs:
-    - _type: 12
-      _amount: 10
-    - _type: 14
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.5
-  - _type: 31
-    _unlockCondition: 2
-    _unlockKnowledge: 21
-    _costs:
-    - _type: 2
-      _amount: 200000
-    - _type: 0
-      _amount: 50000
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 32
-    _unlockCondition: 2
-    _unlockKnowledge: 22
-    _costs:
-    - _type: 0
-      _amount: 100000
-    - _type: 15
-      _amount: 30
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0
   - _type: 33
+    _displayName: "\uC5F0\uAD6C\uC18C"
+    _section: 3
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1119,6 +967,10 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 34
+    _displayName: "\uD2B9\uD5C8"
+    _section: 3
+    _gainText: "\uBC30\uD3EC \uD310\uB9E4\uC561 +{percent}"
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1129,6 +981,10 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0
   - _type: 35
+    _displayName: "\uCEF4\uD30C\uC77C\uB7EC \uCD5C\uC801\uD654"
+    _section: 3
+    _gainText: "\uD544\uC694 \uCF54\uB4DC -{reduction}"
+    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1141,6 +997,10 @@ MonoBehaviour:
     _effectPerLevel: 0.05
     _penaltyPerLevel: 0.05
   - _type: 36
+    _displayName: "\uC5D4\uC9C4 \uAC1C\uBC1C"
+    _section: 3
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 24
     _costs:
@@ -1153,6 +1013,10 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 37
+    _displayName: "\uC5D4\uC9C4 \uB77C\uC774\uC120\uC2A4"
+    _section: 3
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 24
     _costs:
@@ -1164,91 +1028,75 @@ MonoBehaviour:
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
-  - _type: 38
+  - _type: 4
+    _displayName: "QA"
+    _section: 4
+    _gainText: "\uACBD\uBBF8 \uBC84\uADF8 -{perHour}"
+    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
+    _unlockCondition: 2
+    _unlockKnowledge: 10
+    _costs:
+    - _type: 0
+      _amount: 7000
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.015
+    _penaltyPerLevel: 0.05
+  - _type: 28
+    _displayName: "\uCF54\uB4DC \uB9AC\uBDF0"
+    _section: 4
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
     - _type: 0
-      _amount: 10000
+      _amount: 7000
     - _type: 12
-      _amount: 10
+      _amount: 5
     _costGrowth: 1.3
     _maxLevel: 0
     _effectPerLevel: 0
     _penaltyPerLevel: 0
-  - _type: 39
+  - _type: 29
+    _displayName: "\uD06C\uB7F0\uCE58 \uBAA8\uB4DC"
+    _section: 4
+    _gainText: "\uD0A4\uB2F9 \uCF54\uB4DC +{percent}"
+    _penaltyText: "\uD0C0\uC774\uD551 \uBD80\uCC44 +{percent}"
     _unlockCondition: 2
-    _unlockKnowledge: 17
+    _unlockKnowledge: 16
     _costs:
-    - _type: 11
-      _amount: 40
-    - _type: 9
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 40
-    _unlockCondition: 2
-    _unlockKnowledge: 18
-    _costs:
-    - _type: 13
-      _amount: 40
+    - _type: 12
+      _amount: 5
     - _type: 11
       _amount: 10
     _costGrowth: 1.3
     _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 41
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.25
+  - _type: 30
+    _displayName: "\uBE4C\uB4DC \uCE90\uC2DC"
+    _section: 4
+    _gainText: "\uBE4C\uB4DC \uC2DC\uAC04 -{reduction}"
+    _penaltyText: "\uBE4C\uB4DC\uB9C8\uB2E4 \uBD80\uCC44 +{amount}"
     _unlockCondition: 2
-    _unlockKnowledge: 19
+    _unlockKnowledge: 20
     _costs:
     - _type: 12
       _amount: 10
     - _type: 14
-      _amount: 10
+      _amount: 5
     _costGrowth: 1.3
     _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 42
-    _unlockCondition: 2
-    _unlockKnowledge: 21
-    _costs:
-    - _type: 0
-      _amount: 100000
-    - _type: 15
-      _amount: 40
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 43
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _costs:
-    - _type: 16
-      _amount: 25
-    - _type: 15
-      _amount: 30
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 44
-    _unlockCondition: 2
-    _unlockKnowledge: 24
-    _costs:
-    - _type: 17
-      _amount: 3
-    - _type: 16
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.5
   - _type: 45
+    _displayName: "\uB9B4\uB9AC\uC2A4 \uB178\uD2B8"
+    _section: 4
+    _gainText: "wontfix \uD32C \uAC10\uC18C -{reduction}"
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 25
     _costs:
@@ -1261,6 +1109,10 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0
   - _type: 46
+    _displayName: "\uBC84\uADF8 \uBD84\uB958"
+    _section: 4
+    _gainText: 
+    _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 25
     _costs:
@@ -1271,6 +1123,342 @@ MonoBehaviour:
     _costGrowth: 1.3
     _maxLevel: 2
     _effectPerLevel: 1
+    _penaltyPerLevel: 0
+  - _type: 6
+    _displayName: "CPU"
+    _section: 5
+    _gainText: "\uBE4C\uB4DC \uC2DC\uAC04 -{reduction}"
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 6
+    _costs:
+    - _type: 2
+      _amount: 400
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.15
+    _penaltyPerLevel: 0
+  - _type: 7
+    _displayName: "RAM"
+    _section: 5
+    _gainText: "pane +{amount}"
+    _penaltyText: "\uCE74\uD398\uC778 \uC18C\uBAA8 +{percent}"
+    _unlockCondition: 2
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 300
+    - _type: 1
+      _amount: 10
+    _costGrowth: 2
+    _maxLevel: 4
+    _effectPerLevel: 1
+    _penaltyPerLevel: 0.05
+  - _type: 8
+    _displayName: "GPU"
+    _section: 5
+    _gainText: "\uC5F0\uC0B0\uB825 +{amount}"
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 7
+    _costs:
+    - _type: 2
+      _amount: 500000
+    - _type: 15
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 10
+    _penaltyPerLevel: 0
+  - _type: 9
+    _displayName: "\uC778\uCCB4\uACF5\uD559 \uC758\uC790"
+    _section: 5
+    _gainText: "\uCE74\uD398\uC778 \uC18C\uBAA8 -{reduction}"
+    _penaltyText: 
+    _unlockCondition: 1
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 1
+      _amount: 10
+    - _type: 4
+      _amount: 1
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0
+  - _type: 20
+    _displayName: "\uC5D0\uC2A4\uD504\uB808\uC18C \uBA38\uC2E0"
+    _section: 5
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 1
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 300
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 21
+    _displayName: "\uB178\uC774\uC988 \uCE94\uC2AC\uB9C1 \uD5E4\uB4DC\uD3F0"
+    _section: 5
+    _gainText: "\uBAB0\uC785 \uAC10\uC18C \uC18D\uB3C4 -{reduction}"
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 14
+    _costs:
+    - _type: 5
+      _amount: 15
+    - _type: 1
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.2
+    _penaltyPerLevel: 0
+  - _type: 10
+    _displayName: "\uBAA8\uB378 \uACBD\uB7C9\uD654"
+    _section: 5
+    _gainText: "AI \uC720\uC9C0\uBE44 -{reduction}"
+    _penaltyText: "\uD560\uB8E8\uC2DC\uB124\uC774\uC158 +{percent}p"
+    _unlockCondition: 2
+    _unlockKnowledge: 13
+    _costs:
+    - _type: 15
+      _amount: 90
+    - _type: 17
+      _amount: 1
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.01
+  - _type: 11
+    _displayName: "HDD"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 100
+    - _type: 1
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 12
+    _displayName: "\uD654\uC774\uD2B8\uBCF4\uB4DC"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 0
+      _amount: 200
+    - _type: 5
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 13
+    _displayName: "NAS"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 150
+    - _type: 0
+      _amount: 100
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 14
+    _displayName: "\uD074\uB77C\uC6B0\uB4DC \uC2A4\uD1A0\uB9AC\uC9C0"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 0
+      _amount: 200
+    - _type: 5
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 15
+    _displayName: "\uAE30\uACC4\uC2DD \uD0A4\uBCF4\uB4DC"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 0
+      _amount: 150
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 16
+    _displayName: "\uD68C\uC758\uC2E4 \uD655\uC7A5"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 5
+      _amount: 15
+    - _type: 1
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 17
+    _displayName: "\uAD11\uACE0 \uCC44\uB110"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 9
+    _costs:
+    - _type: 11
+      _amount: 15
+    - _type: 9
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 38
+    _displayName: "\uC0AC\uC124 \uD328\uD0A4\uC9C0 \uC800\uC7A5\uC18C"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 16
+    _costs:
+    - _type: 0
+      _amount: 10000
+    - _type: 12
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 39
+    _displayName: "\uD32C \uD3EC\uB7FC"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 17
+    _costs:
+    - _type: 11
+      _amount: 40
+    - _type: 9
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 40
+    _displayName: "\uC0AC\uC804 \uC608\uC57D \uD398\uC774\uC9C0"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 18
+    _costs:
+    - _type: 13
+      _amount: 40
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 41
+    _displayName: "\uD14C\uC2A4\uD2B8 \uC11C\uBC84"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 19
+    _costs:
+    - _type: 12
+      _amount: 10
+    - _type: 14
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 42
+    _displayName: "\uB370\uC774\uD130 \uC6E8\uC5B4\uD558\uC6B0\uC2A4"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 21
+    _costs:
+    - _type: 0
+      _amount: 100000
+    - _type: 15
+      _amount: 40
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 43
+    _displayName: "\uC5F0\uAD6C\uB3D9"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 23
+    _costs:
+    - _type: 16
+      _amount: 25
+    - _type: 15
+      _amount: 30
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 44
+    _displayName: "\uC5D4\uC9C4 \uC800\uC7A5\uC18C"
+    _section: 6
+    _gainText: 
+    _penaltyText: 
+    _unlockCondition: 2
+    _unlockKnowledge: 24
+    _costs:
+    - _type: 17
+      _amount: 3
+    - _type: 16
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
     _penaltyPerLevel: 0
   _ideaPerPlanningPower: 0.001
   _marketingPowerPerBonus: 100

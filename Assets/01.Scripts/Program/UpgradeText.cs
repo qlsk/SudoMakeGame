@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Globalization;
 
-// upgrade에서 보일 이름, 이득, 패널티를 현재 게임 상태로 만드는 클래스(문구 기준은 GDD 3.6, 8.4)
+// upgrade에서 보일 이득과 패널티 문구를 현재 게임 상태로 만드는 클래스(문구 기준은 GDD 3.6, 8.4)
 public class UpgradeText
 {
     private const double SecondsPerHour = 3600d;
@@ -14,112 +14,52 @@ public class UpgradeText
         _state = state;
     }
 
-    // 화면에 보일 이름을 돌려준다
-    public static string GetName(UpgradeType type)
-    {
-        return type switch
-        {
-            UpgradeType.Planning => "기획",
-            UpgradeType.Marketing => "홍보",
-            UpgradeType.CodingPractice => "코딩 연습",
-            UpgradeType.Outsourcing => "외주",
-            UpgradeType.QualityAssurance => "QA",
-            UpgradeType.OpenSource => "오픈 소스 기여자",
-            UpgradeType.Cpu => "CPU",
-            UpgradeType.Ram => "RAM",
-            UpgradeType.Gpu => "GPU",
-            UpgradeType.ErgonomicChair => "인체공학 의자",
-            UpgradeType.ModelOptimization => "모델 경량화",
-            UpgradeType.Hdd => "HDD",
-            UpgradeType.Whiteboard => "화이트보드",
-            UpgradeType.Nas => "NAS",
-            UpgradeType.CloudStorage => "클라우드 스토리지",
-            UpgradeType.MechanicalKeyboard => "기계식 키보드",
-            UpgradeType.MeetingRoom => "회의실 확장",
-            UpgradeType.AdChannel => "광고 채널",
-            UpgradeType.StudyGroup => "사내 스터디",
-            UpgradeType.PrivateStudio => "1인 작업실",
-            UpgradeType.EspressoMachine => "에스프레소 머신",
-            UpgradeType.NoiseCancelingHeadphones => "노이즈 캔슬링 헤드폰",
-            UpgradeType.Modularization => "모듈화",
-            UpgradeType.TestAutomation => "테스트 자동화",
-            UpgradeType.CommunityManager => "커뮤니티 매니저",
-            UpgradeType.MerchandiseStore => "굿즈 스토어",
-            UpgradeType.TrailerProduction => "트레일러 제작",
-            UpgradeType.SaleEvent => "세일 이벤트",
-            UpgradeType.CodeReview => "코드 리뷰",
-            UpgradeType.CrunchMode => "크런치 모드",
-            UpgradeType.BuildCache => "빌드 캐시",
-            UpgradeType.LogCollection => "로그 수집",
-            UpgradeType.AbTest => "A/B 테스트",
-            UpgradeType.ResearchLab => "연구소",
-            UpgradeType.Patent => "특허",
-            UpgradeType.CompilerOptimization => "컴파일러 최적화",
-            UpgradeType.EngineDevelopment => "엔진 개발",
-            UpgradeType.EngineLicense => "엔진 라이선스",
-            UpgradeType.PackageRegistry => "사설 패키지 저장소",
-            UpgradeType.FanForum => "팬 포럼",
-            UpgradeType.PreorderPage => "사전 예약 페이지",
-            UpgradeType.TestServer => "테스트 서버",
-            UpgradeType.DataWarehouse => "데이터 웨어하우스",
-            UpgradeType.ResearchWing => "연구동",
-            UpgradeType.EngineRepository => "엔진 저장소",
-            UpgradeType.ReleaseNotes => "릴리스 노트",
-            UpgradeType.BugTriage => "버그 분류",
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "이름이 없는 업그레이드입니다."),
-        };
-    }
-
     // 지금 레벨에서 얻는 이득을 돌려준다(아직 사지 않았으면 1레벨 기준, 한계치는 다음 레벨과 비교)
     public string GetGain(UpgradeBalance upgrade)
     {
+        // 버그 분류는 레벨마다 심각도가 바뀌어 문구를 따로 만듦
         int level = GetShownLevel(upgrade.Type);
-        double added = upgrade.EffectPerLevel * level;
-        double reduced = 1d - Math.Pow(1d - upgrade.EffectPerLevel, level);
-        return upgrade.Type switch
+        if (upgrade.Type == UpgradeType.BugTriage)
         {
-            UpgradeType.StudyGroup => $"빌드 노하우 {FormatPercent(added)}",
-            UpgradeType.PrivateStudio => $"몰입 최대 배율 {FormatSigned(added)}",
-            UpgradeType.Cpu or UpgradeType.BuildCache => $"빌드 시간 {FormatPercent(-reduced)}",
-            UpgradeType.Ram => $"pane {FormatSigned(added)}",
-            UpgradeType.Gpu => $"연산력 {FormatSigned(added)}",
-            UpgradeType.ErgonomicChair => $"카페인 소모 {FormatPercent(-reduced)}",
-            UpgradeType.NoiseCancelingHeadphones => $"몰입 감소 속도 {FormatPercent(-reduced)}",
-            UpgradeType.CommunityManager => $"오르는 평판 {FormatPercent(added)}",
-            UpgradeType.SaleEvent => $"위시리스트 수익 {FormatPercent(added)}",
-            UpgradeType.QualityAssurance => $"경미 버그 {FormatPerHour(-added)}",
-            UpgradeType.CrunchMode => $"키당 코드 {FormatPercent(added)}",
-            UpgradeType.AbTest or UpgradeType.Patent => $"배포 판매액 {FormatPercent(added)}",
-            UpgradeType.CompilerOptimization => $"필요 코드 {FormatPercent(-reduced)}",
-            UpgradeType.ModelOptimization => $"AI 유지비 {FormatPercent(-reduced)}",
-            UpgradeType.ReleaseNotes => $"wontfix 팬 감소 {FormatPercent(-reduced)}",
-            UpgradeType.BugTriage => $"wontfix {BugText.GetSeverityName(BugFixer.GetMaxWontfixSeverity(level))}까지",
-            _ => GetProductionGain(upgrade.Type, level) ?? GetLimitGain(upgrade.Type),
-        };
+            return $"wontfix {BugText.GetSeverityName(BugFixer.GetMaxWontfixSeverity(level))}까지";
+        }
+
+        return string.IsNullOrEmpty(upgrade.GainText)
+            ? GetProductionGain(upgrade.Type, level) ?? GetLimitGain(upgrade.Type)
+            : FillValues(upgrade.GainText, upgrade.EffectPerLevel, level);
     }
 
     // 지금 레벨에서 붙는 패널티를 돌려준다(아직 사지 않았으면 1레벨 기준, 없으면 빈 글자)
     public string GetPenalty(UpgradeBalance upgrade)
     {
         int level = GetShownLevel(upgrade.Type);
-        double penalty = upgrade.PenaltyPerLevel * level;
-        return upgrade.Type switch
+        if (upgrade.Type == UpgradeType.BugTriage)
         {
-            UpgradeType.StudyGroup or UpgradeType.QualityAssurance or UpgradeType.CompilerOptimization =>
-                $"빌드 시간 {FormatPercent(penalty)}",
-            UpgradeType.Ram => $"카페인 소모 {FormatPercent(penalty)}",
-            UpgradeType.SaleEvent => $"배포마다 평판 {FormatSigned(-penalty)}",
-            UpgradeType.CrunchMode => $"타이핑 부채 {FormatPercent(penalty)}",
-            UpgradeType.BuildCache => $"빌드마다 부채 {FormatSigned(penalty)}",
-            UpgradeType.ModelOptimization => $"할루시네이션 {FormatSigned(penalty * 100d)}%p",
+            return GetTriagePenalty(level);
+        }
 
-            // 버그는 QA 지식을 배운 뒤부터 생김
-            UpgradeType.OpenSource => _state.HasKnowledge(KnowledgeType.QualityAssurance)
-                ? $"버그 {FormatPerHour(penalty)}"
-                : string.Empty,
-            UpgradeType.BugTriage => GetTriagePenalty(level),
-            _ => GetProductionPenalty(upgrade.Type, level),
-        };
+        // 버그는 QA 지식을 배운 뒤부터 생김
+        if (upgrade.Type == UpgradeType.OpenSource && !_state.HasKnowledge(KnowledgeType.QualityAssurance))
+        {
+            return string.Empty;
+        }
+
+        return string.IsNullOrEmpty(upgrade.PenaltyText)
+            ? GetProductionPenalty(upgrade.Type, level)
+            : FillValues(upgrade.PenaltyText, upgrade.PenaltyPerLevel, level);
+    }
+
+    // 문구의 표시를 레벨만큼 쌓인 값으로 바꾼다(부호는 문구에 적음)
+    private static string FillValues(string text, double perLevel, int level)
+    {
+        // {reduction}은 레벨마다 곱하는 감소, 나머지는 레벨마다 더하는 값
+        double total = perLevel * level;
+        double reduction = 1d - Math.Pow(1d - perLevel, level);
+        return text
+            .Replace("{percent}", Format("{0:#,0.#}%", total * 100d))
+            .Replace("{reduction}", Format("{0:#,0.#}%", reduction * 100d))
+            .Replace("{amount}", Format("{0:#,0.##}", total))
+            .Replace("{perHour}", Format("{0:#,0.##}/시간", total * SecondsPerHour));
     }
 
     // 새로 쓸 수 있는 심각도의 개당 팬 감소를 릴리스 노트까지 반영해 만든다
@@ -131,7 +71,8 @@ public class UpgradeText
             if (bug.Severity == severity)
             {
                 double penalty = bug.WontfixFanPenalty * _state.GetReductionMultiplier(UpgradeType.ReleaseNotes);
-                return $"{BugText.GetSeverityName(severity)}당 팬 {FormatPercent(-penalty)}";
+                string loss = Format("{0:+#,0.#;-#,0.#;0}%", -penalty * 100d);
+                return $"{BugText.GetSeverityName(severity)}당 팬 {loss}";
             }
         }
 
@@ -203,23 +144,18 @@ public class UpgradeText
     private string FormatRate(ResourceType type, double perSecond)
     {
         string rate = type is ResourceType.Money or ResourceType.Code
-            ? string.Format(CultureInfo.InvariantCulture, "{0:+#,0.###;-#,0.###;0}/초", perSecond)
+            ? Format("{0:+#,0.###;-#,0.###;0}/초", perSecond)
             : FormatPerHour(perSecond);
         return $"{_state.GetResource(type).DisplayName} {rate}";
     }
 
     private static string FormatPerHour(double perSecond)
     {
-        return $"{FormatSigned(perSecond * SecondsPerHour)}/시간";
+        return Format("{0:+#,0.##;-#,0.##;0}/시간", perSecond * SecondsPerHour);
     }
 
-    private static string FormatPercent(double ratio)
+    private static string Format(string format, double value)
     {
-        return string.Format(CultureInfo.InvariantCulture, "{0:+#,0.#;-#,0.#;0}%", ratio * 100d);
-    }
-
-    private static string FormatSigned(double value)
-    {
-        return string.Format(CultureInfo.InvariantCulture, "{0:+#,0.##;-#,0.##;0}", value);
+        return string.Format(CultureInfo.InvariantCulture, format, value);
     }
 }

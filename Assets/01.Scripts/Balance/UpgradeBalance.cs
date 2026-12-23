@@ -2,12 +2,22 @@
 using System.Collections.Generic;
 using UnityEngine;
 
-// 업그레이드 하나의 비용과 레벨당 효과(초당 생산과 한계치 상승은 따로 둠)
+// 업그레이드 하나의 이름과 문구, 해금 조건, 비용, 레벨당 효과(초당 생산과 한계치 상승은 따로 둠)
 [Serializable]
 public class UpgradeBalance
 {
     // 업그레이드 종류
     [SerializeField] private UpgradeType _type;
+
+    // 화면에 보일 이름
+    [SerializeField] private string _displayName;
+
+    // 상점 표에서 들어갈 상자(상자 안에서는 데이터에 적힌 순서대로 표시)
+    [SerializeField] private UpgradeSection _section;
+
+    // 이득과 패널티 문구({percent} 같은 표시는 UpgradeText가 현재 레벨의 값으로 바꿈, 생산과 한계치는 자동으로 만들므로 비움)
+    [SerializeField] private string _gainText;
+    [SerializeField] private string _penaltyText;
 
     // 목록에 나타나는 조건
     [SerializeField] private UnlockCondition _unlockCondition;
@@ -31,6 +41,10 @@ public class UpgradeBalance
     [SerializeField] private double _penaltyPerLevel;
 
     public UpgradeType Type => _type;
+    public string DisplayName => _displayName;
+    public UpgradeSection Section => _section;
+    public string GainText => _gainText;
+    public string PenaltyText => _penaltyText;
     public UnlockCondition UnlockCondition => _unlockCondition;
     public KnowledgeType UnlockKnowledge => _unlockKnowledge;
     public IReadOnlyList<ResourceAmount> Costs => _costs;

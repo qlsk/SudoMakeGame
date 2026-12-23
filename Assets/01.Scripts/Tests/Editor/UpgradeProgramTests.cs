@@ -122,7 +122,7 @@ public class UpgradeProgramTests
         string screen = OpenUpgrade();
         foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
         {
-            Assert.That(screen, Does.Contain(UpgradeText.GetName(upgrade.Type)));
+            Assert.That(screen, Does.Contain(upgrade.DisplayName));
         }
 
         foreach (string line in screen.Split('\n'))

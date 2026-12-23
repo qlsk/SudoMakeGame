@@ -35,7 +35,7 @@ public class BalanceTests
     {
         AssertUniqueNames(_balance.Resources.Select(item => item.DisplayName));
         AssertUniqueNames(_balance.Knowledge.Select(item => KnowledgeText.GetName(item.Type)));
-        AssertUniqueNames(_balance.Upgrades.Select(item => UpgradeText.GetName(item.Type)));
+        AssertUniqueNames(_balance.Upgrades.Select(item => item.DisplayName));
     }
 
     [Test]
@@ -50,12 +50,13 @@ public class BalanceTests
     [Test]
     public void EveryUpgrade_HasGainAndPenaltyText()
     {
-        // 패널티는 없는 항목이 있으므로 오류 없이 만들어지는지만 확인
+        // 패널티는 없는 항목이 있어 비어 있어도 되고, 값으로 바뀌지 않은 {표시}가 남으면 안 됨
         UpgradeText text = new(_state);
         foreach (UpgradeBalance upgrade in _balance.Upgrades)
         {
-            Assert.That(text.GetGain(upgrade), Is.Not.Empty, upgrade.Type.ToString());
-            Assert.That(() => text.GetPenalty(upgrade), Throws.Nothing, upgrade.Type.ToString());
+            string name = upgrade.Type.ToString();
+            Assert.That(text.GetGain(upgrade), Is.Not.Empty.And.Not.Contain("{"), name);
+            Assert.That(text.GetPenalty(upgrade), Does.Not.Contain("{"), name);
         }
     }
 

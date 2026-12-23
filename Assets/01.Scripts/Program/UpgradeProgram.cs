@@ -85,7 +85,7 @@ public class UpgradeProgram : IProgram
         }
 
         UpgradeBalance upgrade = choices[number - 1];
-        string name = UpgradeText.GetName(upgrade.Type);
+        string name = upgrade.DisplayName;
         if (_shop.TryBuy(upgrade))
         {
             return $"구매 완료: {name} Lv.{_state.GetUpgradeLevel(upgrade.Type)}";

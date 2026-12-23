@@ -42,80 +42,14 @@ public class UpgradeScreen
         "     |_|   |___/",
     };
 
-    // 상자의 제목과 그 안에 놓을 업그레이드(표시 순서)
-    private static readonly Section[] Sections =
-    {
-        new(
-            "능력치",
-            UpgradeType.Planning,
-            UpgradeType.Marketing,
-            UpgradeType.CodingPractice,
-            UpgradeType.StudyGroup,
-            UpgradeType.PrivateStudio),
-        new(
-            "생산",
-            UpgradeType.Outsourcing,
-            UpgradeType.OpenSource,
-            UpgradeType.Modularization,
-            UpgradeType.LogCollection,
-            UpgradeType.TestAutomation),
-        new(
-            "판매",
-            UpgradeType.AbTest,
-            UpgradeType.CommunityManager,
-            UpgradeType.MerchandiseStore,
-            UpgradeType.TrailerProduction,
-            UpgradeType.SaleEvent),
-        new(
-            "연구",
-            UpgradeType.ResearchLab,
-            UpgradeType.Patent,
-            UpgradeType.CompilerOptimization,
-            UpgradeType.EngineDevelopment,
-            UpgradeType.EngineLicense),
-        new(
-            "개발 방식",
-            UpgradeType.QualityAssurance,
-            UpgradeType.CodeReview,
-            UpgradeType.CrunchMode,
-            UpgradeType.BuildCache,
-            UpgradeType.ReleaseNotes,
-            UpgradeType.BugTriage),
-        new(
-            "장비",
-            UpgradeType.Cpu,
-            UpgradeType.Ram,
-            UpgradeType.Gpu,
-            UpgradeType.ErgonomicChair,
-            UpgradeType.EspressoMachine,
-            UpgradeType.NoiseCancelingHeadphones,
-            UpgradeType.ModelOptimization),
-        new(
-            "한계치",
-            UpgradeType.Hdd,
-            UpgradeType.Whiteboard,
-            UpgradeType.Nas,
-            UpgradeType.CloudStorage,
-            UpgradeType.MechanicalKeyboard,
-            UpgradeType.MeetingRoom,
-            UpgradeType.AdChannel,
-            UpgradeType.PackageRegistry,
-            UpgradeType.FanForum,
-            UpgradeType.PreorderPage,
-            UpgradeType.TestServer,
-            UpgradeType.DataWarehouse,
-            UpgradeType.ResearchWing,
-            UpgradeType.EngineRepository),
-    };
+    // 상자의 제목(UpgradeSection 순서)
+    private static readonly string[] SectionTitles = { "능력치", "생산", "판매", "연구", "개발 방식", "장비", "한계치" };
 
     private readonly GameState _state;
     private readonly UnlockRules _rules;
     private readonly UpgradeShop _shop;
     private readonly UpgradeText _text;
     private readonly CostText _costText;
-
-    // 종류로 밸런스 수치를 찾는 표
-    private readonly Dictionary<UpgradeType, UpgradeBalance> _upgrades = new();
 
     // 화면에 붙인 번호 순서대로 담은 살 수 있는 업그레이드
     private readonly List<UpgradeBalance> _choices = new();
@@ -136,12 +70,6 @@ public class UpgradeScreen
         _shop = new UpgradeShop(state);
         _text = new UpgradeText(state);
         _costText = new CostText(state);
-
-        // 밸런스 데이터를 종류로 찾을 수 있게 정리
-        foreach (UpgradeBalance upgrade in state.Balance.Upgrades)
-        {
-            _upgrades.Add(upgrade.Type, upgrade);
-        }
     }
 
     // 화면 폭에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
@@ -153,9 +81,9 @@ public class UpgradeScreen
         _choices.Clear();
 
         AddHeader();
-        foreach (Section section in Sections)
+        for (int i = 0; i < SectionTitles.Length; i++)
         {
-            AddSection(section);
+            AddSection((UpgradeSection)i, SectionTitles[i]);
         }
 
         // 마지막 상자를 닫고 안내를 넣음
@@ -213,13 +141,12 @@ public class UpgradeScreen
     }
 
     // 해금된 업그레이드만 상자 하나에 모아 넣는다(보일 것이 없으면 상자도 넣지 않음)
-    private void AddSection(Section section)
+    private void AddSection(UpgradeSection section, string title)
     {
         bool hasTitle = false;
-        foreach (UpgradeType type in section.Types)
+        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
         {
-            UpgradeBalance upgrade = _upgrades[type];
-            if (!_rules.IsUpgradeUnlocked(upgrade))
+            if (upgrade.Section != section || !_rules.IsUpgradeUnlocked(upgrade))
             {
                 continue;
             }
@@ -227,7 +154,7 @@ public class UpgradeScreen
             // 첫 항목 앞에만 제목을 넣음(위 상자의 아래 테두리를 겸함)
             if (!hasTitle)
             {
-                AddBorder(section.Title);
+                AddBorder(title);
                 hasTitle = true;
             }
 
@@ -254,7 +181,7 @@ public class UpgradeScreen
         // 살 수 없는 항목은 흐리게 표시
         bool isDim = !isMaxLevel && !_state.CanAfford(costs);
         number = Colorize(number, isDim ? DimColor : TitleColor);
-        string name = Dim(UpgradeText.GetName(upgrade.Type), isDim);
+        string name = Dim(upgrade.DisplayName, isDim);
         string level = Dim($"Lv.{_state.GetUpgradeLevel(upgrade.Type)}", isDim);
         ColoredText gain = new(_text.GetGain(upgrade), isDim ? DimColor : GainColor);
         ColoredText penalty = new(_text.GetPenalty(upgrade), isDim ? DimColor : PenaltyColor);
@@ -350,18 +277,5 @@ public class UpgradeScreen
     private static string Colorize(string text, string color)
     {
         return new ColoredText(text, color).ToString();
-    }
-
-    // 상점 표의 상자 하나
-    private readonly struct Section
-    {
-        public string Title { get; }
-        public UpgradeType[] Types { get; }
-
-        public Section(string title, params UpgradeType[] types)
-        {
-            Title = title;
-            Types = types;
-        }
     }
 }
