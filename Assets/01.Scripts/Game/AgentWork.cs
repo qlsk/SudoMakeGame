@@ -12,7 +12,7 @@ public class AgentWork
     public event Action<BuildJob> BuildCompleted;
     public event Action<BuildJob> BuildCanceled;
 
-    // 배포할 때가 되었을 때 알림(패키지가 없었으면 null)
+    // 배포했을 때 알림(배포할 때가 되어도 패키지가 없었으면 알리지 않음)
     public event Action<ReleaseResult> Released;
 
     // 버그를 고쳤을 때 알림(테스트 케이스로 할루시네이션을 막았으면 true)
@@ -154,8 +154,10 @@ public class AgentWork
         while (_releaseProgress >= _state.Balance.AgentReleaseSeconds)
         {
             _releaseProgress -= _state.Balance.AgentReleaseSeconds;
-            ReleaseResult.TryRelease(_state, out ReleaseResult result);
-            Released?.Invoke(result);
+            if (ReleaseResult.TryRelease(_state, out ReleaseResult result))
+            {
+                Released?.Invoke(result);
+            }
         }
     }
 
