@@ -1,0 +1,486 @@
+﻿using System;
+using System.Collections.Generic;
+
+// 재화, 능력치, 배운 지식, 업그레이드 레벨을 보관하고 밸런스 데이터로 현재 수치를 계산하는 클래스
+public class GameState
+{
+    // 0.5 - 0.4처럼 소수 계산에서 생기는 오차로 구매가 막히지 않게 하는 허용치
+    private const double CostTolerance = 1e-9;
+
+    private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Length;
+
+    // 한계치에 처음 닿았을 때 알림(아래로 내려갔다가 다시 닿으면 또 알림)
+    public event Action<ResourceType> LimitReached;
+
+    // 종류로 밸런스 수치를 찾는 표
+    private readonly BalanceData _balance;
+    private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
+    private readonly Dictionary<KnowledgeType, KnowledgeBalance> _knowledge = new();
+    private readonly Dictionary<UpgradeType, UpgradeBalance> _upgrades = new();
+    private readonly Dictionary<RebootUpgradeType, RebootUpgradeBalance> _rebootUpgrades = new();
+
+    // 재화별 현재 양과 한계치에 닿은 상태(ResourceType 순서)
+    private readonly double[] _amounts = new double[ResourceCount];
+    private readonly bool[] _isAtLimit = new bool[ResourceCount];
+
+    // 한 번의 Tick에서 재화별로 늘고 줄 양을 모으는 버퍼
+    private readonly double[] _gains = new double[ResourceCount];
+    private readonly double[] _drains = new double[ResourceCount];
+
+    // 배운 지식, 업그레이드 레벨, 산 재부팅 업그레이드
+    private readonly HashSet<KnowledgeType> _learnedKnowledge = new();
+    private readonly Dictionary<UpgradeType, int> _upgradeLevels = new();
+    private readonly HashSet<RebootUpgradeType> _ownedRebootUpgrades = new();
+
+    // 마지막 타이핑 뒤로 흐른 시간(초)
+    private double _idleSeconds;
+
+    // 지금까지 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
+    public double TotalCode { get; private set; }
+
+    // 직접 타이핑하는 동안 쌓이는 몰입(딥 워크를 배우기 전에는 0)
+    public double Flow { get; private set; }
+
+    // 보유한 AI Agent 수
+    public int AgentCount { get; private set; }
+
+    // 카페인 관련 업그레이드가 열렸는지 여부
+    public bool IsCaffeineUnlocked => TotalCode >= _balance.CaffeineUnlockTotalCode;
+
+    // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
+    public double ProductionMultiplier =>
+        GetRebootMultiplier(RebootUpgradeType.ListAll) * GetRebootMultiplier(RebootUpgradeType.Unzip);
+
+    // 타이핑, 오픈 소스 기여자, AI 코딩에 함께 곱하는 learn 배율
+    public double KnowledgeCodeMultiplier =>
+        GetKnowledgeMultiplier(KnowledgeType.CodingSkill)
+        * GetKnowledgeMultiplier(KnowledgeType.Algorithm)
+        * GetKnowledgeMultiplier(KnowledgeType.Refactoring);
+
+    // 카페인이 남아 있는 동안만 붙는 버프 배율(없어도 패널티는 없음)
+    public double CaffeineMultiplier =>
+        GetAmount(ResourceType.Caffeine) > 0d ? _balance.CaffeineMultiplier : 1d;
+
+    // 몰입이 찬 만큼 붙는 버프 배율
+    public double FlowMultiplier =>
+        1d + Flow / _balance.MaxFlow * (_balance.MaxFlowBonus + GetLevelEffect(UpgradeType.PrivateStudio));
+
+    // 키 1번에 얻는 코드(코딩력 × learn × 크런치 × 몰입 × 생산량 × 카페인 배율)
+    public double CodePerKey =>
+        GetAmount(ResourceType.CodingPower)
+        * KnowledgeCodeMultiplier
+        * (1d + GetLevelEffect(UpgradeType.CrunchMode))
+        * FlowMultiplier
+        * ProductionMultiplier
+        * CaffeineMultiplier;
+
+    // 키 1번에 줄어드는 카페인(의자는 레벨마다 곱하고 RAM은 레벨마다 더함)
+    public double CaffeinePerKey =>
+        _balance.CaffeinePerKey
+        * GetReductionMultiplier(UpgradeType.ErgonomicChair)
+        * (1d + GetLevelPenalty(UpgradeType.Ram));
+
+    // 판매액과 팬 획득에 곱하는 홍보 배율
+    public double MarketingMultiplier =>
+        1d + GetAmount(ResourceType.MarketingPower) / _balance.MarketingPowerPerBonus;
+
+    // CPU 레벨에 따라 빌드 시간에 곱하는 배율
+    public double CpuBuildTimeMultiplier => GetReductionMultiplier(UpgradeType.Cpu);
+
+    // 띄울 수 있는 pane 수이자 AI Agent 최대 수
+    public int PaneCapacity
+    {
+        get
+        {
+            // 터미널 지식과 RAM 레벨만큼 늘어남
+            double capacity = _balance.BasePanes + GetLevelEffect(UpgradeType.Ram);
+            if (HasKnowledge(KnowledgeType.Terminal))
+            {
+                capacity += _knowledge[KnowledgeType.Terminal].Effect;
+            }
+
+            return Math.Min((int)capacity, _balance.MaxPanes);
+        }
+    }
+
+    // 배치된 Agent들이 나눠 쓰는 총 연산력
+    public double ComputePower => _balance.BaseComputePower + GetLevelEffect(UpgradeType.Gpu);
+
+    public GameState(BalanceData balance)
+    {
+        _balance = balance;
+
+        // 밸런스 데이터를 종류로 찾을 수 있게 정리
+        FillTable(_resources, balance.Resources, item => item.Type);
+        FillTable(_knowledge, balance.Knowledge, item => item.Type);
+        FillTable(_upgrades, balance.Upgrades, item => item.Type);
+        FillTable(_rebootUpgrades, balance.RebootUpgrades, item => item.Type);
+
+        // 재화를 시작 값으로 채움
+        foreach (ResourceBalance resource in balance.Resources)
+        {
+            _amounts[(int)resource.Type] = resource.StartAmount;
+        }
+    }
+
+    // 재화의 현재 양을 돌려준다
+    public double GetAmount(ResourceType type)
+    {
+        return _amounts[(int)type];
+    }
+
+    // 재화의 현재 한계치를 돌려준다(한계치가 없으면 무한대)
+    public double GetLimit(ResourceType type)
+    {
+        ResourceBalance resource = _resources[type];
+        if (!resource.HasLimit)
+        {
+            return double.PositiveInfinity;
+        }
+
+        // 한계치 업그레이드 레벨만큼 곱하고 더함
+        int level = GetUpgradeLevel(resource.LimitUpgrade);
+        return resource.BaseLimit * Math.Pow(resource.LimitMultiplierPerLevel, level)
+            + resource.LimitBonusPerLevel * level;
+    }
+
+    // 재화를 얻고 실제로 늘어난 양을 돌려준다(한계치를 넘는 양은 버림)
+    public double Add(ResourceType type, double amount)
+    {
+        if (amount < 0d)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "재화를 줄일 때는 TrySpend를 씁니다.");
+        }
+
+        return ApplyChange(type, amount, 0d);
+    }
+
+    // 비용을 모두 낼 수 있는지 확인한다(코딩력은 최소값 아래로 내려가면 낼 수 없음)
+    public bool CanAfford(IReadOnlyList<ResourceAmount> costs)
+    {
+        foreach (ResourceAmount cost in costs)
+        {
+            double remaining = GetAmount(cost.Type) - cost.Amount;
+            if (remaining < _resources[cost.Type].MinimumAfterSpending - CostTolerance)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    // 비용을 모두 낼 수 있을 때만 한꺼번에 차감한다
+    public bool TrySpend(IReadOnlyList<ResourceAmount> costs)
+    {
+        if (!CanAfford(costs))
+        {
+            return false;
+        }
+
+        // 소수 오차로 최소값보다 작아지지 않게 맞춤
+        foreach (ResourceAmount cost in costs)
+        {
+            double remaining = GetAmount(cost.Type) - cost.Amount;
+            _amounts[(int)cost.Type] = Math.Max(remaining, _resources[cost.Type].MinimumAfterSpending);
+            UpdateLimitState(cost.Type);
+        }
+
+        return true;
+    }
+
+    public bool HasKnowledge(KnowledgeType type)
+    {
+        return _learnedKnowledge.Contains(type);
+    }
+
+    // 지식을 배운 상태로 만든다(비용은 부르는 쪽에서 냄)
+    public void AddKnowledge(KnowledgeType type)
+    {
+        _learnedKnowledge.Add(type);
+    }
+
+    public int GetUpgradeLevel(UpgradeType type)
+    {
+        return _upgradeLevels.TryGetValue(type, out int level) ? level : 0;
+    }
+
+    // 업그레이드 레벨을 1 올린다(비용은 부르는 쪽에서 냄)
+    public void AddUpgradeLevel(UpgradeType type)
+    {
+        _upgradeLevels[type] = GetUpgradeLevel(type) + 1;
+
+        // 한계치가 올랐을 수 있으므로 닿은 상태를 다시 확인
+        foreach (ResourceBalance resource in _balance.Resources)
+        {
+            UpdateLimitState(resource.Type);
+        }
+    }
+
+    public bool HasRebootUpgrade(RebootUpgradeType type)
+    {
+        return _ownedRebootUpgrades.Contains(type);
+    }
+
+    // 재부팅 업그레이드를 산 상태로 만든다(비용은 부르는 쪽에서 냄)
+    public void AddRebootUpgrade(RebootUpgradeType type)
+    {
+        _ownedRebootUpgrades.Add(type);
+    }
+
+    // AI Agent를 1명 늘린다(비용은 부르는 쪽에서 냄)
+    public void AddAgent()
+    {
+        AgentCount++;
+    }
+
+    // 키 1번만큼 코드를 쓰고 실제로 늘어난 코드를 돌려준다(카페인, 몰입, 기술 부채도 함께 바뀜)
+    public double WriteCode()
+    {
+        // 지금 배율로 코드를 얻음
+        double code = CodePerKey;
+        double debt = GetDebtFromCode(code) * (1d + GetLevelPenalty(UpgradeType.CrunchMode));
+        double gained = Add(ResourceType.Code, code);
+
+        // 버려진 양까지 포함해 기술 부채를 쌓고 타이핑을 기록
+        Add(ResourceType.TechnicalDebt, debt);
+        RecordKeystroke();
+        return gained;
+    }
+
+    // 키 1번만큼 카페인을 줄이고 몰입을 채운다(code와 debug가 함께 씀)
+    public void RecordKeystroke()
+    {
+        ApplyChange(ResourceType.Caffeine, 0d, CaffeinePerKey);
+
+        // 몰입은 딥 워크를 배운 뒤에만 참
+        _idleSeconds = 0d;
+        if (HasKnowledge(KnowledgeType.DeepWork))
+        {
+            Flow = Math.Min(_balance.MaxFlow, Flow + _balance.FlowPerKey);
+        }
+    }
+
+    // 흐른 시간만큼 초당 증가와 패널티를 적용한다
+    public void Tick(double deltaTime)
+    {
+        if (deltaTime <= 0d)
+        {
+            return;
+        }
+
+        DecayFlow(deltaTime);
+
+        Array.Clear(_gains, 0, ResourceCount);
+        Array.Clear(_drains, 0, ResourceCount);
+
+        // 기획력만큼 아이디어 생성
+        CollectChange(
+            ResourceType.Idea, GetAmount(ResourceType.PlanningPower) * _balance.IdeaPerPlanningPower * deltaTime);
+
+        // 업그레이드 레벨만큼 생산과 패널티를 모음
+        // (매 프레임 실행되므로 열거자를 할당하는 foreach 대신 for 사용)
+        for (int i = 0; i < _balance.Productions.Count; i++)
+        {
+            CollectProduction(_balance.Productions[i], deltaTime);
+        }
+
+        // 한계치 경고가 반복되지 않도록 늘고 주는 양을 합쳐서 한 번에 적용
+        for (int i = 0; i < ResourceCount; i++)
+        {
+            if (_gains[i] > 0d || _drains[i] > 0d)
+            {
+                ApplyChange((ResourceType)i, _gains[i], _drains[i]);
+            }
+        }
+    }
+
+    // 업그레이드 하나의 생산량과 패널티를 버퍼에 더한다
+    private void CollectProduction(ProductionBalance production, double deltaTime)
+    {
+        int level = GetUpgradeLevel(production.Upgrade);
+        if (level == 0)
+        {
+            return;
+        }
+
+        double gain = production.OutputPerLevel * level * GetScale(production.OutputScaling) * deltaTime;
+        double drain = production.DrainPerLevel * level * deltaTime;
+
+        // 코드 생산에만 learn 배율과 생산량 배율 적용
+        if (production.Output == ResourceType.Code)
+        {
+            gain *= KnowledgeCodeMultiplier * ProductionMultiplier;
+        }
+
+        // 재료가 있어야 돌아가는 항목은 남은 재료로 낼 수 있는 비율만큼만 생산
+        if (production.StopsWithoutDrain && drain > 0d)
+        {
+            gain *= Math.Min(1d, GetAmount(production.Drain) / drain);
+        }
+
+        // 생산하는 동안만 붙는 패널티는 실제로 늘거나 줄어드는 비율만큼만 적용
+        if (production.DrainsOnlyWhileProducing)
+        {
+            drain *= GetProducingRatio(production.Output, gain);
+        }
+
+        CollectChange(production.Output, gain);
+        CollectChange(production.Drain, -drain);
+
+        // 저절로 얻은 코드도 기술 부채를 쌓음
+        if (production.Output == ResourceType.Code)
+        {
+            CollectChange(ResourceType.TechnicalDebt, GetDebtFromCode(gain));
+        }
+    }
+
+    // 늘어나는 양(양수)과 줄어드는 양(음수)을 버퍼에 나눠 담는다
+    private void CollectChange(ResourceType type, double amount)
+    {
+        if (amount >= 0d)
+        {
+            _gains[(int)type] += amount;
+        }
+        else
+        {
+            _drains[(int)type] -= amount;
+        }
+    }
+
+    // 바꾸려는 양 중에서 한계치나 0에 막히지 않고 실제로 바뀌는 비율(0~1)을 구한다
+    private double GetProducingRatio(ResourceType type, double change)
+    {
+        if (change == 0d)
+        {
+            return 0d;
+        }
+
+        // 늘어날 때는 한계치까지, 줄어들 때는 0까지 남은 양
+        double room = change > 0d ? GetLimit(type) - GetAmount(type) : GetAmount(type);
+        return Math.Min(1d, Math.Max(0d, room) / Math.Abs(change));
+    }
+
+    // 생산량에 추가로 곱하는 현재 수치를 구한다
+    private double GetScale(ProductionScaling scaling)
+    {
+        return scaling switch
+        {
+            ProductionScaling.None => 1d,
+            ProductionScaling.SquareRootOfFans => Math.Sqrt(GetAmount(ResourceType.Fans)),
+            ProductionScaling.MarketingPower => GetAmount(ResourceType.MarketingPower),
+            ProductionScaling.Engine => GetAmount(ResourceType.Engine),
+            _ => throw new ArgumentOutOfRangeException(nameof(scaling), scaling, "처리하지 않은 생산 기준입니다."),
+        };
+    }
+
+    // 얻은 코드만큼 쌓일 기술 부채를 구한다(리팩터링을 배우기 전에는 0)
+    private double GetDebtFromCode(double code)
+    {
+        return HasKnowledge(KnowledgeType.Refactoring)
+            ? code / GetLimit(ResourceType.Code) * _balance.DebtPerCodeLimit
+            : 0d;
+    }
+
+    // 타이핑을 쉰 시간이 기준을 넘으면 넘은 만큼 몰입을 줄인다
+    private void DecayFlow(double deltaTime)
+    {
+        // 이번에 흐른 시간 중 기준을 넘은 부분만 계산
+        _idleSeconds += deltaTime;
+        double decaySeconds = Math.Min(deltaTime, _idleSeconds - _balance.FlowIdleSeconds);
+        if (decaySeconds <= 0d)
+        {
+            return;
+        }
+
+        double decay = _balance.FlowDecayPerSecond * GetReductionMultiplier(UpgradeType.NoiseCancelingHeadphones);
+        Flow = Math.Max(0d, Flow - decay * decaySeconds);
+    }
+
+    // 재화를 늘리고 줄인 뒤 0과 한계치 사이로 맞추고, 버려지지 않은 증가량을 돌려준다
+    private double ApplyChange(ResourceType type, double gain, double drain)
+    {
+        double limit = GetLimit(type);
+        double next = GetAmount(type) + gain - drain;
+
+        // 한계치를 넘는 양은 버림
+        double wasted = Math.Max(0d, next - limit);
+        double gained = Math.Max(0d, gain - wasted);
+        _amounts[(int)type] = Math.Max(0d, Math.Min(next, limit));
+
+        // 누적 코드에는 실제로 얻은 양만 더함
+        if (type == ResourceType.Code)
+        {
+            TotalCode += gained;
+        }
+
+        UpdateLimitState(type);
+        return gained;
+    }
+
+    // 한계치에 닿은 상태를 갱신하고 새로 닿았으면 알린다
+    private void UpdateLimitState(ResourceType type)
+    {
+        bool wasAtLimit = _isAtLimit[(int)type];
+        bool isAtLimit = GetAmount(type) >= GetLimit(type);
+        _isAtLimit[(int)type] = isAtLimit;
+
+        // 기술 부채와 카페인은 저장 공간이 아니므로 한계치 경고를 하지 않음
+        bool isStorage = type != ResourceType.TechnicalDebt && type != ResourceType.Caffeine;
+        if (isAtLimit && !wasAtLimit && isStorage)
+        {
+            LimitReached?.Invoke(type);
+        }
+    }
+
+    // 배웠으면 지식의 효과 배율, 아니면 1을 돌려준다
+    private double GetKnowledgeMultiplier(KnowledgeType type)
+    {
+        return HasKnowledge(type) ? _knowledge[type].Effect : 1d;
+    }
+
+    // 레벨마다 곱해지는 감소 효과의 배율을 구한다(예: 15% 감소 2레벨 = 0.85 × 0.85)
+    private double GetReductionMultiplier(UpgradeType type)
+    {
+        return Math.Pow(1d - _upgrades[type].EffectPerLevel, GetUpgradeLevel(type));
+    }
+
+    // 레벨마다 더해지는 효과의 합을 구한다
+    private double GetLevelEffect(UpgradeType type)
+    {
+        return GetUpgradeLevel(type) * _upgrades[type].EffectPerLevel;
+    }
+
+    // 레벨마다 더해지는 패널티의 합을 구한다
+    private double GetLevelPenalty(UpgradeType type)
+    {
+        return GetUpgradeLevel(type) * _upgrades[type].PenaltyPerLevel;
+    }
+
+    // 샀으면 재부팅 업그레이드의 생산량 배율, 아니면 1을 돌려준다
+    private double GetRebootMultiplier(RebootUpgradeType type)
+    {
+        return HasRebootUpgrade(type) ? _rebootUpgrades[type].Effect : 1d;
+    }
+
+    // 밸런스 목록을 종류로 찾는 표에 넣고, 빠지거나 겹친 항목이 있으면 바로 알린다
+    private static void FillTable<TKey, TItem>(
+        Dictionary<TKey, TItem> table, IReadOnlyList<TItem> items, Func<TItem, TKey> getKey) where TKey : struct, Enum
+    {
+        foreach (TItem item in items)
+        {
+            if (!table.TryAdd(getKey(item), item))
+            {
+                throw new InvalidOperationException($"밸런스 데이터에 {typeof(TKey).Name}.{getKey(item)}이(가) 겹칩니다.");
+            }
+        }
+
+        foreach (TKey key in Enum.GetValues(typeof(TKey)))
+        {
+            if (!table.ContainsKey(key))
+            {
+                throw new InvalidOperationException($"밸런스 데이터에 {typeof(TKey).Name}.{key}이(가) 없습니다.");
+            }
+        }
+    }
+}

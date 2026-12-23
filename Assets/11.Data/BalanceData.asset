@@ -1,0 +1,1316 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 41f11b9549be0294fa1e844253ebc9ee, type: 3}
+  m_Name: BalanceData
+  m_EditorClassIdentifier: Assembly-CSharp::BalanceData
+  _resources:
+  - _type: 0
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 500
+    _limitUpgrade: 11
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 1
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 13
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 2
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 3
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 4
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 5
+    _limitUpgrade: 14
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 5
+  - _type: 5
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 12
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 6
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 7
+    _startAmount: 1
+    _minimumAfterSpending: 0.1
+    _hasLimit: 1
+    _baseLimit: 1.5
+    _limitUpgrade: 15
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0.25
+  - _type: 8
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 20
+    _limitUpgrade: 16
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 20
+  - _type: 9
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 17
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 50
+  - _type: 10
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 0
+    _baseLimit: 0
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 11
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 39
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 50
+  - _type: 12
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 20
+    _limitUpgrade: 38
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 13
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 40
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 14
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 20
+    _limitUpgrade: 41
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 15
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 42
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 16
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 43
+    _limitMultiplierPerLevel: 2
+    _limitBonusPerLevel: 0
+  - _type: 17
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 5
+    _limitUpgrade: 44
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 5
+  - _type: 18
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 50
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  - _type: 19
+    _startAmount: 0
+    _minimumAfterSpending: 0
+    _hasLimit: 1
+    _baseLimit: 100
+    _limitUpgrade: 0
+    _limitMultiplierPerLevel: 1
+    _limitBonusPerLevel: 0
+  _productions:
+  - _upgrade: 0
+    _output: 8
+    _outputPerLevel: 0.005
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0.01
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 2
+    _output: 7
+    _outputPerLevel: 0.001
+    _outputScaling: 0
+    _drain: 0
+    _drainPerLevel: 0.1
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 19
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0.05
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 3
+    _output: 4
+    _outputPerLevel: 0.001
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0.01
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 5
+    _output: 0
+    _outputPerLevel: 0.5
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 6
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0.02
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 1
+    _output: 9
+    _outputPerLevel: 0.01
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 2
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 22
+    _output: 12
+    _outputPerLevel: 0.002
+    _outputScaling: 0
+    _drain: 0
+    _drainPerLevel: 0.2
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 23
+    _output: 14
+    _outputPerLevel: 0.002
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 3
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 24
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 1
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 25
+    _output: 2
+    _outputPerLevel: 0.02
+    _outputScaling: 1
+    _drain: 4
+    _drainPerLevel: 0.0002
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 1
+  - _upgrade: 26
+    _output: 13
+    _outputPerLevel: 0.0002
+    _outputScaling: 2
+    _drain: 2
+    _drainPerLevel: 2
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 28
+    _output: 18
+    _outputPerLevel: -0.001
+    _outputScaling: 0
+    _drain: 0
+    _drainPerLevel: 0.2
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 31
+    _output: 15
+    _outputPerLevel: 0.00002
+    _outputScaling: 1
+    _drain: 2
+    _drainPerLevel: 20
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 0
+  - _upgrade: 32
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 15
+    _drainPerLevel: 0.0005
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 1
+  - _upgrade: 33
+    _output: 16
+    _outputPerLevel: 0.002
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 200
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 1
+  - _upgrade: 34
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 20
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 36
+    _output: 17
+    _outputPerLevel: 0.0003
+    _outputScaling: 0
+    _drain: 12
+    _drainPerLevel: 0.001
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 1
+  - _upgrade: 37
+    _output: 2
+    _outputPerLevel: 20
+    _outputScaling: 3
+    _drain: 18
+    _drainPerLevel: -0.0005
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 8
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 20
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
+  - _upgrade: 20
+    _output: 19
+    _outputPerLevel: 0.05
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 0.015
+    _drainsOnlyWhileProducing: 1
+    _stopsWithoutDrain: 1
+  _knowledge:
+  - _type: 0
+    _phase: 0
+    _prerequisites: 
+    _costs:
+    - _type: 0
+      _amount: 50
+    - _type: 2
+      _amount: 10
+    _effect: 1
+  - _type: 1
+    _phase: 0
+    _prerequisites: 
+    _costs:
+    - _type: 0
+      _amount: 150
+    - _type: 2
+      _amount: 50
+    _effect: 2
+  - _type: 2
+    _phase: 0
+    _prerequisites: 
+    _costs:
+    - _type: 0
+      _amount: 300
+    _effect: 0
+  - _type: 3
+    _phase: 0
+    _prerequisites: 
+    _costs:
+    - _type: 0
+      _amount: 800
+    - _type: 10
+      _amount: 5
+    _effect: 0.85
+  - _type: 4
+    _phase: 0
+    _prerequisites: 03000000
+    _costs:
+    - _type: 0
+      _amount: 3000
+    - _type: 10
+      _amount: 16
+    - _type: 7
+      _amount: 0.3
+    _effect: 1.5
+  - _type: 5
+    _phase: 0
+    _prerequisites: 03000000
+    _costs:
+    - _type: 10
+      _amount: 12
+    - _type: 5
+      _amount: 30
+    - _type: 8
+      _amount: 8
+    _effect: 2
+  - _type: 6
+    _phase: 0
+    _prerequisites: 03000000
+    _costs:
+    - _type: 2
+      _amount: 600
+    - _type: 10
+      _amount: 14
+    _effect: 0
+  - _type: 7
+    _phase: 2
+    _prerequisites: 06000000
+    _costs:
+    - _type: 0
+      _amount: 200000
+    - _type: 2
+      _amount: 200000
+    - _type: 10
+      _amount: 130
+    _effect: 0
+  - _type: 8
+    _phase: 2
+    _prerequisites: 07000000
+    _costs:
+    - _type: 10
+      _amount: 220
+    - _type: 15
+      _amount: 40
+    _effect: 1.3
+  - _type: 9
+    _phase: 1
+    _prerequisites: 02000000
+    _costs:
+    - _type: 2
+      _amount: 2000
+    - _type: 10
+      _amount: 25
+    - _type: 11
+      _amount: 8
+    _effect: 0
+  - _type: 10
+    _phase: 1
+    _prerequisites: 02000000
+    _costs:
+    - _type: 0
+      _amount: 10000
+    - _type: 10
+      _amount: 30
+    - _type: 11
+      _amount: 8
+    _effect: 0
+  - _type: 11
+    _phase: 0
+    _prerequisites: 05000000
+    _costs:
+    - _type: 0
+      _amount: 3500
+    - _type: 10
+      _amount: 22
+    - _type: 1
+      _amount: 15
+    _effect: 0
+  - _type: 12
+    _phase: 2
+    _prerequisites: 0300000004000000010000000700000015000000
+    _costs:
+    - _type: 0
+      _amount: 1500000
+    - _type: 10
+      _amount: 600
+    - _type: 15
+      _amount: 180
+    - _type: 16
+      _amount: 40
+    _effect: 0
+  - _type: 13
+    _phase: 2
+    _prerequisites: 0c000000
+    _costs:
+    - _type: 10
+      _amount: 800
+    - _type: 15
+      _amount: 250
+    - _type: 16
+      _amount: 80
+    - _type: 17
+      _amount: 4
+    _effect: 0
+  - _type: 14
+    _phase: 0
+    _prerequisites: 01000000
+    _costs:
+    - _type: 0
+      _amount: 400
+    - _type: 10
+      _amount: 3
+    _effect: 0
+  - _type: 15
+    _phase: 0
+    _prerequisites: 06000000
+    _costs:
+    - _type: 10
+      _amount: 18
+    - _type: 4
+      _amount: 4
+    _effect: 1.5
+  - _type: 16
+    _phase: 1
+    _prerequisites: 05000000
+    _costs:
+    - _type: 0
+      _amount: 25000
+    - _type: 10
+      _amount: 50
+    - _type: 11
+      _amount: 15
+    _effect: 1.25
+  - _type: 17
+    _phase: 1
+    _prerequisites: 09000000
+    _costs:
+    - _type: 10
+      _amount: 90
+    - _type: 11
+      _amount: 40
+    - _type: 9
+      _amount: 20
+    _effect: 1.2
+  - _type: 18
+    _phase: 1
+    _prerequisites: 09000000
+    _costs:
+    - _type: 2
+      _amount: 60000
+    - _type: 10
+      _amount: 150
+    - _type: 9
+      _amount: 30
+    _effect: 0
+  - _type: 19
+    _phase: 1
+    _prerequisites: 0a000000
+    _costs:
+    - _type: 10
+      _amount: 400
+    - _type: 12
+      _amount: 10
+    - _type: 11
+      _amount: 30
+    _effect: 0
+  - _type: 20
+    _phase: 1
+    _prerequisites: 0b0000000a00000010000000
+    _costs:
+    - _type: 10
+      _amount: 800
+    - _type: 12
+      _amount: 18
+    - _type: 14
+      _amount: 15
+    _effect: 0
+  - _type: 21
+    _phase: 2
+    _prerequisites: 03000000
+    _costs:
+    - _type: 0
+      _amount: 50000
+    - _type: 10
+      _amount: 80
+    _effect: 0
+  - _type: 22
+    _phase: 2
+    _prerequisites: 1500000009000000
+    _costs:
+    - _type: 10
+      _amount: 260
+    - _type: 15
+      _amount: 60
+    _effect: 0
+  - _type: 23
+    _phase: 2
+    _prerequisites: 04000000
+    _costs:
+    - _type: 2
+      _amount: 2000000
+    - _type: 10
+      _amount: 320
+    - _type: 15
+      _amount: 50
+    _effect: 0
+  - _type: 24
+    _phase: 2
+    _prerequisites: 100000000f00000017000000
+    _costs:
+    - _type: 10
+      _amount: 450
+    - _type: 15
+      _amount: 90
+    - _type: 16
+      _amount: 20
+    _effect: 0
+  _upgrades:
+  - _type: 0
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 2
+      _amount: 40
+    - _type: 0
+      _amount: 30
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 1
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 9
+    _costs:
+    - _type: 2
+      _amount: 5000
+    - _type: 11
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 2
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 0
+      _amount: 60
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 3
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 60
+    - _type: 0
+      _amount: 50
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 4
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 10
+    _costs:
+    - _type: 0
+      _amount: 7000
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.015
+    _penaltyPerLevel: 0.05
+  - _type: 5
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 11
+    _costs:
+    - _type: 0
+      _amount: 400
+    - _type: 5
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0.0005
+  - _type: 6
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 6
+    _costs:
+    - _type: 2
+      _amount: 400
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.15
+    _penaltyPerLevel: 0
+  - _type: 7
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 300
+    - _type: 1
+      _amount: 10
+    _costGrowth: 2
+    _maxLevel: 4
+    _effectPerLevel: 1
+    _penaltyPerLevel: 0.05
+  - _type: 8
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 7
+    _costs:
+    - _type: 2
+      _amount: 500000
+    - _type: 15
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 10
+    _penaltyPerLevel: 0
+  - _type: 9
+    _phase: 0
+    _unlockCondition: 1
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 1
+      _amount: 10
+    - _type: 4
+      _amount: 1
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0
+  - _type: 10
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 13
+    _costs:
+    - _type: 15
+      _amount: 90
+    - _type: 17
+      _amount: 1
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.01
+  - _type: 11
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 100
+    - _type: 1
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 12
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 0
+      _amount: 200
+    - _type: 5
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 13
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 150
+    - _type: 0
+      _amount: 100
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 14
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 0
+      _amount: 200
+    - _type: 5
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 15
+    _phase: 0
+    _unlockCondition: 0
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 0
+      _amount: 150
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 16
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 5
+      _amount: 15
+    - _type: 1
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 17
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 9
+    _costs:
+    - _type: 11
+      _amount: 15
+    - _type: 9
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 18
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 2
+    _costs:
+    - _type: 10
+      _amount: 2
+    - _type: 5
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.2
+    _penaltyPerLevel: 0.05
+  - _type: 19
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 14
+    _costs:
+    - _type: 2
+      _amount: 300
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.05
+    _penaltyPerLevel: 0
+  - _type: 20
+    _phase: 0
+    _unlockCondition: 1
+    _unlockKnowledge: 0
+    _costs:
+    - _type: 2
+      _amount: 300
+    - _type: 4
+      _amount: 2
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 21
+    _phase: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 14
+    _costs:
+    - _type: 5
+      _amount: 15
+    - _type: 1
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.2
+    _penaltyPerLevel: 0
+  - _type: 22
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 16
+    _costs:
+    - _type: 0
+      _amount: 5000
+    - _type: 11
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 23
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 19
+    _costs:
+    - _type: 2
+      _amount: 10000
+    - _type: 12
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 24
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 17
+    _costs:
+    - _type: 2
+      _amount: 20000
+    - _type: 11
+      _amount: 15
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.2
+    _penaltyPerLevel: 0
+  - _type: 25
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 17
+    _costs:
+    - _type: 11
+      _amount: 20
+    - _type: 9
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 26
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 18
+    _costs:
+    - _type: 2
+      _amount: 10000
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 27
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 18
+    _costs:
+    - _type: 13
+      _amount: 30
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.5
+    _penaltyPerLevel: 1
+  - _type: 28
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 16
+    _costs:
+    - _type: 0
+      _amount: 7000
+    - _type: 12
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 29
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 16
+    _costs:
+    - _type: 12
+      _amount: 5
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.25
+  - _type: 30
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 20
+    _costs:
+    - _type: 12
+      _amount: 10
+    - _type: 14
+      _amount: 5
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0.5
+  - _type: 31
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 21
+    _costs:
+    - _type: 2
+      _amount: 200000
+    - _type: 0
+      _amount: 50000
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 32
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 22
+    _costs:
+    - _type: 0
+      _amount: 100000
+    - _type: 15
+      _amount: 30
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0
+  - _type: 33
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 23
+    _costs:
+    - _type: 2
+      _amount: 1000000
+    - _type: 15
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 34
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 23
+    _costs:
+    - _type: 16
+      _amount: 15
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.1
+    _penaltyPerLevel: 0
+  - _type: 35
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 23
+    _costs:
+    - _type: 0
+      _amount: 100000
+    - _type: 16
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.05
+    _penaltyPerLevel: 0.05
+  - _type: 36
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 24
+    _costs:
+    - _type: 16
+      _amount: 10
+    - _type: 15
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 37
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 24
+    _costs:
+    - _type: 17
+      _amount: 1
+    - _type: 16
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 38
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 16
+    _costs:
+    - _type: 0
+      _amount: 10000
+    - _type: 12
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 39
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 17
+    _costs:
+    - _type: 11
+      _amount: 40
+    - _type: 9
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 40
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 18
+    _costs:
+    - _type: 13
+      _amount: 40
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 41
+    _phase: 1
+    _unlockCondition: 2
+    _unlockKnowledge: 19
+    _costs:
+    - _type: 12
+      _amount: 10
+    - _type: 14
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 42
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 21
+    _costs:
+    - _type: 0
+      _amount: 100000
+    - _type: 15
+      _amount: 40
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 43
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 23
+    _costs:
+    - _type: 16
+      _amount: 25
+    - _type: 15
+      _amount: 30
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 44
+    _phase: 2
+    _unlockCondition: 2
+    _unlockKnowledge: 24
+    _costs:
+    - _type: 17
+      _amount: 3
+    - _type: 16
+      _amount: 20
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  _ideaPerPlanningPower: 0.001
+  _marketingPowerPerBonus: 100
+  _buildUnlockTotalCode: 30
+  _caffeineUnlockTotalCode: 1500
+  _caffeinePerKey: 0.1
+  _caffeineMultiplier: 1.5
+  _maxFlow: 100
+  _flowPerKey: 1
+  _flowIdleSeconds: 3
+  _flowDecayPerSecond: 5
+  _maxFlowBonus: 0.2
+  _debtPerCodeLimit: 8
+  _agentDebtMultiplier: 2
+  _codeIncreasePerDebt: 0.01
+  _basePanes: 1
+  _maxPanes: 6
+  _scales:
+  - _scale: 0
+    _requiredCode: 30
+    _buildSeconds: 20
+    _basePackages: 1
+    _knowHow: 0.2
+    _reputationPerQuality: 0.2
+    _requiredFans: 0
+    _requiresQualityAssurance: 0
+  - _scale: 1
+    _requiredCode: 300
+    _buildSeconds: 600
+    _basePackages: 10
+    _knowHow: 5
+    _reputationPerQuality: 3
+    _requiredFans: 15
+    _requiresQualityAssurance: 0
+  - _scale: 2
+    _requiredCode: 20000
+    _buildSeconds: 7200
+    _basePackages: 120
+    _knowHow: 30
+    _reputationPerQuality: 15
+    _requiredFans: 400
+    _requiresQualityAssurance: 0
+  - _scale: 3
+    _requiredCode: 500000
+    _buildSeconds: 28800
+    _basePackages: 1200
+    _knowHow: 100
+    _reputationPerQuality: 50
+    _requiredFans: 50000
+    _requiresQualityAssurance: 1
+  _maxIdeasPerBuild: 10
+  _qualityPerIdea: 0.05
+  _maxAssetsPerBuild: 5
+  _qualityPerAsset: 0.1
+  _codeReductionPerAsset: 0.1
+  _maxModulesPerBuild: 10
+  _timeReductionPerModule: 0.04
+  _debtReductionPerModule: 2
+  _packageBonusPerEngine: 0.03
+  _minQuality: 0.2
+  _moneyPerPackage: 15
+  _fansPerPackage: 4
+  _fanRevenueDivisor: 20
+  _reputationPerBonus: 100
+  _bugSeverities:
+  - _severity: 0
+    _ratio: 0.7
+    _qualityPenalty: 0.01
+    _buildTimePenalty: 0
+    _packageMultiplier: 1
+    _fixAmount: 10
+    _fixCodeKeys: 0
+    _fixRewards: []
+  - _severity: 1
+    _ratio: 0.25
+    _qualityPenalty: 0.03
+    _buildTimePenalty: 0.05
+    _packageMultiplier: 1
+    _fixAmount: 30
+    _fixCodeKeys: 10
+    _fixRewards:
+    - _type: 10
+      _amount: 1
+  - _severity: 2
+    _ratio: 0.05
+    _qualityPenalty: 0
+    _buildTimePenalty: 0
+    _packageMultiplier: 0.5
+    _fixAmount: 80
+    _fixCodeKeys: 0
+    _fixRewards:
+    - _type: 7
+      _amount: 0.05
+    - _type: 10
+      _amount: 3
+  _bugChancePerKey: 0.02
+  _maxBugs: 100
+  _hiddenBugFileChance: 0.02
+  _wontfixIdeaReward: 1
+  _wontfixFanPenalty: 0.02
+  _testCasesPerBug: 1
+  _testCasesPerHallucination: 5
+  _rebootUpgrades:
+  - _type: 0
+    _cost: 2
+    _effect: 5
+  - _type: 1
+    _cost: 2
+    _effect: 8
+  - _type: 2
+    _cost: 3
+    _effect: 0.05
+  _rebootRequiredFans:
+  - 400
+  - 50000
+  - 20000000
+  _baseFragments: 3
+  _fragmentFanGrowth: 3
+  _agentCosts:
+  - _type: 2
+    _amount: 2000000
+  - _type: 16
+    _amount: 10
+  _agentCostGrowth: 1.3
+  _agentUpkeep: 500
+  _baseComputePower: 10
+  _computePowerPerAgent: 10
+  _maxAgentSpeed: 2
+  _agentCodePerSecond: 20
+  _agentReleaseSeconds: 600
+  _agentFixPerSecond: 1
+  _hallucinationChance: 0.15
+  _hallucinationQualityMultiplier: 0.3
