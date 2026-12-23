@@ -61,6 +61,9 @@ public class GameState
     // 직접 타이핑하는 동안 쌓이는 몰입(딥 워크를 배우기 전에는 0)
     public double Flow { get; private set; }
 
+    // 아직 빌드에 들어가지 않은 버그 목록
+    public BugTracker Bugs { get; }
+
     // 보유한 AI Agent 수
     public int AgentCount { get; private set; }
 
@@ -126,9 +129,11 @@ public class GameState
     // 배치된 Agent들이 나눠 쓰는 총 연산력
     public double ComputePower => _balance.BaseComputePower + GetLevelEffect(UpgradeType.Gpu);
 
-    public GameState(BalanceData balance)
+    // random은 버그가 생기는 확률에 쓴다(테스트에서 결과를 고정할 때만 넣음)
+    public GameState(BalanceData balance, Random random = null)
     {
         _balance = balance;
+        Bugs = new BugTracker(balance, random ?? new Random());
 
         // 밸런스 데이터를 종류로 찾을 수 있게 정리
         FillTable(_resources, balance.Resources, item => item.Type);
@@ -325,6 +330,13 @@ public class GameState
         // 버려진 양까지 포함해 기술 부채를 쌓고 타이핑을 기록
         Add(ResourceType.TechnicalDebt, debt);
         RecordKeystroke();
+
+        // 버그는 QA 지식을 배운 뒤부터 생김
+        if (HasKnowledge(KnowledgeType.QualityAssurance))
+        {
+            Bugs.RollTyping();
+        }
+
         return gained;
     }
 
