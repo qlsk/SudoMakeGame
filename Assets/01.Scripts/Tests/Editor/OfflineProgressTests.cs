@@ -73,11 +73,11 @@ public class OfflineProgressTests
         GameScaleBalance indie = _state.Balance.Scales.First(item => item.Scale == GameScale.Indie);
         BuildJob.TryStart(_state, new BuildPlan(_state, indie, default), out BuildJob job);
 
-        // 10분 중 4분만 지나면 이어서 진행
-        OfflineReport report = OfflineProgress.Apply(_state, 240d);
+        // 1분 중 40초만 지나면 이어서 진행
+        OfflineReport report = OfflineProgress.Apply(_state, 40d);
 
         Assert.That(_state.Builds, Has.Count.EqualTo(1));
-        AssertClose(job.ElapsedSeconds, 240d);
+        AssertClose(job.ElapsedSeconds, 40d);
         Assert.That(report.CompletedBuilds, Is.EqualTo(0));
         Assert.That(report.Changes, Is.Empty);
     }

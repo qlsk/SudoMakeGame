@@ -111,7 +111,7 @@ public class BugTests
         CreateBugs(2, 2, 1);
         BuildPlan plan = CreatePlan();
         Assert.That(plan.Quality, Is.EqualTo(1d - 0.02d - 0.06d).Within(Tolerance));
-        Assert.That(plan.Seconds, Is.EqualTo(600d * 1.1d).Within(Tolerance));
+        Assert.That(plan.Seconds, Is.EqualTo(60d * 1.1d).Within(Tolerance));
         Assert.That(plan.BugFactor, Is.EqualTo(0.5d));
 
         // 10 × 0.92 × 0.5 = 4.6

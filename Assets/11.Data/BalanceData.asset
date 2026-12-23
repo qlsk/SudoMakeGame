@@ -1567,7 +1567,7 @@ MonoBehaviour:
   _scales:
   - _scale: 0
     _requiredCode: 30
-    _buildSeconds: 20
+    _buildSeconds: 5
     _basePackages: 1
     _knowHow: 0.2
     _reputationPerQuality: 0.2
@@ -1575,7 +1575,7 @@ MonoBehaviour:
     _requiresQualityAssurance: 0
   - _scale: 1
     _requiredCode: 300
-    _buildSeconds: 600
+    _buildSeconds: 60
     _basePackages: 10
     _knowHow: 5
     _reputationPerQuality: 3

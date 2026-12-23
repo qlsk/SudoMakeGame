@@ -52,10 +52,10 @@ public class BuildTests
     [Test]
     public void Plan_Seconds_UsesUpgradesAndModules()
     {
-        AssertClose(CreatePlan(GameScale.Indie, new BuildMaterials(0, 0, 10)).Seconds, 360d);
+        AssertClose(CreatePlan(GameScale.Indie, new BuildMaterials(0, 0, 10)).Seconds, 36d);
         _state.AddUpgradeLevel(UpgradeType.Cpu);
         _state.AddUpgradeLevel(UpgradeType.StudyGroup);
-        AssertClose(CreatePlan(GameScale.Indie, default).Seconds, 600d * 0.85d * 1.05d);
+        AssertClose(CreatePlan(GameScale.Indie, default).Seconds, 60d * 0.85d * 1.05d);
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class BuildTests
         Assert.That(_session.IsLineInputEnabled, Is.False);
 
         // 끝나기 전에는 보상이 없음
-        Advance(19d);
+        Advance(4d);
         AssertAmount(ResourceType.Package, 0d);
         Advance(1d);
         AssertAmount(ResourceType.Package, 1d);
@@ -137,7 +137,7 @@ public class BuildTests
     {
         _session.Submit("./build");
         _session.Submit("1");
-        Advance(10d);
+        Advance(3d);
         _session.InterruptProgram();
 
         AssertAmount(ResourceType.Code, 400d);
