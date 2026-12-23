@@ -41,7 +41,7 @@ return s.PaneCapacity;
 TerminalPane pane = null;
 foreach (var p in UnityEngine.Object.FindObjectsByType<TerminalPane>(UnityEngine.FindObjectsSortMode.None))
     if (p.IsFocused) pane = p;
-pane.Session.Submit("./format");
+pane.Session.Submit("./bin/format");
 pane.Session.Submit("format");
 return string.Join("\n", pane.Session.ScreenLines);
 ```

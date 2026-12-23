@@ -1,6 +1,6 @@
 # 새 프로그램의 구조
 
-`./이름`으로 실행하는 게임 프로그램을 만들 때 읽는다. 이름이 이미 정해져 있으면 `CLAUDE.md`의 용어 표를 따른다.
+`./bin/이름`으로 실행하는 게임 프로그램을 만들 때 읽는다. 이름이 이미 정해져 있으면 `CLAUDE.md`의 용어 표를 따른다.
 
 ## 파일 구성
 
@@ -21,7 +21,7 @@
 
 1. `Program/ProgramNames.cs`: 실행 파일 이름
 2. `Shell/CommandShell.cs`의 `_programs`: 이름과 프로그램 연결
-3. `Game/ProgramInstaller.cs`의 `Names`: 해금되면 루트에 파일 생성(해금 순서)
+3. `Game/ProgramInstaller.cs`의 `Names`: 해금되면 `bin/`에 파일 생성(해금 순서)
 4. `Game/UnlockRules.cs`의 `IsProgramUnlocked`: 해금 조건
 5. `Editor/DevActions.cs`의 `UnlockProgram`: 개발자 패널의 해금 버튼(없으면 예외가 남)
 6. `GameState`에 상태를 추가했으면 `GameState.Format()`에서 지울지 남길지 정한다. GDD 3.9가 기준이다.
