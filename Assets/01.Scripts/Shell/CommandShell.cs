@@ -89,8 +89,27 @@ public class CommandShell
             return;
         }
 
-        // 없는 명령어 안내
+        // 없는 명령어 안내(이미 생긴 프로그램의 이름이면 실행하는 방법도 알려 줌)
         session.AppendOutput($"bash: <noparse>{name}</noparse>: command not found");
+        if (session.FileSystem.Bin.GetChild(name) != null)
+        {
+            session.ShowNotice($"프로그램은 ./이름 으로 실행하세요: {GetRunPath(session, name)}");
+        }
+    }
+
+    // 지금 폴더에서 프로그램을 실행할 때 입력할 경로를 만든다
+    private static string GetRunPath(TerminalSession session, string name)
+    {
+        VirtualFileSystem fileSystem = session.FileSystem;
+        if (session.CurrentDirectory == fileSystem.Bin)
+        {
+            return $"./{name}";
+        }
+
+        // 루트에서는 ./bin/이름, 다른 폴더에서는 어디서나 통하는 ~/bin/이름
+        return session.CurrentDirectory == fileSystem.Root
+            ? $"./{fileSystem.Bin.Name}/{name}"
+            : $"{fileSystem.GetPath(fileSystem.Bin)}/{name}";
     }
 
     // 명령어를 지금 쓸 수 있는지 확인한다

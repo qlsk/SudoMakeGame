@@ -55,6 +55,31 @@ public class ShellPathTests
         Assert.That(_session.Complete(text, new List<string>()), Is.EqualTo(expected));
     }
 
+    [TestCase("", "./bin/code")]
+    [TestCase("cd bin", "./code")]
+    [TestCase("cd docs", "~/bin/code")]
+    public void NameOnly_TellsPathThatRuns(string move, string expected)
+    {
+        // 실행하지 않고 지금 폴더에서 통하는 경로를 알려 줌
+        _session.Submit(move);
+        _session.Submit("code");
+        Assert.That(_session.IsProgramRunning, Is.False);
+        Assert.That(GetOutput(), Is.EqualTo(
+            $"bash: code: command not found\n프로그램은 ./이름 으로 실행하세요: {expected}"));
+
+        // 알려 준 경로를 그대로 입력하면 실행됨
+        _session.Submit(expected);
+        Assert.That(_session.CurrentProgram, Is.TypeOf<CodeProgram>());
+    }
+
+    [TestCase("format")]
+    [TestCase("nothing")]
+    public void NameOnly_DoesNotRevealLockedProgram(string name)
+    {
+        _session.Submit(name);
+        Assert.That(GetOutput(), Is.EqualTo($"bash: {name}: command not found"));
+    }
+
     [Test]
     public void Logs_AppearAtFirstBuild()
     {
