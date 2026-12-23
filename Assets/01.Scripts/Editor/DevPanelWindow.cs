@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 플레이 중인 게임의 해금, 재화, 지식, 업그레이드, 버그, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
+// 플레이 중인 게임의 해금, 재화, 지식, 업그레이드, 버그, AI, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
 public class DevPanelWindow : EditorWindow
 {
     private const float NameWidth = 150f;
@@ -15,7 +15,7 @@ public class DevPanelWindow : EditorWindow
     private const double SecondsPerMinute = 60d;
     private const double SecondsPerHour = 3600d;
 
-    private static readonly string[] TabNames = { "해금", "재화", "지식", "업그레이드", "버그" };
+    private static readonly string[] TabNames = { "해금", "재화", "지식", "업그레이드", "버그", "AI" };
     private static readonly float[] TimeScales = { 0f, 1f, 5f, 20f, 100f };
     private static readonly double[] AmountPresets = { 1d, 100d, 10000d, 1000000d };
 
@@ -32,6 +32,8 @@ public class DevPanelWindow : EditorWindow
         ProgramNames.Ai,
         ProgramNames.Format,
     };
+
+    private static readonly AgentTask[] AgentTasks = (AgentTask[])Enum.GetValues(typeof(AgentTask));
 
     // 선택한 탭, 스크롤 위치, 재화를 한 번에 바꿀 양
     [SerializeField] private int _tab;
@@ -91,8 +93,11 @@ public class DevPanelWindow : EditorWindow
             case 3:
                 DrawUpgrades();
                 break;
-            default:
+            case 4:
                 DrawBugs();
+                break;
+            default:
+                DrawAgents();
                 break;
         }
     }
@@ -157,7 +162,6 @@ public class DevPanelWindow : EditorWindow
                     isUnlocked ? "해금됨" : "해금", () => _actions.UnlockProgram(program), ButtonWidth, !isUnlocked);
             }
         }
-
     }
 
     // 재화별 현재 양과 한계치, 증감 버튼
@@ -277,6 +281,51 @@ public class DevPanelWindow : EditorWindow
         }
     }
 
+    // Agent 수와 속도, 업무별 배치와 지금 하는 일
+    private void DrawAgents()
+    {
+        AgentTeam agents = _state.Agents;
+        int paneCount = FindSessions().Count;
+        bool hasPaneRoom = paneCount < _state.PaneCapacity;
+        EditorGUILayout.HelpBox(
+            "Agent는 비용 없이 늘어나고 최대 pane 수까지 둘 수 있습니다. 업무를 처음 배치하려면 빈 pane 자리가 필요합니다.",
+            MessageType.None);
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            bool canAdd = agents.Count < agents.MaxCount;
+            EditorGUILayout.LabelField(
+                $"Agent {agents.Count} / {agents.MaxCount}명 (대기 {agents.IdleCount})", GUILayout.Width(ValueWidth));
+            DrawButton("+1", () => _actions.AddAgent(), ButtonWidth, canAdd);
+        }
+
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            EditorGUILayout.LabelField($"pane {paneCount} / {_state.PaneCapacity}개", GUILayout.Width(ValueWidth));
+            DrawButton(
+                "한도 최대로", _actions.RaisePaneCapacity, WideButtonWidth, _state.PaneCapacity < _state.Balance.MaxPanes);
+        }
+
+        // 배치한 만큼 드는 비용과 결과에 영향을 주는 수치
+        string shortage = agents.IsShortOfUpkeep ? " (돈이 부족해 멈춤)" : string.Empty;
+        EditorGUILayout.LabelField($"유지비 초당 {Format(agents.UpkeepPerSecond)}{shortage}");
+        EditorGUILayout.LabelField(
+            $"속도 ×{Format(agents.SpeedMultiplier)}, 할루시네이션 {Format(_state.HallucinationChance * 100d)}%");
+
+        EditorGUILayout.Space();
+        foreach (AgentTask task in AgentTasks)
+        {
+            int count = agents.GetAssigned(task);
+            bool canAssign = agents.IdleCount > 0 && (count > 0 || hasPaneRoom);
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                EditorGUILayout.LabelField($"{AgentText.GetName(task)} {count}명", GUILayout.Width(NameWidth));
+                DrawButton("-", () => agents.TryAssign(task, count - 1), ButtonWidth, count > 0);
+                DrawButton("+", () => agents.TryAssign(task, count + 1), ButtonWidth, canAssign);
+                EditorGUILayout.LabelField(count > 0 ? AgentText.GetActivity(_state, task) : string.Empty);
+            }
+        }
+    }
+
     // 버튼을 그리고 누르면 동작을 실행한다
     private void DrawButton(string label, Action action, float width, bool isEnabled = true)
     {
@@ -317,13 +366,19 @@ public class DevPanelWindow : EditorWindow
     // 열려 있는 모든 pane의 프로그램까지 시간을 흐르게 한다
     private void SkipTime(double seconds)
     {
+        _actions.SkipTime(seconds, FindSessions());
+    }
+
+    // 열려 있는 모든 pane의 세션을 모은다
+    private static List<TerminalSession> FindSessions()
+    {
         List<TerminalSession> sessions = new();
         foreach (TerminalPane pane in FindObjectsByType<TerminalPane>(FindObjectsSortMode.None))
         {
             sessions.Add(pane.Session);
         }
 
-        _actions.SkipTime(seconds, sessions);
+        return sessions;
     }
 
     // 씬을 다시 불러와 게임 상태와 터미널을 처음으로 되돌린다

@@ -130,6 +130,45 @@ public class DevActions
         }
     }
 
+    // 터미널 지식을 배우고 RAM을 최대로 올려 pane과 Agent의 한도를 늘린다
+    public void RaisePaneCapacity()
+    {
+        Learn(KnowledgeType.Terminal);
+        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+        {
+            if (upgrade.Type == UpgradeType.Ram)
+            {
+                AddLevels(upgrade, upgrade.MaxLevel);
+            }
+        }
+    }
+
+    // 가진 재화를 쓰지 않고 Agent를 1명 늘린다(최대 수면 false)
+    public bool AddAgent()
+    {
+        if (_state.Agents.Count >= _state.Agents.MaxCount)
+        {
+            return false;
+        }
+
+        // 모자란 비용만 잠시 채우고, 산 뒤에는 원래 가진 몫을 돌려줌
+        List<ResourceAmount> refunds = new();
+        foreach (ResourceAmount cost in _state.Agents.GetCosts())
+        {
+            double owned = _state.GetAmount(cost.Type);
+            _state.Add(cost.Type, Math.Max(0d, cost.Amount - owned));
+            refunds.Add(new ResourceAmount(cost.Type, Math.Min(owned, cost.Amount)));
+        }
+
+        bool isBought = _state.Agents.TryBuy();
+        if (isBought)
+        {
+            _state.Refund(refunds);
+        }
+
+        return isBought;
+    }
+
     // 원하는 심각도의 버그를 하나 만든다(최대 개수면 null)
     public Bug CreateBug(BugSeverity severity)
     {

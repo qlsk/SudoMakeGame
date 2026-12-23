@@ -91,6 +91,26 @@ public class DevActionsTests
     }
 
     [Test]
+    public void AddAgent_KeepsOwnedResourcesUntilMaxCount()
+    {
+        _actions.RaisePaneCapacity();
+        Assert.That(_state.PaneCapacity, Is.EqualTo(_state.Balance.MaxPanes));
+
+        // 비용보다 적게 가진 재화와 많이 가진 재화 모두 그대로 남아야 함
+        _state.Add(ResourceType.Money, 1e9);
+        _state.Add(ResourceType.Research, 3d);
+        for (int i = 0; i < _state.Balance.MaxPanes; i++)
+        {
+            Assert.That(_actions.AddAgent(), Is.True);
+        }
+
+        Assert.That(_actions.AddAgent(), Is.False);
+        Assert.That(_state.Agents.Count, Is.EqualTo(_state.Balance.MaxPanes));
+        Assert.That(_state.GetAmount(ResourceType.Money), Is.EqualTo(1e9).Within(Tolerance));
+        Assert.That(_state.GetAmount(ResourceType.Research), Is.EqualTo(3d).Within(Tolerance));
+    }
+
+    [Test]
     public void CreateBug_MakesOnlyRequestedSeverityUntilFull()
     {
         for (int i = 0; i < _state.Balance.MaxBugs; i++)
@@ -118,10 +138,16 @@ public class DevActionsTests
     }
 
     [Test]
-    public void SkipTime_RedrawsOpenProgramsOnce()
+    public void SkipTime_RedrawsOpenProgramsAtMostOnce()
     {
-        // 열어 두면 0.2초마다 화면을 다시 그리는 프로그램들
-        IProgram[] programs = { new StatsProgram(_state), new LearnProgram(_state), new UpgradeProgram(_state) };
+        // 열어 두면 0.2초마다 화면을 다시 그리는 프로그램들(ai는 달라진 내용이 있을 때만)
+        IProgram[] programs =
+        {
+            new StatsProgram(_state),
+            new LearnProgram(_state),
+            new UpgradeProgram(_state),
+            new AiProgram(_state, () => true),
+        };
         foreach (IProgram program in programs)
         {
             TerminalSession session = CreateSession(program);
@@ -130,7 +156,7 @@ public class DevActionsTests
 
             _actions.SkipTime(8d * 3600d, new[] { session });
 
-            Assert.That(redrawCount, Is.EqualTo(1), program.GetType().Name);
+            Assert.That(redrawCount, Is.LessThanOrEqualTo(1), program.GetType().Name);
         }
     }
 
