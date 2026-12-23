@@ -1551,7 +1551,6 @@ MonoBehaviour:
     _penaltyPerLevel: 0
   _ideaPerPlanningPower: 0.001
   _marketingPowerPerBonus: 100
-  _buildUnlockTotalCode: 30
   _caffeinePerKey: 0.1
   _caffeineMultiplier: 1.5
   _maxFlow: 100

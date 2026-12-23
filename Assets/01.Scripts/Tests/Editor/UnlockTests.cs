@@ -41,15 +41,16 @@ public class UnlockTests
     }
 
     [Test]
-    public void StatsAndBuild_AppearWithTotalCode()
+    public void Build_AppearsAfterRunningStats()
     {
+        // 코드를 얻으면 stats만 생기고, 코드가 많아도 build는 생기지 않음
         _state.WriteCode();
         AssertInstalled(ProgramNames.Stats, true);
+        _state.Add(ResourceType.Code, 100d);
         AssertInstalled(ProgramNames.Build, false);
 
-        _state.Add(ResourceType.Code, 28d);
-        AssertInstalled(ProgramNames.Build, false);
-        _state.Add(ResourceType.Code, 1d);
+        // stats를 한 번 실행하면 생김
+        _session.Submit("./stats");
         AssertInstalled(ProgramNames.Build, true);
     }
 
@@ -93,6 +94,7 @@ public class UnlockTests
         // 모든 프로그램과 build.log가 있는 상태에서 포맷
         _state.MarkReadmeRead();
         _state.Add(ResourceType.Code, 30d);
+        _state.MarkStatsRun();
         _state.RecordBuild();
         _state.RecordRelease();
         _state.AddKnowledge(KnowledgeType.QualityAssurance);
@@ -112,8 +114,10 @@ public class UnlockTests
             AssertInstalled(name, false);
         }
 
-        // 조건을 다시 채우면 돌아옴
+        // 코드만으로는 돌아오지 않고, stats를 다시 실행하면 돌아옴
         _state.Add(ResourceType.Code, 30d);
+        AssertInstalled(ProgramNames.Build, false);
+        _session.Submit("./stats");
         AssertInstalled(ProgramNames.Build, true);
     }
 

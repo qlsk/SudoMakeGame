@@ -53,6 +53,9 @@ public class GameState
     // README.txt를 읽었는지 여부(code의 해금 조건)
     public bool HasReadReadme { get; private set; }
 
+    // 마지막으로 포맷한 뒤 stats를 실행했는지 여부(build의 해금 조건)
+    public bool HasRunStats { get; private set; }
+
     // 빌드로 쌓였지만 다음 배포 때 받을 평판(품질이 낮으면 음수)
     public double PendingReputation { get; private set; }
 
@@ -355,6 +358,12 @@ public class GameState
         HasReadReadme = true;
     }
 
+    // stats를 실행했다고 기록한다
+    public void MarkStatsRun()
+    {
+        HasRunStats = true;
+    }
+
     // 포맷해서 배운 지식, 권한 조각, 포맷 업그레이드만 남기고 처음으로 되돌린다(조건은 부르는 쪽에서 확인)
     public void Format()
     {
@@ -372,6 +381,7 @@ public class GameState
         // 지난 기록을 지움
         PendingReputation = 0d;
         TotalCode = 0d;
+        HasRunStats = false;
         Flow = 0d;
         _idleSeconds = 0d;
         BuildCount = 0;
@@ -388,6 +398,7 @@ public class GameState
         SaveData data = new()
         {
             HasReadReadme = HasReadReadme,
+            HasRunStats = HasRunStats,
             Knowledge = new List<KnowledgeType>(_learnedKnowledge),
             UpgradeLevels = new Dictionary<UpgradeType, int>(_upgradeLevels),
             FormatUpgrades = new List<FormatUpgradeType>(_ownedFormatUpgrades),
@@ -421,6 +432,9 @@ public class GameState
         HasReadReadme = data.HasReadReadme;
         PendingReputation = data.PendingReputation;
         TotalCode = data.TotalCode;
+
+        // 기록이 없던 예전 저장은 코드를 얻었거나 빌드했으면 stats를 실행한 것으로 봄
+        HasRunStats = data.HasRunStats ?? (data.TotalCode > 0d || data.BuildCount > 0 || data.FormatCount > 0);
         BuildCount = data.BuildCount;
         ReleaseCount = data.ReleaseCount;
         FormatCount = data.FormatCount;

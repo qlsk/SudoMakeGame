@@ -16,6 +16,9 @@ public class SaveData
     // README.txt를 읽었는지 여부
     public bool HasReadReadme { get; set; }
 
+    // 마지막으로 포맷한 뒤 stats를 실행했는지 여부(기록이 없던 예전 저장이면 null)
+    public bool? HasRunStats { get; set; }
+
     // 재화와 능력치의 현재 양
     public Dictionary<ResourceType, double> Amounts { get; set; } = new();
 

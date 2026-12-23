@@ -256,6 +256,23 @@ public class SaveDataTests
         Assert.That(SaveJson.Deserialize("{\"version\":1}").SavedAt, Is.Null);
     }
 
+    [Test]
+    public void HasRunStats_SurvivesSaveAndOldSaveGuessesFromProgress()
+    {
+        // 실행한 기록은 저장되고 포맷하면 지워짐
+        _state.MarkStatsRun();
+        Assert.That(SaveAndRestore().HasRunStats, Is.True);
+        _state.Format();
+        Assert.That(SaveAndRestore().HasRunStats, Is.False);
+
+        // 기록이 없던 예전 저장은 코드를 얻은 적이 있으면 실행한 것으로 봄
+        GameState restored = new(_balance);
+        restored.Restore(SaveJson.Deserialize("{\"version\":1}"));
+        Assert.That(restored.HasRunStats, Is.False);
+        restored.Restore(SaveJson.Deserialize("{\"version\":1,\"totalCode\":40}"));
+        Assert.That(restored.HasRunStats, Is.True);
+    }
+
     private void StartMiniBuild(out BuildJob job)
     {
         GameScaleBalance scale = _balance.Scales[0];

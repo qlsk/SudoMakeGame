@@ -22,7 +22,7 @@ public class UnlockRules
         {
             ProgramNames.Code => _state.HasReadReadme,
             ProgramNames.Stats => _state.TotalCode > 0d || _state.FormatCount > 0,
-            ProgramNames.Build => _state.TotalCode >= _state.Balance.BuildUnlockTotalCode,
+            ProgramNames.Build => _state.HasRunStats,
             ProgramNames.Release => _state.BuildCount > 0,
             ProgramNames.Learn or ProgramNames.Upgrade => _state.ReleaseCount > 0,
             ProgramNames.Debug => _state.HasKnowledge(KnowledgeType.QualityAssurance),

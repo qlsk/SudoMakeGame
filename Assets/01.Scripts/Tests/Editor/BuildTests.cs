@@ -15,9 +15,10 @@ public class BuildTests
     [SetUp]
     public void SetUp()
     {
-        // 누적 코드 30을 넘겨 build가 열린 상태에서 시작
+        // stats를 실행해 build가 열린 상태에서 시작
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         _state.Add(ResourceType.Code, 400d);
+        _state.MarkStatsRun();
         _fileSystem = new VirtualFileSystem();
         _session = new TerminalSession(new CommandShell(_state), _fileSystem);
         new ProgramInstaller(_state, _fileSystem).Update();

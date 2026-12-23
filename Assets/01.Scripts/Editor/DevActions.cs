@@ -74,7 +74,7 @@ public class DevActions
                 RaiseTotalCode(1d);
                 break;
             case ProgramNames.Build:
-                RaiseTotalCode(_state.Balance.BuildUnlockTotalCode);
+                _state.MarkStatsRun();
                 break;
             case ProgramNames.Release:
                 _state.RecordBuild();

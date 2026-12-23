@@ -177,6 +177,7 @@ public class BugTests
         _state.Add(ResourceType.Code, 30d);
         VirtualFileSystem fileSystem = new();
         TerminalSession session = new(new CommandShell(_state), fileSystem);
+        _state.MarkStatsRun();
         new ProgramInstaller(_state, fileSystem).Update();
         session.Submit("./build");
         Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("남은 버그 치명 1"));

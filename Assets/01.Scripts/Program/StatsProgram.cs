@@ -9,6 +9,7 @@ public class StatsProgram : IProgram
 
     private const string StatusText = "stats";
 
+    private readonly GameState _state;
     private readonly StatsScreen _screen;
 
     // 화면 줄을 만들 때 재사용하는 목록
@@ -21,11 +22,15 @@ public class StatsProgram : IProgram
 
     public StatsProgram(GameState state)
     {
+        _state = state;
         _screen = new StatsScreen(state);
     }
 
     public void Start(TerminalSession session)
     {
+        // 처음 실행하면 build가 열림
+        _state.MarkStatsRun();
+
         // 첫 화면과 상태 줄 표시
         _session = session;
         _session.SetStatus(StatusText);

@@ -24,10 +24,6 @@ public class BalanceData : ScriptableObject
     // 홍보 배율이 1 늘어나는 데 필요한 홍보력
     [SerializeField] private double _marketingPowerPerBonus;
 
-    [Header("해금")]
-    // build가 열리는 누적 코드
-    [SerializeField] private double _buildUnlockTotalCode;
-
     [Header("카페인")]
     // 키당 카페인 소모
     [SerializeField] private double _caffeinePerKey;
@@ -195,7 +191,6 @@ public class BalanceData : ScriptableObject
     public IReadOnlyList<UpgradeBalance> Upgrades => _upgrades;
     public double IdeaPerPlanningPower => _ideaPerPlanningPower;
     public double MarketingPowerPerBonus => _marketingPowerPerBonus;
-    public double BuildUnlockTotalCode => _buildUnlockTotalCode;
     public double CaffeinePerKey => _caffeinePerKey;
     public double CaffeineMultiplier => _caffeineMultiplier;
     public double MaxFlow => _maxFlow;
