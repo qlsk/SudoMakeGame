@@ -18,6 +18,9 @@ public class GameState
     // 포맷으로 상태를 초기화한 뒤 알림
     public event Action Formatted;
 
+    // 구매, 배포, 포맷처럼 바로 저장해야 하는 일이 생겼을 때 알림
+    public event Action CheckpointReached;
+
     // 종류로 밸런스 수치를 찾는 표
     private readonly BalanceData _balance;
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
@@ -296,6 +299,7 @@ public class GameState
     public void AddKnowledge(KnowledgeType type)
     {
         _learnedKnowledge.Add(type);
+        MarkCheckpoint();
     }
 
     public int GetUpgradeLevel(UpgradeType type)
@@ -313,6 +317,8 @@ public class GameState
         {
             UpdateLimitState(resource.Type);
         }
+
+        MarkCheckpoint();
     }
 
     public bool HasFormatUpgrade(FormatUpgradeType type)
@@ -324,6 +330,13 @@ public class GameState
     public void AddFormatUpgrade(FormatUpgradeType type)
     {
         _ownedFormatUpgrades.Add(type);
+        MarkCheckpoint();
+    }
+
+    // 바로 저장해야 하는 일이 생겼다고 알린다
+    public void MarkCheckpoint()
+    {
+        CheckpointReached?.Invoke();
     }
 
     // README.txt를 읽었다고 기록한다
@@ -356,6 +369,7 @@ public class GameState
 
         FormatCount++;
         Formatted?.Invoke();
+        MarkCheckpoint();
     }
 
     // 저장할 진행을 담아 돌려준다(몰입은 타이핑하는 동안만 유지되므로 저장하지 않음)
@@ -458,6 +472,7 @@ public class GameState
     public void RecordRelease()
     {
         ReleaseCount++;
+        MarkCheckpoint();
     }
 
     // 키 1번만큼 코드를 쓰고 실제로 늘어난 코드를 돌려준다(카페인, 몰입, 기술 부채도 함께 바뀜)

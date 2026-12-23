@@ -70,6 +70,7 @@ public class AgentTeam
         }
 
         Count++;
+        _state.MarkCheckpoint();
         return true;
     }
 
