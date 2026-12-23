@@ -225,6 +225,15 @@ public class GameState
         PendingReputation += amount;
     }
 
+    // 출시 대기 평판을 모두 받는다(깎이는 평판과 합쳐 한 번에 적용하고 0 아래로는 내려가지 않음)
+    public void ReceivePendingReputation(double penalty)
+    {
+        double gain = Math.Max(0d, PendingReputation);
+        double drain = Math.Max(0d, -PendingReputation) + penalty;
+        PendingReputation = 0d;
+        ApplyChange(ResourceType.Reputation, gain, drain);
+    }
+
     // 기술 부채를 갚는다(0 아래로는 내려가지 않음)
     public void PayTechnicalDebt(double amount)
     {
