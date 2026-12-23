@@ -63,6 +63,10 @@ public class GameState
     // 지금까지 포맷한 횟수
     public int FormatCount { get; private set; }
 
+    // 엔딩 통계: 처음부터 직접 타이핑한 키 수와 배포 횟수(포맷해도 남음)
+    public long TotalKeystrokes { get; private set; }
+    public int TotalReleases { get; private set; }
+
     // 마지막으로 포맷한 뒤 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
     public double TotalCode { get; private set; }
 
@@ -392,6 +396,8 @@ public class GameState
             BuildCount = BuildCount,
             ReleaseCount = ReleaseCount,
             FormatCount = FormatCount,
+            TotalKeystrokes = TotalKeystrokes,
+            TotalReleases = TotalReleases,
             Bugs = Bugs.Capture(),
             Builds = _builds.ConvertAll(job => job.Capture()),
             Agents = Agents.Capture(),
@@ -418,6 +424,8 @@ public class GameState
         BuildCount = data.BuildCount;
         ReleaseCount = data.ReleaseCount;
         FormatCount = data.FormatCount;
+        TotalKeystrokes = data.TotalKeystrokes;
+        TotalReleases = data.TotalReleases;
         Flow = 0d;
         _idleSeconds = 0d;
 
@@ -484,6 +492,7 @@ public class GameState
     public void RecordRelease()
     {
         ReleaseCount++;
+        TotalReleases++;
         MarkCheckpoint();
     }
 
@@ -511,6 +520,7 @@ public class GameState
     // 키 1번만큼 카페인을 줄이고 몰입을 채운다(code와 debug가 함께 씀)
     public void RecordKeystroke()
     {
+        TotalKeystrokes++;
         ApplyChange(ResourceType.Caffeine, 0d, CaffeinePerKey);
 
         // 몰입은 딥 워크를 배운 뒤에만 참

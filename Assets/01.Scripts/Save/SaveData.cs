@@ -27,6 +27,10 @@ public class SaveData
     public int ReleaseCount { get; set; }
     public int FormatCount { get; set; }
 
+    // 엔딩 통계(포맷해도 남는 총 타이핑과 배포 횟수)
+    public long TotalKeystrokes { get; set; }
+    public int TotalReleases { get; set; }
+
     // 버그 목록, 진행 중인 빌드, AI Agent
     public BugListSaveData Bugs { get; set; } = new();
     public List<BuildSaveData> Builds { get; set; } = new();
