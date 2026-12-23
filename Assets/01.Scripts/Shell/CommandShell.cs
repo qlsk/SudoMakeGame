@@ -42,6 +42,9 @@ public class CommandShell
         Register(new UnzipCommand(state), () => state.HasFormatUpgrade(FormatUpgradeType.Unzip));
         Register(new GrepCommand(), () => state.HasFormatUpgrade(FormatUpgradeType.Grep));
 
+        // 최종 명령어는 처음부터 쓸 수 있고 암호를 맞혀야 엔딩
+        Register(new SudoCommand(state));
+
         // 게임 프로그램 등록(실행할 때마다 새로 만듦)
         _programs.Add(ProgramNames.Code, () => new CodeProgram(state));
         _programs.Add(ProgramNames.Stats, () => new StatsProgram(state));

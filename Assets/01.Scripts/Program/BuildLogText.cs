@@ -75,11 +75,16 @@ public static class BuildLogText
     // index번째 컴파일 줄을 만든다(마지막 줄은 링크)
     public static string GetLine(GameScale scale, int index)
     {
-        int lineCount = GetLineCount(scale);
+        return GetLine(GetTarget(scale), GetLineCount(scale), index);
+    }
+
+    // lineCount줄짜리 로그의 index번째 컴파일 줄을 만든다(마지막 줄은 target 링크)
+    public static string GetLine(string target, int lineCount, int index)
+    {
         int percent = (index + 1) * 100 / lineCount;
         if (index == lineCount - 1)
         {
-            return $"[{percent,3}%] LD  {GetTarget(scale)}";
+            return $"[{percent,3}%] LD  {target}";
         }
 
         // 폴더를 먼저 돌고, 조합을 다 쓰면 번호를 붙임
