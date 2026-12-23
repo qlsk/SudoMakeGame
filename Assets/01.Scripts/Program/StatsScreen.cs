@@ -30,7 +30,7 @@ public class StatsScreen
     // 시간당 이 값보다 적게 바뀌면 변화가 없는 것으로 보고 비움(0.0으로 보이는 크기)
     private const double MinRatePerHour = 0.05;
 
-    // 소수 오차로 0.3이 0.2로 내려가 보이지 않게 하는 허용치
+    // 소수 오차로 막대나 단위가 달라지지 않게 하는 허용치
     private const double DisplayTolerance = 1e-6;
 
     private const string GoodColor = "#3FB950";
@@ -96,9 +96,9 @@ public class StatsScreen
     private void AddSummary()
     {
         string boot = $"부팅 #{_state.RebootCount + 1}";
-        string code = $"누적 코드 {FormatNumber(_state.TotalCode, 0)}";
+        string code = $"누적 코드 {TerminalFormat.Number(_state.TotalCode, 0)}";
         string fans = _rules.IsResourceUnlocked(ResourceType.Fans)
-            ? $"누적 팬 {FormatNumber(_state.GetAmount(ResourceType.Fans), 0)}"
+            ? $"누적 팬 {TerminalFormat.Number(_state.GetAmount(ResourceType.Fans), 0)}"
             : string.Empty;
 
         // 좁으면 항목마다 한 줄씩, 넓으면 한 줄에 모두 표시
@@ -175,7 +175,7 @@ public class StatsScreen
 
         if (hasGpu)
         {
-            AddDevice("GPU", FormatLevel(UpgradeType.Gpu), $"연산력 {FormatNumber(_state.ComputePower, 0)}");
+            AddDevice("GPU", FormatLevel(UpgradeType.Gpu), $"연산력 {TerminalFormat.Number(_state.ComputePower, 0)}");
         }
 
         if (hasAi)
@@ -201,7 +201,7 @@ public class StatsScreen
     // 이름, 막대, 값, 오른쪽 정보가 있는 줄을 넣는다(한계치가 없으면 막대도 없음)
     private void AddValue(string label, double amount, double limit, int decimals, string info)
     {
-        string value = FormatNumber(amount, decimals);
+        string value = TerminalFormat.Number(amount, decimals);
         if (_isCompact)
         {
             AddCompact(label, value, info);
@@ -212,7 +212,7 @@ public class StatsScreen
         if (!double.IsPositiveInfinity(limit))
         {
             bar = BuildBar(amount / limit);
-            value = $"{value} / {FormatNumber(limit, decimals > 1 ? decimals : 0)}";
+            value = $"{value} / {TerminalFormat.Number(limit, decimals > 1 ? decimals : 0)}";
         }
 
         AddFramed(
@@ -289,9 +289,9 @@ public class StatsScreen
         switch (type)
         {
             case ResourceType.Reputation:
-                return $"팬 획득 +{FormatNumber(amount / _state.Balance.ReputationPerBonus * 100d, 0)}%";
+                return $"팬 획득 +{TerminalFormat.Number(amount / _state.Balance.ReputationPerBonus * 100d, 0)}%";
             case ResourceType.Engine:
-                return $"생산 개수 +{FormatNumber(amount * _state.Balance.PackageBonusPerEngine * 100d, 0)}%";
+                return $"생산 개수 +{TerminalFormat.Number(amount * _state.Balance.PackageBonusPerEngine * 100d, 0)}%";
         }
 
         // 기술 부채는 쌓일수록 나쁘므로 색을 반대로 씀
@@ -325,14 +325,6 @@ public class StatsScreen
         return Math.Abs(rate) >= MinRatePerSecond - DisplayTolerance
             ? string.Format(CultureInfo.InvariantCulture, "{0:+#,0.0;-#,0.0}/초", rate)
             : string.Format(CultureInfo.InvariantCulture, "{0:+#,0.0;-#,0.0}/시간", rate * SecondsPerHour);
-    }
-
-    // 가진 것보다 많아 보이지 않도록 소수점 아래를 버리고 천 단위로 끊어 표시한다
-    private static string FormatNumber(double value, int decimals)
-    {
-        double scale = Math.Pow(10d, decimals);
-        double floored = Math.Floor(value * scale + DisplayTolerance) / scale;
-        return floored.ToString($"N{decimals}", CultureInfo.InvariantCulture);
     }
 
     // 찬 비율만큼 #으로 채운 막대를 만든다
