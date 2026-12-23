@@ -8,8 +8,7 @@ public class UnlockRules
     // reboot는 첫 재부팅 조건을 채우면 나타나고, 한 번 재부팅한 뒤에는 항상 남음
     private bool IsRebootUnlocked =>
         _state.RebootCount > 0
-        || (_state.GetAmount(ResourceType.Fans) >= _state.Balance.RebootRequiredFans[0]
-            && HasAllKnowledge(GamePhase.Early));
+        || _state.GetAmount(ResourceType.Fans) >= _state.Balance.RebootRequiredFans[0];
 
     public UnlockRules(GameState state)
     {
@@ -60,19 +59,5 @@ public class UnlockRules
             ResourceType.PermissionFragment => IsRebootUnlocked,
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "해금 조건이 없는 재화입니다."),
         };
-    }
-
-    // 한 단계의 지식을 모두 배웠는지 확인한다
-    private bool HasAllKnowledge(GamePhase phase)
-    {
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            if (knowledge.Phase == phase && !_state.HasKnowledge(knowledge.Type))
-            {
-                return false;
-            }
-        }
-
-        return true;
     }
 }

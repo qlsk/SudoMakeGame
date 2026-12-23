@@ -344,7 +344,6 @@ MonoBehaviour:
     _stopsWithoutDrain: 1
   _knowledge:
   - _type: 0
-    _phase: 0
     _prerequisites: 
     _costs:
     - _type: 0
@@ -353,7 +352,6 @@ MonoBehaviour:
       _amount: 10
     _effect: 1
   - _type: 1
-    _phase: 0
     _prerequisites: 
     _costs:
     - _type: 0
@@ -362,14 +360,12 @@ MonoBehaviour:
       _amount: 50
     _effect: 2
   - _type: 2
-    _phase: 0
     _prerequisites: 
     _costs:
     - _type: 0
       _amount: 300
     _effect: 0
   - _type: 3
-    _phase: 0
     _prerequisites: 
     _costs:
     - _type: 0
@@ -378,7 +374,6 @@ MonoBehaviour:
       _amount: 5
     _effect: 0.85
   - _type: 4
-    _phase: 0
     _prerequisites: 03000000
     _costs:
     - _type: 0
@@ -389,7 +384,6 @@ MonoBehaviour:
       _amount: 0.3
     _effect: 1.5
   - _type: 5
-    _phase: 0
     _prerequisites: 03000000
     _costs:
     - _type: 10
@@ -400,7 +394,6 @@ MonoBehaviour:
       _amount: 8
     _effect: 2
   - _type: 6
-    _phase: 0
     _prerequisites: 03000000
     _costs:
     - _type: 2
@@ -409,7 +402,6 @@ MonoBehaviour:
       _amount: 14
     _effect: 0
   - _type: 7
-    _phase: 2
     _prerequisites: 06000000
     _costs:
     - _type: 0
@@ -420,7 +412,6 @@ MonoBehaviour:
       _amount: 130
     _effect: 0
   - _type: 8
-    _phase: 2
     _prerequisites: 07000000
     _costs:
     - _type: 10
@@ -429,7 +420,6 @@ MonoBehaviour:
       _amount: 40
     _effect: 1.3
   - _type: 9
-    _phase: 1
     _prerequisites: 02000000
     _costs:
     - _type: 2
@@ -440,7 +430,6 @@ MonoBehaviour:
       _amount: 8
     _effect: 0
   - _type: 10
-    _phase: 1
     _prerequisites: 02000000
     _costs:
     - _type: 0
@@ -451,7 +440,6 @@ MonoBehaviour:
       _amount: 8
     _effect: 0
   - _type: 11
-    _phase: 0
     _prerequisites: 05000000
     _costs:
     - _type: 0
@@ -462,7 +450,6 @@ MonoBehaviour:
       _amount: 15
     _effect: 0
   - _type: 12
-    _phase: 2
     _prerequisites: 0300000004000000010000000700000015000000
     _costs:
     - _type: 0
@@ -475,7 +462,6 @@ MonoBehaviour:
       _amount: 40
     _effect: 0
   - _type: 13
-    _phase: 2
     _prerequisites: 0c000000
     _costs:
     - _type: 10
@@ -488,7 +474,6 @@ MonoBehaviour:
       _amount: 4
     _effect: 0
   - _type: 14
-    _phase: 0
     _prerequisites: 01000000
     _costs:
     - _type: 0
@@ -497,7 +482,6 @@ MonoBehaviour:
       _amount: 3
     _effect: 0
   - _type: 15
-    _phase: 0
     _prerequisites: 06000000
     _costs:
     - _type: 10
@@ -506,7 +490,6 @@ MonoBehaviour:
       _amount: 4
     _effect: 1.5
   - _type: 16
-    _phase: 1
     _prerequisites: 05000000
     _costs:
     - _type: 0
@@ -517,7 +500,6 @@ MonoBehaviour:
       _amount: 15
     _effect: 1.25
   - _type: 17
-    _phase: 1
     _prerequisites: 09000000
     _costs:
     - _type: 10
@@ -528,7 +510,6 @@ MonoBehaviour:
       _amount: 20
     _effect: 1.2
   - _type: 18
-    _phase: 1
     _prerequisites: 09000000
     _costs:
     - _type: 2
@@ -539,7 +520,6 @@ MonoBehaviour:
       _amount: 30
     _effect: 0
   - _type: 19
-    _phase: 1
     _prerequisites: 0a000000
     _costs:
     - _type: 10
@@ -550,7 +530,6 @@ MonoBehaviour:
       _amount: 30
     _effect: 0
   - _type: 20
-    _phase: 1
     _prerequisites: 0b0000000a00000010000000
     _costs:
     - _type: 10
@@ -561,7 +540,6 @@ MonoBehaviour:
       _amount: 15
     _effect: 0
   - _type: 21
-    _phase: 2
     _prerequisites: 03000000
     _costs:
     - _type: 0
@@ -570,7 +548,6 @@ MonoBehaviour:
       _amount: 80
     _effect: 0
   - _type: 22
-    _phase: 2
     _prerequisites: 1500000009000000
     _costs:
     - _type: 10
@@ -579,7 +556,6 @@ MonoBehaviour:
       _amount: 60
     _effect: 0
   - _type: 23
-    _phase: 2
     _prerequisites: 04000000
     _costs:
     - _type: 2
@@ -590,7 +566,6 @@ MonoBehaviour:
       _amount: 50
     _effect: 0
   - _type: 24
-    _phase: 2
     _prerequisites: 100000000f00000017000000
     _costs:
     - _type: 10
@@ -602,7 +577,6 @@ MonoBehaviour:
     _effect: 0
   _upgrades:
   - _type: 0
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -615,7 +589,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 1
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 9
     _costs:
@@ -628,7 +601,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 2
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -639,7 +611,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 3
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -652,7 +623,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 4
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 10
     _costs:
@@ -665,7 +635,6 @@ MonoBehaviour:
     _effectPerLevel: 0.015
     _penaltyPerLevel: 0.05
   - _type: 5
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 11
     _costs:
@@ -678,7 +647,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0.0005
   - _type: 6
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 6
     _costs:
@@ -691,7 +659,6 @@ MonoBehaviour:
     _effectPerLevel: 0.15
     _penaltyPerLevel: 0
   - _type: 7
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 0
     _costs:
@@ -704,7 +671,6 @@ MonoBehaviour:
     _effectPerLevel: 1
     _penaltyPerLevel: 0.05
   - _type: 8
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 7
     _costs:
@@ -717,7 +683,6 @@ MonoBehaviour:
     _effectPerLevel: 10
     _penaltyPerLevel: 0
   - _type: 9
-    _phase: 0
     _unlockCondition: 1
     _unlockKnowledge: 0
     _costs:
@@ -730,7 +695,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0
   - _type: 10
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 13
     _costs:
@@ -743,7 +707,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0.01
   - _type: 11
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -756,7 +719,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 12
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -769,7 +731,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 13
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -782,7 +743,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 14
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -795,7 +755,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 15
-    _phase: 0
     _unlockCondition: 0
     _unlockKnowledge: 0
     _costs:
@@ -808,7 +767,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 16
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -821,7 +779,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 17
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 9
     _costs:
@@ -834,7 +791,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 18
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 2
     _costs:
@@ -847,7 +803,6 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0.05
   - _type: 19
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 14
     _costs:
@@ -860,7 +815,6 @@ MonoBehaviour:
     _effectPerLevel: 0.05
     _penaltyPerLevel: 0
   - _type: 20
-    _phase: 0
     _unlockCondition: 1
     _unlockKnowledge: 0
     _costs:
@@ -873,7 +827,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 21
-    _phase: 0
     _unlockCondition: 2
     _unlockKnowledge: 14
     _costs:
@@ -886,7 +839,6 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0
   - _type: 22
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
@@ -899,7 +851,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 23
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 19
     _costs:
@@ -912,7 +863,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 24
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 17
     _costs:
@@ -925,7 +875,6 @@ MonoBehaviour:
     _effectPerLevel: 0.2
     _penaltyPerLevel: 0
   - _type: 25
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 17
     _costs:
@@ -938,7 +887,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 26
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 18
     _costs:
@@ -951,7 +899,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 27
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 18
     _costs:
@@ -964,7 +911,6 @@ MonoBehaviour:
     _effectPerLevel: 0.5
     _penaltyPerLevel: 1
   - _type: 28
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
@@ -977,7 +923,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 29
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
@@ -990,7 +935,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0.25
   - _type: 30
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 20
     _costs:
@@ -1003,7 +947,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0.5
   - _type: 31
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 21
     _costs:
@@ -1016,7 +959,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 32
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 22
     _costs:
@@ -1029,7 +971,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0
   - _type: 33
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1042,7 +983,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 34
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1053,7 +993,6 @@ MonoBehaviour:
     _effectPerLevel: 0.1
     _penaltyPerLevel: 0
   - _type: 35
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1066,7 +1005,6 @@ MonoBehaviour:
     _effectPerLevel: 0.05
     _penaltyPerLevel: 0.05
   - _type: 36
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 24
     _costs:
@@ -1079,7 +1017,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 37
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 24
     _costs:
@@ -1092,7 +1029,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 38
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 16
     _costs:
@@ -1105,7 +1041,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 39
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 17
     _costs:
@@ -1118,7 +1053,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 40
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 18
     _costs:
@@ -1131,7 +1065,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 41
-    _phase: 1
     _unlockCondition: 2
     _unlockKnowledge: 19
     _costs:
@@ -1144,7 +1077,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 42
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 21
     _costs:
@@ -1157,7 +1089,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 43
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 23
     _costs:
@@ -1170,7 +1101,6 @@ MonoBehaviour:
     _effectPerLevel: 0
     _penaltyPerLevel: 0
   - _type: 44
-    _phase: 2
     _unlockCondition: 2
     _unlockKnowledge: 24
     _costs:

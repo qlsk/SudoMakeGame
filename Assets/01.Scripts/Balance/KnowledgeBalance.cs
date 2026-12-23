@@ -9,9 +9,6 @@ public class KnowledgeBalance
     // 지식 종류
     [SerializeField] private KnowledgeType _type;
 
-    // 속한 단계(재부팅 조건에 씀, 해금에는 영향 없음)
-    [SerializeField] private GamePhase _phase;
-
     // 먼저 배워야 하는 지식
     [SerializeField] private KnowledgeType[] _prerequisites;
 
@@ -22,7 +19,6 @@ public class KnowledgeBalance
     [SerializeField] private double _effect;
 
     public KnowledgeType Type => _type;
-    public GamePhase Phase => _phase;
     public IReadOnlyList<KnowledgeType> Prerequisites => _prerequisites;
     public IReadOnlyList<ResourceAmount> Costs => _costs;
     public double Effect => _effect;

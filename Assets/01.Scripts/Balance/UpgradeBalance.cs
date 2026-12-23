@@ -9,9 +9,6 @@ public class UpgradeBalance
     // 업그레이드 종류
     [SerializeField] private UpgradeType _type;
 
-    // 속한 단계(분류용, 해금에는 영향 없음)
-    [SerializeField] private GamePhase _phase;
-
     // 목록에 나타나는 조건
     [SerializeField] private UpgradeUnlockCondition _unlockCondition;
 
@@ -34,7 +31,6 @@ public class UpgradeBalance
     [SerializeField] private double _penaltyPerLevel;
 
     public UpgradeType Type => _type;
-    public GamePhase Phase => _phase;
     public UpgradeUnlockCondition UnlockCondition => _unlockCondition;
     public KnowledgeType UnlockKnowledge => _unlockKnowledge;
     public IReadOnlyList<ResourceAmount> Costs => _costs;

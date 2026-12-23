@@ -78,24 +78,12 @@ public class UnlockTests
     }
 
     [Test]
-    public void Reboot_NeedsAllEarlyKnowledgeAndFans()
+    public void Reboot_NeedsOnlyFans()
     {
-        // 초반 지식을 모두 배워도 팬이 모자라면 열리지 않음
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            if (knowledge.Phase == GamePhase.Early && knowledge.Type != KnowledgeType.Git)
-            {
-                _state.AddKnowledge(knowledge.Type);
-            }
-        }
-
+        // 지식과 상관없이 누적 팬 400이면 열림
         _state.Add(ResourceType.Fans, 399d);
         AssertInstalled(ProgramNames.Reboot, false);
-
-        // 팬을 채워도 지식이 하나 모자라면 열리지 않음
         _state.Add(ResourceType.Fans, 1d);
-        AssertInstalled(ProgramNames.Reboot, false);
-        _state.AddKnowledge(KnowledgeType.Git);
         AssertInstalled(ProgramNames.Reboot, true);
     }
 
