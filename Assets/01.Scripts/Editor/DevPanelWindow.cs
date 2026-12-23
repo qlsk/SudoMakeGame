@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 플레이 중인 게임의 해금, 재화, 지식, 업그레이드, 버그, AI, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
+// 플레이 중인 게임의 해금, 재화, 지식, 업그레이드, 버그, AI, 포맷, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
 public class DevPanelWindow : EditorWindow
 {
     private const float NameWidth = 150f;
@@ -15,7 +15,7 @@ public class DevPanelWindow : EditorWindow
     private const double SecondsPerMinute = 60d;
     private const double SecondsPerHour = 3600d;
 
-    private static readonly string[] TabNames = { "해금", "재화", "지식", "업그레이드", "버그", "AI" };
+    private static readonly string[] TabNames = { "해금", "재화", "지식", "업그레이드", "버그", "AI", "포맷" };
     private static readonly float[] TimeScales = { 0f, 1f, 5f, 20f, 100f };
     private static readonly double[] AmountPresets = { 1d, 100d, 10000d, 1000000d };
 
@@ -43,6 +43,7 @@ public class DevPanelWindow : EditorWindow
     // 지금 다루는 게임 상태와 그 상태를 바꾸는 클래스(게임을 다시 시작하면 새로 만듦)
     private GameState _state;
     private UnlockRules _rules;
+    private FormatRules _formatRules;
     private DevActions _actions;
 
     [MenuItem("SudoMakeGame/개발자 패널")]
@@ -96,8 +97,11 @@ public class DevPanelWindow : EditorWindow
             case 4:
                 DrawBugs();
                 break;
-            default:
+            case 5:
                 DrawAgents();
+                break;
+            default:
+                DrawFormat();
                 break;
         }
     }
@@ -111,6 +115,7 @@ public class DevPanelWindow : EditorWindow
         {
             _state = state;
             _rules = state != null ? new UnlockRules(state) : null;
+            _formatRules = state != null ? new FormatRules(state) : null;
             _actions = state != null ? new DevActions(state) : null;
         }
 
@@ -214,7 +219,7 @@ public class DevPanelWindow : EditorWindow
         }
     }
 
-    // 업그레이드별 레벨과 올리기 버튼, 포맷 업그레이드
+    // 업그레이드별 레벨과 올리기 버튼
     private void DrawUpgrades()
     {
         EditorGUILayout.HelpBox("비용과 해금 조건 없이 올립니다. 낮추려면 처음부터 다시 시작하세요.", MessageType.None);
@@ -232,19 +237,6 @@ public class DevPanelWindow : EditorWindow
                 DrawButton("+1", () => _actions.AddLevels(upgrade, 1), ButtonWidth, canRaise);
                 DrawButton("+10", () => _actions.AddLevels(upgrade, 10), ButtonWidth, canRaise);
                 EditorGUILayout.LabelField($"{text.GetGain(upgrade)}  {text.GetPenalty(upgrade)}");
-            }
-        }
-
-        EditorGUILayout.Space();
-        EditorGUILayout.LabelField("포맷 업그레이드", EditorStyles.boldLabel);
-        foreach (FormatUpgradeBalance upgrade in _state.Balance.FormatUpgrades)
-        {
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                bool isOwned = _state.HasFormatUpgrade(upgrade.Type);
-                EditorGUILayout.LabelField(upgrade.Type.ToString(), GUILayout.Width(NameWidth));
-                DrawButton(
-                    isOwned ? "보유" : "얻기", () => _state.AddFormatUpgrade(upgrade.Type), ButtonWidth, !isOwned);
             }
         }
     }
@@ -322,6 +314,34 @@ public class DevPanelWindow : EditorWindow
                 DrawButton("-", () => agents.TryAssign(task, count - 1), ButtonWidth, count > 0);
                 DrawButton("+", () => agents.TryAssign(task, count + 1), ButtonWidth, canAssign);
                 EditorGUILayout.LabelField(count > 0 ? AgentText.GetActivity(_state, task) : string.Empty);
+            }
+        }
+    }
+
+    // 포맷 조건과 실행 버튼, 포맷 업그레이드
+    private void DrawFormat()
+    {
+        EditorGUILayout.HelpBox(
+            "포맷하면 지식, 권한 조각, 포맷 업그레이드만 남고 활성 pane을 뺀 나머지 pane이 닫힙니다.", MessageType.None);
+        EditorGUILayout.LabelField($"포맷 {_state.FormatCount}회, 권한 조각 +{_formatRules.GetFragments()} 예정");
+        using (new EditorGUILayout.HorizontalScope())
+        {
+            string fans = $"팬 {Format(_state.GetAmount(ResourceType.Fans))} / {Format(_formatRules.RequiredFans)}";
+            EditorGUILayout.LabelField(fans, GUILayout.Width(ValueWidth));
+            DrawButton("조건 채우기", _actions.FillFormatFans, WideButtonWidth, !_formatRules.CanFormat);
+            DrawButton("포맷", () => _actions.TryFormat(FindSessions()), ButtonWidth, _formatRules.CanFormat);
+        }
+
+        EditorGUILayout.Space();
+        EditorGUILayout.LabelField("포맷 업그레이드 (비용과 순서 없이 얻기)", EditorStyles.boldLabel);
+        foreach (FormatUpgradeBalance upgrade in _state.Balance.FormatUpgrades)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                bool isOwned = _state.HasFormatUpgrade(upgrade.Type);
+                EditorGUILayout.LabelField(FormatScreen.GetName(upgrade.Type), GUILayout.Width(NameWidth));
+                DrawButton(
+                    isOwned ? "보유" : "얻기", () => _state.AddFormatUpgrade(upgrade.Type), ButtonWidth, !isOwned);
             }
         }
     }

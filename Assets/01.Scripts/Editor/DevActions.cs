@@ -12,11 +12,13 @@ public class DevActions
 
     private readonly GameState _state;
     private readonly UnlockRules _rules;
+    private readonly FormatRules _formatRules;
 
     public DevActions(GameState state)
     {
         _state = state;
         _rules = new UnlockRules(state);
+        _formatRules = new FormatRules(state);
     }
 
     // 재화를 target으로 맞춘다(최소값과 한계치 사이로 제한, 코드를 늘리면 누적 코드도 늘어남)
@@ -88,8 +90,7 @@ public class DevActions
                 Learn(KnowledgeType.ArtificialIntelligence);
                 break;
             case ProgramNames.Format:
-                double missingFans = _state.Balance.FormatRequiredFans[0] - _state.GetAmount(ResourceType.Fans);
-                _state.Add(ResourceType.Fans, missingFans);
+                FillFormatFans();
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "해금 방법이 없는 프로그램입니다.");
@@ -167,6 +168,33 @@ public class DevActions
         }
 
         return isBought;
+    }
+
+    // 다음 포맷에 필요한 만큼 누적 팬을 채운다
+    public void FillFormatFans()
+    {
+        _state.Add(ResourceType.Fans, _formatRules.MissingFans);
+    }
+
+    // 실행 중인 프로그램을 정리하고 포맷한다(조건을 채우지 못했으면 아무것도 하지 않고 false)
+    public bool TryFormat(IReadOnlyList<TerminalSession> sessions)
+    {
+        if (!_formatRules.CanFormat)
+        {
+            return false;
+        }
+
+        // format 프로그램 밖에서 포맷하므로 사라질 빌드를 기다리는 화면이 남지 않게 중단(AI pane은 포맷할 때 닫힘)
+        foreach (TerminalSession session in sessions)
+        {
+            if (session.CurrentProgram is not AgentProgram)
+            {
+                session.InterruptProgram();
+                session.ClearOutput();
+            }
+        }
+
+        return _formatRules.TryFormat(out _);
     }
 
     // 원하는 심각도의 버그를 하나 만든다(최대 개수면 null)
