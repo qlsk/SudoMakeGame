@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -30,15 +31,19 @@ public class TerminalManager : MonoBehaviour
     private CommandShell _shell;
 
     // 모든 세션이 함께 쓰는 가상 파일 시스템
-    private readonly VirtualFileSystem _fileSystem = new();
+    private VirtualFileSystem _fileSystem;
 
     // 해금된 프로그램을 루트에 넣는 설치 담당
     private ProgramInstaller _programInstaller;
+
+    // 부팅 화면이 떠 있는지 여부
+    private bool _isBooting = true;
 
     private void Awake()
     {
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
         _state = GameManager.Instance.State;
+        _fileSystem = GameManager.Instance.FileSystem;
         _shell = new CommandShell(_state, HasPaneRoom);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
@@ -83,6 +88,10 @@ public class TerminalManager : MonoBehaviour
     {
         // 첫 화면 생성 및 포커스
         AddPane();
+
+        // 게임을 시작할 때까지 부팅 화면을 보임
+        _focusedPane.SetExitHintVisible(false);
+        _focusedPane.Session.StartProgram(SaveManager.Instance.CreateBootProgram());
     }
 
     private void Update()
@@ -93,8 +102,47 @@ public class TerminalManager : MonoBehaviour
             pane.Session.Tick(Time.deltaTime);
         }
 
+        if (_isBooting && GameManager.Instance.HasStarted)
+        {
+            FinishBoot();
+        }
+
         // 조건을 채운 프로그램을 루트에 추가
         _programInstaller.Update();
+    }
+
+    // 부팅 화면을 닫고 셸로 넘어가면서 저장할 때 하던 일을 다시 띄운다
+    private void FinishBoot()
+    {
+        _isBooting = false;
+        _focusedPane.SetExitHintVisible(true);
+        _focusedPane.Session.ExitProgram();
+        if (SaveManager.Instance.StartNotice.Length > 0)
+        {
+            _focusedPane.Session.AppendOutput(SaveManager.Instance.StartNotice);
+        }
+
+        // AI 업무를 보여 주는 pane
+        foreach (AgentTask task in Enum.GetValues(typeof(AgentTask)))
+        {
+            UpdateAgentPane(task);
+        }
+
+        // 직접 하던 빌드(저장할 때도 pane마다 하나씩이었으므로 자리가 모자라지 않음)
+        foreach (BuildJob job in _state.Builds)
+        {
+            if (job.Plan.IsByAgent)
+            {
+                continue;
+            }
+
+            if (_focusedPane.Session.IsProgramRunning)
+            {
+                AddPane();
+            }
+
+            _focusedPane.Session.StartProgram(new BuildProgram(_state, job));
+        }
     }
 
     // 활성 pane에 입력한 명령어를 실행한다
@@ -148,7 +196,11 @@ public class TerminalManager : MonoBehaviour
     // 활성 pane의 실행 중인 프로그램을 중단한다(Ctrl+X)
     private void Interrupt()
     {
-        _focusedPane.Session.InterruptProgram();
+        // 부팅 화면을 중단하면 진행을 불러오지 않고 셸로 나가게 되므로 막음
+        if (!_isBooting)
+        {
+            _focusedPane.Session.InterruptProgram();
+        }
     }
 
     // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, 터미널 지식과 RAM으로 최대 6개)

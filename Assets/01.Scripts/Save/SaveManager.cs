@@ -1,0 +1,143 @@
+﻿using System.Threading.Tasks;
+using TMPro;
+using UnityEngine;
+
+// 부팅 화면에서 고른 곳에 진행을 자동으로 저장하고, 저장하지 못하면 제목 표시줄로 알리는 클래스
+[DefaultExecutionOrder(-90)]
+public class SaveManager : SingletonBehaviour<SaveManager>
+{
+    // 끄기 전에 마지막 저장을 기다리는 최대 시간(초)
+    private const float MaxQuitSeconds = 5f;
+
+    private const string WarningColor = "#F85149";
+
+    // 접속할 Supabase 프로젝트
+    [SerializeField] private SupabaseSettings _settings;
+
+    // 저장 상태를 보일 제목 표시줄
+    [SerializeField] private TMP_Text _titleText;
+
+    private Account _account;
+    private LocalSaveStore _localStore;
+    private CloudSaveStore _cloudStore;
+
+    // 자동 저장(게임을 시작하기 전에는 null)
+    private AutoSaver _saver;
+
+    // 알릴 것이 없을 때의 제목
+    private string _title;
+
+    // 끄기 전의 마지막 저장(끄는 중이 아니면 null)과 기다린 시간, 꺼도 되는지 여부
+    private Task _finishing;
+    private float _quitSeconds;
+    private bool _canQuit;
+
+    // 게임을 시작하면서 셸에 보일 안내(없으면 빈 문자열)
+    public string StartNotice { get; private set; } = string.Empty;
+
+    protected override void Awake()
+    {
+        base.Awake();
+        if (Instance != this)
+        {
+            return;
+        }
+
+        // 저장 파일과 로그인 정보는 플레이어별 폴더에 둠
+        _title = _titleText.text;
+        SaveFolder folder = new(Application.persistentDataPath);
+        SupabaseClient client = new(_settings, new UnityHttpSender());
+        _account = new Account(client, folder);
+        _localStore = new LocalSaveStore(folder);
+        _cloudStore = new CloudSaveStore(client, _account, folder);
+    }
+
+    private void OnEnable()
+    {
+        Application.wantsToQuit += OnWantsToQuit;
+    }
+
+    private void OnDisable()
+    {
+        Application.wantsToQuit -= OnWantsToQuit;
+    }
+
+    private void Update()
+    {
+        // 마지막 저장이 끝났거나 오래 걸리면 끔(못 올린 진행은 PC에 남아 있음)
+        if (_finishing != null)
+        {
+            _quitSeconds += Time.unscaledDeltaTime;
+            if (_finishing.IsCompleted || _quitSeconds >= MaxQuitSeconds)
+            {
+                _canQuit = true;
+                Application.Quit();
+            }
+
+            return;
+        }
+
+        _saver?.Tick(Time.unscaledDeltaTime);
+    }
+
+    private void OnApplicationQuit()
+    {
+        // 기다리지 못하고 꺼질 때(에디터에서 플레이를 멈출 때 등)는 PC에만 남김
+        if (!_canQuit)
+        {
+            _saver?.SaveToDisk();
+        }
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        if (_saver != null)
+        {
+            _saver.ErrorChanged -= ShowError;
+        }
+    }
+
+    // 게임을 시작할 곳을 고르는 부팅 화면을 만든다
+    public BootProgram CreateBootProgram()
+    {
+        return new BootProgram(_account, _localStore, _cloudStore, BeginGame);
+    }
+
+    // 불러온 진행으로 게임을 시작하고 같은 곳에 자동으로 저장한다
+    private void BeginGame(ISaveStore store, SaveData data, string notice)
+    {
+        GameManager.Instance.StartGame(data);
+        StartNotice = notice;
+        _saver = new AutoSaver(store, GameManager.Instance.Capture);
+        _saver.ErrorChanged += ShowError;
+        GameManager.Instance.State.CheckpointReached += _saver.Request;
+    }
+
+    // 끄기 전에 마지막 진행을 저장할 때까지 기다리게 한다
+    private bool OnWantsToQuit()
+    {
+        if (_saver == null || _canQuit)
+        {
+            return true;
+        }
+
+        if (_finishing == null)
+        {
+            // 창이 뒤에 있어도 저장이 끝나면 꺼지게 함
+            Application.runInBackground = true;
+            _finishing = _saver.FinishAsync();
+            _canQuit = _finishing.IsCompleted;
+        }
+
+        return _canQuit;
+    }
+
+    // 저장하지 못한 이유를 제목 옆에 보이고, 다시 저장되면 지운다
+    private void ShowError()
+    {
+        _titleText.text = _saver.Error == null
+            ? _title
+            : $"{_title}  <color={WarningColor}>{SaveStatusText.Get(_saver.Error)}</color>";
+    }
+}
