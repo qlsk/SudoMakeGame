@@ -29,6 +29,10 @@ public class TerminalPane : MonoBehaviour
     // 상태 줄 오른쪽의 종료 안내(AI pane과 부팅 화면에는 숨김)
     [SerializeField] private GameObject _exitHint;
 
+    // 프로그램 실행 중 상태 줄 아랫줄에 잠시 보이는 공지
+    [SerializeField] private RectTransform _noticeLine;
+    [SerializeField] private TMP_Text _noticeText;
+
     // 활성 상태를 색으로 표시할 테두리 선(위, 아래, 왼쪽, 오른쪽)
     [SerializeField] private Graphic[] _borderLines;
     [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
@@ -47,8 +51,9 @@ public class TerminalPane : MonoBehaviour
     // 마지막으로 맨 아래로 내렸을 때의 스크롤 위치(이보다 위면 사용자가 위로 올린 것)
     private float _bottomScrollY = float.MinValue;
 
-    // 상태 줄이 없을 때 출력 영역의 아래 여백
+    // 상태 줄이 없을 때 출력 영역의 아래 여백과, 공지가 없을 때 상태 줄의 높이
     private float _viewportBottom;
+    private float _statusLineY;
 
     // 이 pane이 그리는 세션
     public TerminalSession Session { get; private set; }
@@ -63,6 +68,7 @@ public class TerminalPane : MonoBehaviour
     {
         // 상태 줄만큼 줄였다가 되돌릴 원래 여백을 기억
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
+        _statusLineY = _statusLine.anchoredPosition.y;
         _input.asteriskChar = HiddenCharacter;
         _input.onValueChanged.AddListener(OnInputChanged);
     }
@@ -101,6 +107,7 @@ public class TerminalPane : MonoBehaviour
         Session.DirectoryChanged += RenderPrompt;
         Session.ProgramChanged += OnProgramChanged;
         Session.StatusChanged += RenderStatus;
+        Session.NoticeChanged += LayoutBottomLines;
 
         // 현재 폭과 상태로 화면 갱신
         UpdateColumns();
@@ -319,6 +326,7 @@ public class TerminalPane : MonoBehaviour
         Session.DirectoryChanged -= RenderPrompt;
         Session.ProgramChanged -= OnProgramChanged;
         Session.StatusChanged -= RenderStatus;
+        Session.NoticeChanged -= LayoutBottomLines;
         Session = null;
     }
 
@@ -334,11 +342,9 @@ public class TerminalPane : MonoBehaviour
         _pendingText = null;
         _inputLine.SetActive(showInputLine);
 
-        // 프로그램 실행 중에만 상태 줄을 보이고, 가려지지 않게 출력 영역을 그만큼 줄임
+        // 프로그램 실행 중에만 상태 줄을 보임
         _statusLine.gameObject.SetActive(Session.IsProgramRunning);
-        float statusHeight = Session.IsProgramRunning ? _statusLine.rect.height : 0f;
-        RectTransform viewport = _outputScroll.viewport;
-        viewport.offsetMin = new Vector2(viewport.offsetMin.x, _viewportBottom + statusHeight);
+        LayoutBottomLines();
         RenderStatus();
 
         // 보여 줄 화면과 프롬프트 갱신(화면이 바뀌었으므로 스크롤은 맨 아래부터)
@@ -417,6 +423,20 @@ public class TerminalPane : MonoBehaviour
     {
         RectTransform content = _outputScroll.content;
         content.anchoredPosition = new Vector2(content.anchoredPosition.x, scrollY);
+    }
+
+    // 공지가 있으면 맨 아래에 공지 줄을 보이고 그 위로 상태 줄을 올린 뒤, 가려지지 않게 출력 영역을 줄인다
+    private void LayoutBottomLines()
+    {
+        bool hasNotice = Session.IsProgramRunning && Session.NoticeText.Length > 0;
+        _noticeLine.gameObject.SetActive(hasNotice);
+        _noticeText.SetText(Session.NoticeText);
+        float noticeHeight = hasNotice ? _noticeLine.rect.height : 0f;
+        _statusLine.anchoredPosition = new Vector2(_statusLine.anchoredPosition.x, _statusLineY + noticeHeight);
+
+        float statusHeight = Session.IsProgramRunning ? _statusLine.rect.height : 0f;
+        RectTransform viewport = _outputScroll.viewport;
+        viewport.offsetMin = new Vector2(viewport.offsetMin.x, _viewportBottom + statusHeight + noticeHeight);
     }
 
     // 프로그램이 정한 정보를 상태 줄에 그린다

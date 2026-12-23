@@ -8,6 +8,10 @@ public class TerminalSession
     private const int MaxOutputLines = 500;
     private const int DefaultColumns = 80;
 
+    // 프로그램 화면에 공지를 보이는 시간(초)과 셸 출력에 남길 공지의 색
+    private const float NoticeSeconds = 5f;
+    private const string NoticeColor = "#E3B341";
+
     // 출력 내용이 바뀌었을 때 알림
     public event Action OutputChanged;
 
@@ -19,6 +23,9 @@ public class TerminalSession
 
     // 프로그램 상태 줄의 정보가 바뀌었을 때 알림
     public event Action StatusChanged;
+
+    // 상태 줄 아랫줄의 공지가 바뀌거나 사라졌을 때 알림
+    public event Action NoticeChanged;
 
     // 현재 실행중인 프로그램(없으면 셸)
     public IProgram CurrentProgram { get; private set; }
@@ -37,6 +44,9 @@ public class TerminalSession
 
     // 프로그램 화면 맨 아래 상태 줄에 보일 정보(예: 코드 0)
     public string StatusText { get; private set; } = string.Empty;
+
+    // 프로그램 실행 중 상태 줄 아랫줄에 보일 공지(없으면 빈 글자)
+    public string NoticeText { get; private set; } = string.Empty;
 
     // 한 줄에 들어가는 영문 글자 수(pane 크기가 바뀌면 갱신)
     public int Columns { get; set; } = DefaultColumns;
@@ -68,6 +78,9 @@ public class TerminalSession
 
     // 기록을 탐색하기 전에 입력하던 줄(↓로 끝까지 내려오면 되돌림)
     private string _draftLine = string.Empty;
+
+    // 공지가 사라지기까지 남은 시간(초)
+    private float _noticeSeconds;
 
     // 명령어를 해석하고 실행하는 셸(모든 세션이 공유)
     private readonly CommandShell _shell;
@@ -172,10 +185,39 @@ public class TerminalSession
         }
     }
 
-    // 실행 중인 프로그램에 흐른 시간을 전달한다
+    // 실행 중인 프로그램에 흐른 시간을 전달하고, 시간이 다 된 공지를 지운다
     public void Tick(float deltaTime)
     {
         CurrentProgram?.Tick(deltaTime);
+        if (_noticeSeconds > 0f)
+        {
+            _noticeSeconds -= deltaTime;
+            if (_noticeSeconds <= 0f)
+            {
+                SetNotice(string.Empty, 0f);
+            }
+        }
+    }
+
+    // 게임에서 생긴 일을 알린다(셸이면 출력에 한 줄, 프로그램 실행 중이면 상태 줄 아랫줄에 잠시)
+    public void ShowNotice(string text)
+    {
+        if (IsProgramRunning)
+        {
+            SetNotice(text, NoticeSeconds);
+        }
+        else
+        {
+            AppendOutput($"<color={NoticeColor}><noparse>{text}</noparse></color>");
+        }
+    }
+
+    // 공지와 남은 시간을 바꾸고 알린다
+    private void SetNotice(string text, float seconds)
+    {
+        NoticeText = text;
+        _noticeSeconds = seconds;
+        NoticeChanged?.Invoke();
     }
 
     // 프로그램을 실행해 pane 화면을 넘긴다
@@ -185,6 +227,7 @@ public class TerminalSession
         CurrentProgram = program;
         _screenLines.Clear();
         StatusText = string.Empty;
+        ClearNotice();
         IsLineInputEnabled = false;
         IsLineInputSecret = false;
         ProgramChanged?.Invoke();
@@ -205,6 +248,7 @@ public class TerminalSession
         CurrentProgram = null;
         _screenLines.Clear();
         StatusText = string.Empty;
+        ClearNotice();
         IsLineInputEnabled = false;
         IsLineInputSecret = false;
         ProgramChanged?.Invoke();
@@ -267,6 +311,13 @@ public class TerminalSession
     {
         _outputLines.Clear();
         OutputChanged?.Invoke();
+    }
+
+    // 화면이 바뀔 때 이전 화면의 공지를 지운다(ProgramChanged로 다시 그리므로 따로 알리지 않음)
+    private void ClearNotice()
+    {
+        NoticeText = string.Empty;
+        _noticeSeconds = 0f;
     }
 
     // 버퍼에 줄 하나를 넣고 제한을 넘은 오래된 줄을 지운다

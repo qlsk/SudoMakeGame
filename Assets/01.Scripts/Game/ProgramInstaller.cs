@@ -1,4 +1,6 @@
-﻿// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내와 숨김 파일을 여는 클래스
+﻿using System;
+
+// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내와 숨김 파일을 여는 클래스
 public class ProgramInstaller
 {
     // 해금을 확인할 프로그램(해금 순서)
@@ -14,6 +16,9 @@ public class ProgramInstaller
         ProgramNames.Ai,
         ProgramNames.Format,
     };
+
+    // 실행 파일을 새로 만들었을 때 알림(프로그램 이름)
+    public event Action<string> ProgramInstalled;
 
     private readonly GameState _state;
     private readonly UnlockRules _rules;
@@ -48,6 +53,7 @@ public class ProgramInstaller
             if (_fileSystem.Root.GetChild(name) == null && _rules.IsProgramUnlocked(name))
             {
                 _fileSystem.Root.Add(new VirtualFile(name, VirtualFileType.Executable));
+                ProgramInstalled?.Invoke(name);
             }
         }
 

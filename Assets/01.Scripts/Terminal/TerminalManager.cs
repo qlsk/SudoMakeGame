@@ -67,6 +67,8 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageDownRequested += PageDown;
         _state.Agents.AssignmentChanged += UpdateAgentPane;
         _state.Formatted += CloseOtherPanes;
+        _state.LimitReached += NotifyLimitReached;
+        _programInstaller.ProgramInstalled += NotifyProgramInstalled;
     }
 
     private void OnDisable()
@@ -88,6 +90,8 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageDownRequested -= PageDown;
         _state.Agents.AssignmentChanged -= UpdateAgentPane;
         _state.Formatted -= CloseOtherPanes;
+        _state.LimitReached -= NotifyLimitReached;
+        _programInstaller.ProgramInstalled -= NotifyProgramInstalled;
     }
 
     private void Start()
@@ -120,6 +124,8 @@ public class TerminalManager : MonoBehaviour
     // 부팅 화면을 닫고 셸로 넘어가면서 저장할 때 하던 일을 다시 띄운다
     private void FinishBoot()
     {
+        // 불러온 진행으로 이미 열려 있던 프로그램은 공지 없이 넣음
+        _programInstaller.Update();
         _isBooting = false;
         _focusedPane.SetExitHintVisible(true);
         _focusedPane.Session.ExitProgram();
@@ -152,6 +158,35 @@ public class TerminalManager : MonoBehaviour
             }
 
             _focusedPane.Session.StartProgram(new BuildProgram(_state, job));
+        }
+    }
+
+    // 새 프로그램이 생겼다고 알린다
+    private void NotifyProgramInstalled(string name)
+    {
+        BroadcastNotice($"{name} 프로그램이 생겼습니다.");
+    }
+
+    // 재화가 한계치에 처음 닿았다고 알린다
+    private void NotifyLimitReached(ResourceType type)
+    {
+        BroadcastNotice($"No space left on device: {_state.GetResource(type).DisplayName}");
+    }
+
+    // 조작하는 모든 pane에 공지를 띄운다(부팅 중과 관찰 전용 AI pane은 제외)
+    private void BroadcastNotice(string text)
+    {
+        if (_isBooting)
+        {
+            return;
+        }
+
+        foreach (TerminalPane pane in _panes)
+        {
+            if (!_agentPanes.ContainsValue(pane))
+            {
+                pane.Session.ShowNotice(text);
+            }
         }
     }
 
