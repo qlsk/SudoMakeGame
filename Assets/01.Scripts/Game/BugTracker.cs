@@ -127,6 +127,30 @@ public class BugTracker
         _autoFixProgress = 0d;
     }
 
+    // 저장할 버그 목록과 진행량을 담아 돌려준다
+    public BugListSaveData Capture()
+    {
+        return new BugListSaveData
+        {
+            Items = _items.ConvertAll(bug => bug.Capture()),
+            Wontfixes = _wontfixes.ConvertAll(bug => bug.Capture()),
+            NextId = _nextId,
+            ContributedProgress = _contributedProgress,
+            AutoFixProgress = _autoFixProgress,
+        };
+    }
+
+    // 저장한 버그 목록과 진행량으로 바꾼다
+    public void Restore(BugListSaveData data)
+    {
+        Clear();
+        _items.AddRange(data.Items.ConvertAll(bug => Bug.Restore(_balance, bug, BugState.Open)));
+        _wontfixes.AddRange(data.Wontfixes.ConvertAll(bug => Bug.Restore(_balance, bug, BugState.Wontfix)));
+        _nextId = data.NextId;
+        _contributedProgress = data.ContributedProgress;
+        _autoFixProgress = data.AutoFixProgress;
+    }
+
     // 빌드에 들어간 버그를 목록에서 뺀다
     public void Ship(IReadOnlyList<Bug> bugs)
     {

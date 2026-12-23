@@ -82,7 +82,7 @@ public class BuildPlan
         Bugs = state.Bugs.Items.Take(GetBugCount(state)).ToList();
         double blockable = testCases / balance.TestCasesPerBug;
         BlockedBugs = Math.Min(Bugs.Count, (int)Math.Floor(blockable));
-        RemainingBugs = Bugs.OrderByDescending(bug => bug.Severity).Skip(BlockedBugs).ToList();
+        RemainingBugs = GetRemainingBugs();
 
         // 남은 버그의 영향을 모음(치명 버그의 배율은 여러 개라도 한 번만 적용)
         double bugQuality = 0d;
@@ -132,6 +132,70 @@ public class BuildPlan
         DebtReduction = materials.Modules * balance.DebtReductionPerModule;
         DebtIncrease = state.GetLevelPenalty(UpgradeType.BuildCache);
         Costs = BuildCosts(BlockedBugs * balance.TestCasesPerBug + hallucinationTestCases);
+    }
+
+    // 저장한 계획을 되살린다(시작할 때 정해진 값이므로 다시 계산하지 않음)
+    public BuildPlan(BalanceData balance, BuildSaveData data)
+    {
+        Scale = balance.Scales.First(scale => scale.Scale == data.Scale);
+        Materials = new BuildMaterials(data.Ideas, data.Assets, data.Modules);
+        RequiredCode = data.RequiredCode;
+        Costs = data.Costs.Select(cost => new ResourceAmount(cost.Key, cost.Value)).ToList();
+        Seconds = data.Seconds;
+
+        Quality = data.Quality;
+        ProductionFactor = data.ProductionFactor;
+        EngineFactor = data.EngineFactor;
+        BugFactor = data.BugFactor;
+
+        Bugs = data.Bugs.ConvertAll(bug => Bug.Restore(balance, bug, BugState.Shipped));
+        BlockedBugs = data.BlockedBugs;
+        RemainingBugs = GetRemainingBugs();
+
+        IsByAgent = data.IsByAgent;
+        IsHallucinating = data.IsHallucinating;
+        IsHallucinationBlocked = data.IsHallucinationBlocked;
+
+        Packages = data.Packages;
+        KnowHow = data.KnowHow;
+        Reputation = data.Reputation;
+        DebtReduction = data.DebtReduction;
+        DebtIncrease = data.DebtIncrease;
+    }
+
+    // 저장할 계획을 담아 돌려준다
+    public BuildSaveData Capture()
+    {
+        return new BuildSaveData
+        {
+            Scale = Scale.Scale,
+            Ideas = Materials.Ideas,
+            Assets = Materials.Assets,
+            Modules = Materials.Modules,
+            RequiredCode = RequiredCode,
+            Costs = Costs.ToDictionary(cost => cost.Type, cost => cost.Amount),
+            Seconds = Seconds,
+            Quality = Quality,
+            ProductionFactor = ProductionFactor,
+            EngineFactor = EngineFactor,
+            BugFactor = BugFactor,
+            Bugs = Bugs.Select(bug => bug.Capture()).ToList(),
+            BlockedBugs = BlockedBugs,
+            IsByAgent = IsByAgent,
+            IsHallucinating = IsHallucinating,
+            IsHallucinationBlocked = IsHallucinationBlocked,
+            Packages = Packages,
+            KnowHow = KnowHow,
+            Reputation = Reputation,
+            DebtReduction = DebtReduction,
+            DebtIncrease = DebtIncrease,
+        };
+    }
+
+    // 테스트 케이스가 심각한 버그부터 막고 남은 버그를 구한다
+    private List<Bug> GetRemainingBugs()
+    {
+        return Bugs.OrderByDescending(bug => bug.Severity).Skip(BlockedBugs).ToList();
     }
 
     // 보유 코드 중 이 빌드에 쓰는 비율만큼 들어갈 버그 수를 구한다(0.5는 올림)

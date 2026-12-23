@@ -1,4 +1,6 @@
-﻿// 버그 하나의 위치, 심각도, 수정 진행량
+﻿using System.Linq;
+
+// 버그 하나의 위치, 심각도, 수정 진행량
 public class Bug
 {
     public int Id { get; }
@@ -23,5 +25,29 @@ public class Bug
         Balance = balance;
         Location = location;
         Description = description;
+    }
+
+    // 저장할 내용을 담아 돌려준다(상태는 들어 있는 목록으로 알 수 있어 담지 않음)
+    public BugSaveData Capture()
+    {
+        return new BugSaveData
+        {
+            Id = Id,
+            Severity = Severity,
+            Location = Location,
+            Description = Description,
+            FixProgress = FixProgress,
+        };
+    }
+
+    // 저장한 버그를 되살린다
+    public static Bug Restore(BalanceData balance, BugSaveData data, BugState state)
+    {
+        BugSeverityBalance severity = balance.BugSeverities.First(item => item.Severity == data.Severity);
+        return new Bug(data.Id, severity, data.Location, data.Description)
+        {
+            State = state,
+            FixProgress = data.FixProgress,
+        };
     }
 }

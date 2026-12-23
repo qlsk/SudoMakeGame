@@ -108,6 +108,30 @@ public class AgentTeam
         Count = 0;
     }
 
+    // 저장할 Agent 수와 업무 배치를 담아 돌려준다
+    public AgentSaveData Capture()
+    {
+        AgentSaveData data = new() { Count = Count };
+        for (int i = 0; i < TaskCount; i++)
+        {
+            data.Assigned[(AgentTask)i] = _assigned[i];
+        }
+
+        return data;
+    }
+
+    // 저장한 Agent 수와 업무 배치로 바꾼다(업무 pane은 게임을 시작하는 쪽에서 엶)
+    public void Restore(AgentSaveData data)
+    {
+        Count = data.Count;
+        AssignedCount = 0;
+        for (int i = 0; i < TaskCount; i++)
+        {
+            _assigned[i] = data.Assigned.TryGetValue((AgentTask)i, out int count) ? count : 0;
+            AssignedCount += _assigned[i];
+        }
+    }
+
     // 업무 속도(그 업무의 Agent 수 × 속도 배율)를 구한다
     public double GetSpeed(AgentTask task)
     {

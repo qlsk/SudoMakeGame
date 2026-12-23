@@ -358,6 +358,73 @@ public class GameState
         Formatted?.Invoke();
     }
 
+    // 저장할 진행을 담아 돌려준다(몰입은 타이핑하는 동안만 유지되므로 저장하지 않음)
+    public SaveData Capture()
+    {
+        SaveData data = new()
+        {
+            HasReadReadme = HasReadReadme,
+            Knowledge = new List<KnowledgeType>(_learnedKnowledge),
+            UpgradeLevels = new Dictionary<UpgradeType, int>(_upgradeLevels),
+            FormatUpgrades = new List<FormatUpgradeType>(_ownedFormatUpgrades),
+            PendingReputation = PendingReputation,
+            TotalCode = TotalCode,
+            BuildCount = BuildCount,
+            ReleaseCount = ReleaseCount,
+            FormatCount = FormatCount,
+            Bugs = Bugs.Capture(),
+            Builds = _builds.ConvertAll(job => job.Capture()),
+            Agents = Agents.Capture(),
+        };
+
+        data.Agents.ReleaseProgress = AgentWork.ReleaseProgress;
+        foreach (ResourceBalance resource in _balance.Resources)
+        {
+            data.Amounts[resource.Type] = GetAmount(resource.Type);
+        }
+
+        return data;
+    }
+
+    // 저장한 진행으로 바꾼다(저장할 때 없던 재화는 시작 값으로 둠)
+    public void Restore(SaveData data)
+    {
+        HasReadReadme = data.HasReadReadme;
+        PendingReputation = data.PendingReputation;
+        TotalCode = data.TotalCode;
+        BuildCount = data.BuildCount;
+        ReleaseCount = data.ReleaseCount;
+        FormatCount = data.FormatCount;
+        Flow = 0d;
+        _idleSeconds = 0d;
+
+        // 지식과 업그레이드를 먼저 되살려야 한계치가 맞음
+        _learnedKnowledge.Clear();
+        _learnedKnowledge.UnionWith(data.Knowledge);
+        _ownedFormatUpgrades.Clear();
+        _ownedFormatUpgrades.UnionWith(data.FormatUpgrades);
+        _upgradeLevels.Clear();
+        foreach (KeyValuePair<UpgradeType, int> upgrade in data.UpgradeLevels)
+        {
+            _upgradeLevels[upgrade.Key] = upgrade.Value;
+        }
+
+        // 이미 한계치에 닿아 있던 재화는 다시 경고하지 않음
+        ResetAmounts();
+        foreach (KeyValuePair<ResourceType, double> amount in data.Amounts)
+        {
+            _amounts[(int)amount.Key] = amount.Value;
+            _isAtLimit[(int)amount.Key] = amount.Value >= GetLimit(amount.Key);
+        }
+
+        // 하던 일을 이어받음(AI 빌드는 한 번에 하나뿐임)
+        Bugs.Restore(data.Bugs);
+        Agents.Restore(data.Agents);
+        _builds.Clear();
+        _builds.AddRange(data.Builds.ConvertAll(build => BuildJob.Restore(this, build)));
+        AgentWork.Restore(data.Agents.ReleaseProgress, _builds.Find(job => job.Plan.IsByAgent));
+    }
+
     // 재화와 능력치를 시작 값으로 채운다
     private void ResetAmounts()
     {

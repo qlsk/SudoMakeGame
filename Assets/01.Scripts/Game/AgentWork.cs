@@ -35,6 +35,9 @@ public class AgentWork
     // 빌드할 수 있는 규모가 없던 때의 코드(바뀌기 전에는 다시 계산하지 않음)
     private double _shortCode = -1d;
 
+    // 저장할 배포 진행량
+    public double ReleaseProgress => _releaseProgress;
+
     // 진행 중인 AI 빌드(없으면 null)
     public BuildJob CurrentBuild { get; private set; }
 
@@ -69,6 +72,14 @@ public class AgentWork
         StartBuild();
         TickRelease(workSeconds * _state.Agents.GetSpeed(AgentTask.Release));
         TickDebugging(workSeconds * _state.Agents.GetSpeed(AgentTask.Debugging) * _state.Balance.AgentFixPerSecond);
+    }
+
+    // 저장한 배포 진행량과 진행 중이던 AI 빌드(없으면 null)를 이어받는다
+    public void Restore(double releaseProgress, BuildJob currentBuild)
+    {
+        _releaseProgress = releaseProgress;
+        _shortCode = -1d;
+        CurrentBuild = currentBuild;
     }
 
     // 업무에서 Agent를 모두 빼면 하던 일을 정리한다

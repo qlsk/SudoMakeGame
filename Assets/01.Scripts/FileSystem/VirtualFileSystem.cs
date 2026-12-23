@@ -37,6 +37,22 @@ public class VirtualFileSystem
         Readme.Content = ReadmeText.Build(true);
     }
 
+    // build.log의 내용을 돌려준다(첫 빌드 전이면 null)
+    public string GetBuildLog()
+    {
+        return Root.GetChild(BuildLogFileName)?.Content;
+    }
+
+    // 저장한 build.log로 바꾼다(null이면 파일이 없는 상태)
+    public void RestoreBuildLog(string text)
+    {
+        Root.Remove(BuildLogFileName);
+        if (text != null)
+        {
+            Root.Add(new VirtualFile(BuildLogFileName, VirtualFileType.File, text));
+        }
+    }
+
     // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만듦)
     public void AppendBuildLog(IEnumerable<string> lines)
     {

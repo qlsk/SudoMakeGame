@@ -44,6 +44,23 @@ public class BuildJob
         return true;
     }
 
+    // 저장한 빌드를 되살린다(재료는 시작할 때 이미 냈음)
+    public static BuildJob Restore(GameState state, BuildSaveData data)
+    {
+        return new BuildJob(state, new BuildPlan(state.Balance, data))
+        {
+            ElapsedSeconds = data.ElapsedSeconds,
+        };
+    }
+
+    // 저장할 계획과 흐른 시간을 담아 돌려준다
+    public BuildSaveData Capture()
+    {
+        BuildSaveData data = Plan.Capture();
+        data.ElapsedSeconds = ElapsedSeconds;
+        return data;
+    }
+
     // 흐른 시간만큼 진행하고, 다 되면 보상을 준다(GameState.Tick에서 부름)
     public void Tick(double deltaTime)
     {
