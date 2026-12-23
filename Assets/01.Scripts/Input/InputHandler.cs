@@ -20,7 +20,10 @@ public class InputHandler : MonoBehaviour
     public event Action CopyRequested; // Ctrl + C - 선택한 출력 복사
     public event Action AddPaneRequested; // Ctrl + T - 화면 추가
     public event Action ClosePaneRequested; // Ctrl + W - 화면 제거
-    public event Action SwitchPaneRequested; // Ctrl + Tab - 화면 포커스 전환
+    public event Action SwitchPaneRequested; // Ctrl + Tab - 다음 화면으로 포커스 전환
+    public event Action SwitchPanePreviousRequested; // Ctrl + Shift + Tab - 이전 화면으로 포커스 전환
+    public event Action PageUpRequested; // PgUp - 출력을 한 화면 위로 스크롤
+    public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
 
     // ↑, ↓가 마지막으로 눌려 있던 프레임
     private int _lastHistoryKeyFrame = -2;
@@ -79,9 +82,17 @@ public class InputHandler : MonoBehaviour
             ClosePaneRequested?.Invoke();
         }
 
+        // Shift를 함께 누르면 반대 방향
         if (keyboard.tabKey.wasPressedThisFrame)
         {
-            SwitchPaneRequested?.Invoke();
+            if (keyboard.shiftKey.isPressed)
+            {
+                SwitchPanePreviousRequested?.Invoke();
+            }
+            else
+            {
+                SwitchPaneRequested?.Invoke();
+            }
         }
     }
 
@@ -97,6 +108,17 @@ public class InputHandler : MonoBehaviour
         if (keyboard.tabKey.wasPressedThisFrame)
         {
             AutoCompleteRequested?.Invoke();
+        }
+
+        // 출력 스크롤
+        if (keyboard.pageUpKey.wasPressedThisFrame)
+        {
+            PageUpRequested?.Invoke();
+        }
+
+        if (keyboard.pageDownKey.wasPressedThisFrame)
+        {
+            PageDownRequested?.Invoke();
         }
 
         // 이전 명령어
@@ -123,6 +145,12 @@ public class InputHandler : MonoBehaviour
         }
     }
 
+    // 출력 스크롤에만 쓰고 프로그램에는 넘기지 않는 키인지 확인한다
+    private static bool IsScrollKey(Key key)
+    {
+        return key == Key.PageUp || key == Key.PageDown;
+    }
+
     // 누르고 있거나 이번 프레임에 눌렀다 뗀 키인지 확인한다
     private static bool IsHeld(KeyControl key)
     {
@@ -134,8 +162,8 @@ public class InputHandler : MonoBehaviour
         // anyKey는 다른 키를 누른 채 새로 누른 키를 놓치므로 키마다 확인한다
         foreach (KeyControl key in keyboard.allKeys)
         {
-            // 실제 키가 아닌 IME 상태 값은 제외한다
-            if (!key.synthetic && key.wasPressedThisFrame)
+            // 실제 키가 아닌 IME 상태 값과 스크롤 키는 제외한다
+            if (!key.synthetic && key.wasPressedThisFrame && !IsScrollKey(key.keyCode))
             {
                 KeyPressed?.Invoke(key.keyCode);
             }

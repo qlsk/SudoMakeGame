@@ -62,6 +62,9 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AddPaneRequested += AddPane;
         _inputHandler.ClosePaneRequested += ClosePane;
         _inputHandler.SwitchPaneRequested += SwitchPane;
+        _inputHandler.SwitchPanePreviousRequested += SwitchPanePrevious;
+        _inputHandler.PageUpRequested += PageUp;
+        _inputHandler.PageDownRequested += PageDown;
         _state.Agents.AssignmentChanged += UpdateAgentPane;
         _state.Formatted += CloseOtherPanes;
     }
@@ -80,6 +83,9 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.AddPaneRequested -= AddPane;
         _inputHandler.ClosePaneRequested -= ClosePane;
         _inputHandler.SwitchPaneRequested -= SwitchPane;
+        _inputHandler.SwitchPanePreviousRequested -= SwitchPanePrevious;
+        _inputHandler.PageUpRequested -= PageUp;
+        _inputHandler.PageDownRequested -= PageDown;
         _state.Agents.AssignmentChanged -= UpdateAgentPane;
         _state.Formatted -= CloseOtherPanes;
     }
@@ -191,10 +197,34 @@ public class TerminalManager : MonoBehaviour
         _focusedPane.ClearScreen();
     }
 
-    // 활성 pane의 실행 중인 프로그램에 키를 전달한다
+    // 활성 pane의 실행 중인 프로그램에 키를 전달한다(글자를 입력하면 맨 아래로 돌아감)
     private void HandleKey(Key key)
     {
+        if (!IsModifierKey(key))
+        {
+            _focusedPane.ReturnToBottom();
+        }
+
         _focusedPane.Session.HandleKey(key);
+    }
+
+    // Shift, Ctrl처럼 혼자서는 글자를 입력하지 않는 키인지 확인한다
+    private static bool IsModifierKey(Key key)
+    {
+        return key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl
+            or Key.LeftAlt or Key.RightAlt or Key.LeftMeta or Key.RightMeta;
+    }
+
+    // 활성 pane의 출력을 한 화면 위로 스크롤한다(PgUp)
+    private void PageUp()
+    {
+        _focusedPane.ScrollPage(-1);
+    }
+
+    // 활성 pane의 출력을 한 화면 아래로 스크롤한다(PgDn)
+    private void PageDown()
+    {
+        _focusedPane.ScrollPage(1);
     }
 
     // 활성 pane의 실행 중인 프로그램을 중단한다(Ctrl+X)
@@ -241,6 +271,7 @@ public class TerminalManager : MonoBehaviour
         _layout.Split(target, pane, isVerticalSplit);
         _layout.Apply();
         _layout.CollectPanes(_panes);
+        UpdateBorders();
         return pane;
     }
 
@@ -282,6 +313,7 @@ public class TerminalManager : MonoBehaviour
         _layout.Apply();
         _layout.CollectPanes(_panes);
         Destroy(pane.gameObject);
+        UpdateBorders();
         return sibling;
     }
 
@@ -329,17 +361,30 @@ public class TerminalManager : MonoBehaviour
         Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) + 1));
     }
 
-    // index번째부터 화면 순서로 돌며 AI pane이 아닌 pane을 찾는다
-    private TerminalPane FindFocusablePane(int index)
+    // 포커싱 pane을 화면 위치상 이전 pane으로 변경
+    private void SwitchPanePrevious()
     {
-        TerminalPane pane = _panes[index % _panes.Count];
+        Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) - 1, -1));
+    }
+
+    // index번째부터 화면 순서로 step만큼 돌며 AI pane이 아닌 pane을 찾는다
+    private TerminalPane FindFocusablePane(int index, int step = 1)
+    {
+        TerminalPane pane = GetPaneAt(index);
         while (_agentPanes.ContainsValue(pane))
         {
-            index++;
-            pane = _panes[index % _panes.Count];
+            index += step;
+            pane = GetPaneAt(index);
         }
 
         return pane;
+    }
+
+    // 끝을 넘으면 반대쪽 끝으로 이어지는 index번째 pane을 돌려준다
+    private TerminalPane GetPaneAt(int index)
+    {
+        int count = _panes.Count;
+        return _panes[((index % count) + count) % count];
     }
 
     // 이전 pane의 포커스를 끄고 새 pane에 포커스를 준다
@@ -352,5 +397,15 @@ public class TerminalManager : MonoBehaviour
 
         _focusedPane = pane;
         _focusedPane.SetFocused(true);
+        UpdateBorders();
+    }
+
+    // pane이 2개 이상일 때만 활성 pane의 테두리를 강조한다(1개면 구분할 필요가 없음)
+    private void UpdateBorders()
+    {
+        foreach (TerminalPane pane in _panes)
+        {
+            pane.SetBorderHighlighted(pane == _focusedPane && _panes.Count > 1);
+        }
     }
 }

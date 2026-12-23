@@ -125,13 +125,6 @@ public class TerminalPane : MonoBehaviour
     {
         IsFocused = isFocused;
 
-        // 테두리 색 변경
-        Color borderColor = isFocused ? _focusedBorderColor : _unfocusedBorderColor;
-        foreach (Graphic line in _borderLines)
-        {
-            line.color = borderColor;
-        }
-
         // 비활성 pane은 클릭으로도 선택되지 않게 막음
         _input.interactable = isFocused;
 
@@ -230,6 +223,30 @@ public class TerminalPane : MonoBehaviour
         if (!Session.IsProgramRunning)
         {
             SetInputLine(Session.GetNextCommand(_input.text));
+        }
+    }
+
+    // 테두리를 활성 색으로 강조하거나 평소 색으로 되돌린다
+    public void SetBorderHighlighted(bool isHighlighted)
+    {
+        Color borderColor = isHighlighted ? _focusedBorderColor : _unfocusedBorderColor;
+        foreach (Graphic line in _borderLines)
+        {
+            line.color = borderColor;
+        }
+    }
+
+    // 출력을 한 화면씩 위(-1)나 아래(1)로 스크롤한다
+    public void ScrollPage(int direction)
+    {
+        float scrollY = _outputScroll.content.anchoredPosition.y + direction * _outputScroll.viewport.rect.height;
+        float maxScrollY = GetMaxScrollY();
+        SetScrollY(Mathf.Clamp(scrollY, 0f, maxScrollY));
+
+        // 맨 아래까지 내려왔으면 다시 새 출력을 따라감
+        if (scrollY >= maxScrollY)
+        {
+            _bottomScrollY = maxScrollY;
         }
     }
 
@@ -339,8 +356,8 @@ public class TerminalPane : MonoBehaviour
     // 셸 출력 또는 프로그램 화면을 Output 텍스트에 그린다
     private void RenderOutput()
     {
-        // 프로그램이 화면을 계속 다시 그려도 위로 올려 읽던 위치를 지킴
-        bool keepsScroll = Session.IsProgramRunning && IsScrolledUp();
+        // 새 출력이 나오거나 프로그램이 화면을 다시 그려도 위로 올려 읽던 위치를 지킴
+        bool keepsScroll = IsScrolledUp();
         float scrollY = _outputScroll.content.anchoredPosition.y;
 
         // 프로그램 실행 중이면 프로그램 화면, 아니면 셸 출력
@@ -370,6 +387,12 @@ public class TerminalPane : MonoBehaviour
 
     // 입력하면 입력줄이 보이도록 맨 아래로 내린다
     private void OnInputChanged(string text)
+    {
+        ReturnToBottom();
+    }
+
+    // 위로 올려 둔 상태면 맨 아래로 돌아간다
+    public void ReturnToBottom()
     {
         if (IsScrolledUp())
         {
