@@ -5,9 +5,6 @@ using UnityEngine.InputSystem;
 // 터미널들을 관리하는 클래스
 public class TerminalManager : MonoBehaviour
 {
-    // TODO: RAM 레벨에 따른 한도 적용(처음 1개, 최대 6개)
-    private const int MaxPanes = 6;
-
     [SerializeField] private InputHandler _inputHandler;
 
     // pane 프리팹과 pane을 띄울 영역(TerminalCanvas의 Body)
@@ -23,6 +20,9 @@ public class TerminalManager : MonoBehaviour
     // 화면 분할 트리
     private readonly PaneLayout _layout = new();
 
+    // pane 수 한도를 정하는 게임 상태
+    private GameState _state;
+
     // 모든 세션이 함께 쓰는 명령어 셸
     private CommandShell _shell;
 
@@ -35,9 +35,9 @@ public class TerminalManager : MonoBehaviour
     private void Awake()
     {
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
-        GameState state = GameManager.Instance.State;
-        _shell = new CommandShell(state);
-        _programInstaller = new ProgramInstaller(state, _fileSystem);
+        _state = GameManager.Instance.State;
+        _shell = new CommandShell(_state);
+        _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
 
     private void OnEnable()
@@ -147,8 +147,8 @@ public class TerminalManager : MonoBehaviour
     // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다
     private void AddPane()
     {
-        // 한도를 넘으면 추가하지 않음
-        if (_panes.Count >= MaxPanes)
+        // 한도(처음 1개, 터미널 지식과 RAM으로 최대 6개)를 넘으면 추가하지 않음
+        if (_panes.Count >= _state.PaneCapacity)
         {
             return;
         }
