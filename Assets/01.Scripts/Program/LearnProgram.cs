@@ -1,18 +1,16 @@
 ﻿using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 지식 목록을 보여 주고, 해금 모드에서 번호로 배우고 상세 보기 모드에서 내용을 살펴보는 프로그램
-public class LearnProgram : IProgram, IModeProgram
+// 지식 목록을 보여 주고 방향키로 고른 지식을 Enter로 배우는 프로그램
+public class LearnProgram : IProgram
 {
     // 재화 값을 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
 
-    private const string Prompt = "배울 번호:";
-
-    // 배운 지식 수와 모드 전환 안내를 상태 줄에 함께 넣을 수 있는 최소 폭
+    // 배운 지식 수와 조작 안내를 상태 줄에 함께 넣을 수 있는 최소 폭
     private const int FullStatusColumns = 56;
-    private const string FullModeHint = "Ctrl + Q 모드 전환";
-    private const string CompactModeHint = "Ctrl+Q 모드 전환";
+    private const string FullKeyHint = "↑ / ↓ 이동  Enter 해금";
+    private const string CompactKeyHint = "Enter 해금";
 
     private readonly GameState _state;
     private readonly LearnScreen _screen;
@@ -23,11 +21,8 @@ public class LearnProgram : IProgram, IModeProgram
 
     private TerminalSession _session;
 
-    // 마지막 입력의 결과로 화면 아래에 보일 안내
+    // 마지막 Enter의 결과로 화면 아래에 보일 안내
     private string _message = string.Empty;
-
-    // 상세 보기 모드인지 여부(아니면 해금 모드)
-    private bool _isDetailMode;
 
     // 마지막으로 그린 뒤 흐른 시간
     private float _elapsedSeconds;
@@ -41,46 +36,33 @@ public class LearnProgram : IProgram, IModeProgram
 
     public void Start(TerminalSession session)
     {
-        // 첫 화면을 그리고 번호를 입력받음
+        // 첫 화면을 그림(키를 하나씩 받으므로 입력줄은 켜지 않음)
         _session = session;
         Render();
-        _session.EnableLineInput(Prompt);
     }
 
     public void HandleKey(Key key)
     {
-        // 입력줄이 없는 상세 보기 모드에서만 ↑, ↓로 살펴볼 지식을 옮김
-        if (!_isDetailMode || key is not (Key.UpArrow or Key.DownArrow))
+        switch (key)
         {
-            return;
+            case Key.UpArrow:
+                Move(-1);
+                break;
+            case Key.DownArrow:
+                Move(1);
+                break;
+            case Key.Enter:
+            case Key.NumpadEnter:
+                // 배운 결과나 안내를 화면에 바로 반영
+                _message = Learn(_screen.Selected);
+                Render();
+                break;
         }
-
-        _screen.MoveSelection(key == Key.UpArrow ? -1 : 1);
-        Render();
-    }
-
-    public void SwitchMode()
-    {
-        // 해금 모드에서만 번호 입력줄을 보이고, 지난 안내는 지움
-        _isDetailMode = !_isDetailMode;
-        _message = string.Empty;
-        if (_isDetailMode)
-        {
-            _session.DisableLineInput();
-        }
-        else
-        {
-            _session.EnableLineInput(Prompt);
-        }
-
-        Render();
     }
 
     public void HandleLine(string line)
     {
-        // 배운 결과나 안내를 화면에 바로 반영
-        _message = Learn(line);
-        Render();
+        // 입력줄을 쓰지 않음
     }
 
     public void Tick(float deltaTime)
@@ -98,28 +80,18 @@ public class LearnProgram : IProgram, IModeProgram
         // 정리할 것이 없음
     }
 
-    // 입력한 번호의 지식을 배우고 결과 안내를 돌려준다
-    private string Learn(string line)
+    // 고른 지식을 옮기고 지난 안내를 지운다
+    private void Move(int direction)
     {
-        if (string.IsNullOrWhiteSpace(line))
-        {
-            return string.Empty;
-        }
+        _message = string.Empty;
+        _screen.MoveSelection(direction);
+        Render();
+    }
 
-        // 화면에 보이는 번호로 지식을 찾음
-        IReadOnlyList<KnowledgeBalance> choices = _screen.Choices;
-        if (choices.Count == 0)
-        {
-            return "배울 수 있는 지식이 없습니다.";
-        }
-
-        if (!int.TryParse(line.Trim(), out int number) || number < 1 || number > choices.Count)
-        {
-            return $"1부터 {choices.Count} 사이의 번호를 입력하세요.";
-        }
-
+    // 고른 지식을 배우고 결과 안내를 돌려준다
+    private string Learn(KnowledgeBalance knowledge)
+    {
         // 다른 pane에서 방금 배웠으면 비용을 두 번 내지 않음
-        KnowledgeBalance knowledge = choices[number - 1];
         string name = knowledge.DisplayName;
         if (_state.HasKnowledge(knowledge.Type))
         {
@@ -137,6 +109,8 @@ public class LearnProgram : IProgram, IModeProgram
             return $"재화가 부족합니다: {_costText.GetShortage(knowledge.Costs)}";
         }
 
+        // 배운 지식은 맨 아래로 내려가므로 이어서 배울 수 있게 옆 항목을 고름
+        _screen.SelectNeighbor();
         _state.AddKnowledge(knowledge.Type);
         return $"학습 완료: {name}";
     }
@@ -145,25 +119,17 @@ public class LearnProgram : IProgram, IModeProgram
     private void Render()
     {
         _elapsedSeconds = 0f;
-        if (_isDetailMode)
-        {
-            _screen.BuildDetail(_session.Columns, _session.Rows, _lines);
-        }
-        else
-        {
-            _screen.BuildUnlock(_session.Columns, _session.Rows, _message, _lines);
-        }
-
+        _screen.Build(_session.Columns, _session.Rows, _message, _lines);
         _session.SetScreen(_lines);
         ShowStatus();
     }
 
-    // 배운 지식 수와 모드 전환 안내를 상태 줄에 표시한다(좁으면 안내만)
+    // 배운 지식 수와 조작 안내를 상태 줄에 표시한다(좁으면 안내만)
     private void ShowStatus()
     {
         string status = _session.Columns >= FullStatusColumns
-            ? $"learn  {_screen.LearnedCount} / {_state.Balance.Knowledge.Count}  {FullModeHint}"
-            : CompactModeHint;
+            ? $"learn  {_screen.LearnedCount} / {_state.Balance.Knowledge.Count}  {FullKeyHint}"
+            : CompactKeyHint;
         if (status != _session.StatusText)
         {
             _session.SetStatus(status);

@@ -62,7 +62,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.ClearScreenRequested += ClearScreen;
         _inputHandler.KeyPressed += HandleKey;
         _inputHandler.InterruptRequested += Interrupt;
-        _inputHandler.SwitchModeRequested += SwitchMode;
         _inputHandler.AddPaneRequested += AddPane;
         _inputHandler.ClosePaneRequested += ClosePane;
         _inputHandler.SwitchPaneRequested += SwitchPane;
@@ -88,7 +87,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.ClearScreenRequested -= ClearScreen;
         _inputHandler.KeyPressed -= HandleKey;
         _inputHandler.InterruptRequested -= Interrupt;
-        _inputHandler.SwitchModeRequested -= SwitchMode;
         _inputHandler.AddPaneRequested -= AddPane;
         _inputHandler.ClosePaneRequested -= ClosePane;
         _inputHandler.SwitchPaneRequested -= SwitchPane;
@@ -279,12 +277,6 @@ public class TerminalManager : MonoBehaviour
         {
             _focusedPane.Session.InterruptProgram();
         }
-    }
-
-    // 활성 pane의 실행 중인 프로그램의 모드를 바꾼다(Ctrl+Q)
-    private void SwitchMode()
-    {
-        _focusedPane.Session.SwitchProgramMode();
     }
 
     // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, 터미널 지식과 RAM으로 최대 6개)

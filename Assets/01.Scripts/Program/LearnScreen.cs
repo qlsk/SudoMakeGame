@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-// 배운 지식과 배울 수 있는 지식을 한 줄씩 나열해 learn 화면의 줄을 만드는 클래스
+// 지식 목록과 고른 지식의 상세 내용으로 learn 화면의 줄을 만드는 클래스
 public class LearnScreen
 {
     // 구분선의 최대 폭
@@ -35,19 +35,17 @@ public class LearnScreen
     private readonly UnlockRules _rules;
     private readonly CostText _costText;
 
-    // 화면에 보이는 지식과, 그중 번호 순서대로 담은 배울 수 있는 지식
+    // 화면에 보이는 지식(배울 수 있는 지식 다음에 배운 지식)
     private readonly List<KnowledgeBalance> _items = new();
-    private readonly List<KnowledgeBalance> _choices = new();
 
     // 상세 내용을 만들 때 재사용하는 목록
     private readonly List<string> _detail = new();
 
-    // 상세 보기에서 고른 지식(다른 pane에서 배워 목록이 늘어나도 유지)과 목록의 첫 줄
-    private KnowledgeBalance _selected;
+    // 목록에서 보이는 첫 항목의 위치
     private int _firstVisible;
 
-    // 마지막으로 만든 화면에서 배울 수 있는 지식(번호 순서)
-    public IReadOnlyList<KnowledgeBalance> Choices => _choices;
+    // 지금 고른 지식(다른 pane에서 배워 목록이 바뀌어도 유지)
+    public KnowledgeBalance Selected { get; private set; }
 
     // 배운 지식 수
     public int LearnedCount
@@ -71,27 +69,13 @@ public class LearnScreen
         _costText = new CostText(state);
     }
 
-    // 해금 모드의 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
-    public void BuildUnlock(int columns, int rows, string message, List<string> lines)
+    // 화면의 줄을 만들어 목록에 담는다(고른 지식의 상세 내용과 안내가 맨 아래에 보임)
+    public void Build(int columns, int rows, string message, List<string> lines)
     {
-        Begin(columns, rows, lines);
-        int number = 0;
-        foreach (KnowledgeBalance knowledge in _items)
-        {
-            lines.Add($"  {BuildItem(knowledge, ref number)}");
-        }
-
+        _frame.Begin(lines, columns, rows);
+        _frame.AddPinnedHeader();
         _frame.AddRule();
-        if (message.Length > 0)
-        {
-            lines.Add(message);
-        }
-    }
-
-    // 상세 보기 모드의 줄을 만들어 목록에 담는다(고른 지식의 내용이 맨 아래에 보임)
-    public void BuildDetail(int columns, int rows, List<string> lines)
-    {
-        Begin(columns, rows, lines);
+        CollectItems();
         int selected = GetSelectedIndex();
 
         // 고른 지식이 바뀌어도 목록이 흔들리지 않게 가장 긴 상세 내용의 자리를 남김
@@ -102,52 +86,61 @@ public class LearnScreen
             detailRows = Math.Max(detailRows, _detail.Count);
         }
 
-        // 목록이 다 들어가지 않으면 고른 지식이 보이는 부분만 넣음
-        int visible = Math.Min(_items.Count, Math.Max(MinListRows, rows - lines.Count - 1 - detailRows));
+        // 목록이 다 들어가지 않으면 고른 지식이 보이는 부분만 넣음(구분선과 안내의 두 줄도 뺌)
+        int visible = Math.Min(_items.Count, Math.Max(MinListRows, rows - lines.Count - 2 - detailRows));
         _firstVisible = Math.Clamp(_firstVisible, selected - visible + 1, selected);
         _firstVisible = Math.Clamp(_firstVisible, 0, _items.Count - visible);
-
-        int number = 0;
-        for (int i = 0; i < _items.Count; i++)
+        for (int i = _firstVisible; i < _firstVisible + visible; i++)
         {
-            string item = BuildItem(_items[i], ref number);
-            if (i >= _firstVisible && i < _firstVisible + visible)
-            {
-                lines.Add($"{(i == selected ? _frame.Accent(">") : " ")} {item}");
-            }
+            lines.Add($"{(i == selected ? _frame.Accent(">") : " ")} {BuildItem(_items[i])}");
         }
 
         _frame.AddRule();
-        FillDetail(_selected, columns);
+        FillDetail(Selected, columns);
         lines.AddRange(_detail);
+        if (message.Length > 0)
+        {
+            lines.Add(message);
+        }
     }
 
-    // 상세 보기에서 고른 지식을 위(-1)나 아래(1)로 옮긴다(처음과 끝에서 멈춤)
+    // 고른 지식을 위(-1)나 아래(1)로 옮긴다(처음과 끝에서 멈춤)
     public void MoveSelection(int direction)
     {
-        int index = Math.Clamp(GetSelectedIndex() + direction, 0, _items.Count - 1);
-        _selected = _items[index];
+        Selected = _items[Math.Clamp(GetSelectedIndex() + direction, 0, _items.Count - 1)];
     }
 
-    // 머리글을 넣고, 배웠거나 배울 수 있는 지식을 모은다
-    private void Begin(int columns, int rows, List<string> lines)
+    // 고른 지식을 배우기 직전에 옆의 배울 수 있는 지식을 고른다(아래, 위 순서로 찾고 없으면 다음에 그릴 때 첫 항목)
+    public void SelectNeighbor()
     {
-        _frame.Begin(lines, columns, rows);
-        _frame.AddPinnedHeader();
-        _frame.AddRule();
+        int index = GetSelectedIndex();
+        if (index + 1 < _items.Count && !_state.HasKnowledge(_items[index + 1].Type))
+        {
+            Selected = _items[index + 1];
+        }
+        else
+        {
+            Selected = index > 0 ? _items[index - 1] : null;
+        }
+    }
 
+    // 배울 수 있는 지식을 먼저, 배운 지식을 맨 아래에 모은다
+    private void CollectItems()
+    {
         _items.Clear();
-        _choices.Clear();
+        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
+        {
+            if (!_state.HasKnowledge(knowledge.Type) && _rules.IsKnowledgeUnlocked(knowledge))
+            {
+                _items.Add(knowledge);
+            }
+        }
+
         foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
         {
             if (_state.HasKnowledge(knowledge.Type))
             {
                 _items.Add(knowledge);
-            }
-            else if (_rules.IsKnowledgeUnlocked(knowledge))
-            {
-                _items.Add(knowledge);
-                _choices.Add(knowledge);
             }
         }
     }
@@ -155,15 +148,15 @@ public class LearnScreen
     // 고른 지식의 목록 위치를 돌려준다(아직 고르지 않았으면 첫 번째를 고름)
     private int GetSelectedIndex()
     {
-        int index = Math.Max(0, _items.IndexOf(_selected));
-        _selected = _items[index];
+        int index = Math.Max(0, _items.IndexOf(Selected));
+        Selected = _items[index];
         return index;
     }
 
-    // 상태에 맞는 색으로 번호와 이름을 만든다(배운 지식은 번호 대신 v)
-    private string BuildItem(KnowledgeBalance knowledge, ref int number)
+    // 상태에 맞는 색으로 표시와 이름을 만든다(배운 지식은 v)
+    private string BuildItem(KnowledgeBalance knowledge)
     {
-        string mark = _state.HasKnowledge(knowledge.Type) ? "v" : $"{++number}";
+        string mark = _state.HasKnowledge(knowledge.Type) ? "v" : " ";
         return ScreenFrame.Colorize($"[{mark}] {knowledge.DisplayName}", GetColor(knowledge));
     }
 
