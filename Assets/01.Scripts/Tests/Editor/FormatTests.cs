@@ -110,6 +110,36 @@ public class FormatTests
         Assert.That(_state.FormatCount, Is.EqualTo(1));
     }
 
+    [Test]
+    public void Shop_OpensOneUpgradePerFormat()
+    {
+        // 권한 조각이 많아도 포맷한 횟수만큼만 순서대로 살 수 있음
+        FormatShop shop = new(_state);
+        _state.Add(ResourceType.PermissionFragment, 6d);
+        Assert.That(shop.TryBuyNext(), Is.False);
+        Assert.That(shop.GetMissingFormats(_state.Balance.FormatUpgrades[2]), Is.EqualTo(3));
+
+        _state.Format();
+        Assert.That(shop.TryBuyNext(), Is.True);
+        Assert.That(_state.HasFormatUpgrade(FormatUpgradeType.ListAll), Is.True);
+        AssertClose(_state.ProductionMultiplier, 5d);
+        AssertClose(_state.GetAmount(ResourceType.PermissionFragment), 4d);
+        Assert.That(shop.TryBuyNext(), Is.False);
+
+        _state.Format();
+        Assert.That(shop.TryBuyNext(), Is.True);
+        AssertClose(_state.ProductionMultiplier, 40d);
+
+        // 세 번째는 3개가 필요하므로 2개로는 살 수 없음
+        _state.Format();
+        Assert.That(shop.TryBuyNext(), Is.False);
+        _state.Add(ResourceType.PermissionFragment, 1d);
+        Assert.That(shop.TryBuyNext(), Is.True);
+        AssertClose(_state.HallucinationChance, 0.05d);
+        Assert.That(shop.Next, Is.Null);
+        Assert.That(shop.TryBuyNext(), Is.False);
+    }
+
     private static void AssertClose(double actual, double expected)
     {
         Assert.That(actual, Is.EqualTo(expected).Within(Tolerance));
