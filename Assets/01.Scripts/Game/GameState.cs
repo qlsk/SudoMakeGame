@@ -384,6 +384,18 @@ public class GameState
                 ApplyChange((ResourceType)i, _gains[i], _drains[i]);
             }
         }
+
+        TickBugs(deltaTime);
+    }
+
+    // 오픈 소스 기여자의 버그를 늘리고 QA로 경미 버그를 고친다
+    private void TickBugs(double deltaTime)
+    {
+        if (HasKnowledge(KnowledgeType.QualityAssurance))
+        {
+            Bugs.AddContributed(GetLevelPenalty(UpgradeType.OpenSource) * deltaTime);
+            Bugs.FixMinor(GetLevelEffect(UpgradeType.QualityAssurance) * deltaTime);
+        }
     }
 
     // 흐른 시간 동안 저절로 늘고 줄 양을 버퍼에 모은다

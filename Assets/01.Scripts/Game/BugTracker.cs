@@ -13,6 +13,10 @@ public class BugTracker
     // 다음에 생길 버그의 ID
     private int _nextId = 1;
 
+    // 1이 될 때마다 버그가 하나 생기거나 고쳐지는 진행량
+    private double _contributedProgress;
+    private double _autoFixProgress;
+
     public IReadOnlyList<Bug> Items => _items;
 
     public BugTracker(BalanceData balance, Random random)
@@ -44,6 +48,36 @@ public class BugTracker
         return bug;
     }
 
+    // 오픈 소스 기여자가 만드는 버그를 amount개만큼 진행한다
+    public void AddContributed(double amount)
+    {
+        _contributedProgress += amount;
+        while (_contributedProgress >= 1d)
+        {
+            _contributedProgress -= 1d;
+            Create(true);
+        }
+    }
+
+    // 경미 버그를 오래된 것부터 amount개만큼 고친다
+    public void FixMinor(double amount)
+    {
+        _autoFixProgress += amount;
+        Bug bug = FindOldest(BugSeverity.Minor);
+        while (bug != null && _autoFixProgress >= 1d)
+        {
+            _autoFixProgress -= 1d;
+            Remove(bug, BugState.Fixed);
+            bug = FindOldest(BugSeverity.Minor);
+        }
+
+        // 고칠 버그가 없는 동안의 진행량은 모아 두지 않음
+        if (bug == null)
+        {
+            _autoFixProgress = 0d;
+        }
+    }
+
     // 남아 있는 버그를 ID로 찾는다(없으면 null)
     public Bug Find(int id)
     {
@@ -57,6 +91,20 @@ public class BugTracker
         {
             bug.State = state;
         }
+    }
+
+    private Bug FindOldest(BugSeverity severity)
+    {
+        // 매 프레임 실행되므로 람다 대신 for로 찾음
+        for (int i = 0; i < _items.Count; i++)
+        {
+            if (_items[i].Severity == severity)
+            {
+                return _items[i];
+            }
+        }
+
+        return null;
     }
 
     // 밸런스의 비율대로 심각도를 고른다

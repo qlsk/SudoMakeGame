@@ -63,11 +63,56 @@ public class BugTests
         Assert.That((double)hidden / count, Is.EqualTo(0.02d).Within(0.01d));
     }
 
+    [Test]
+    public void OpenSource_MakesContributedBugsAfterQualityAssurance()
+    {
+        // 1레벨이면 초당 0.0005개, 2,000초에 1개
+        _state.AddUpgradeLevel(UpgradeType.OpenSource);
+        _state.Tick(2001d);
+        Assert.That(_state.Bugs.Items, Is.Empty);
+
+        _state.AddKnowledge(KnowledgeType.QualityAssurance);
+        _state.Tick(2001d);
+        Assert.That(_state.Bugs.Items.Count, Is.EqualTo(1));
+        Assert.That(_state.Bugs.Items[0].Location, Does.StartWith("contrib/"));
+    }
+
+    [Test]
+    public void QualityAssurance_FixesOnlyMinorBugs()
+    {
+        _state.AddKnowledge(KnowledgeType.QualityAssurance);
+        _state.AddUpgradeLevel(UpgradeType.QualityAssurance);
+
+        // 고칠 버그가 없는 동안에는 진행량이 쌓이지 않음
+        _state.Tick(1000d);
+        for (int i = 0; i < 50; i++)
+        {
+            _state.Bugs.Create(false);
+        }
+
+        int minor = CountMinor();
+        int others = 50 - minor;
+        _state.Tick(60d);
+        Assert.That(CountMinor(), Is.EqualTo(minor));
+
+        // 초당 0.015개이므로 67초마다 1개
+        _state.Tick(7d);
+        Assert.That(CountMinor(), Is.EqualTo(minor - 1));
+        _state.Tick(100000d);
+        Assert.That(CountMinor(), Is.EqualTo(0));
+        Assert.That(_state.Bugs.Items.Count, Is.EqualTo(others));
+    }
+
     private void Type(int count)
     {
         for (int i = 0; i < count; i++)
         {
             _state.WriteCode();
         }
+    }
+
+    private int CountMinor()
+    {
+        return _state.Bugs.Items.Count(bug => bug.Severity == BugSeverity.Minor);
     }
 }
