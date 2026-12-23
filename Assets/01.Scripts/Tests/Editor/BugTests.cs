@@ -294,8 +294,14 @@ public class BugTests
 
     private void Type(int count)
     {
+        // 코드가 가득 차면 타이핑이 막히므로 빌드에 쓴 것처럼 비워 가며 침
         for (int i = 0; i < count; i++)
         {
+            if (_state.IsCodeFull)
+            {
+                _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, _state.GetAmount(ResourceType.Code)) });
+            }
+
             _state.WriteCode();
         }
     }

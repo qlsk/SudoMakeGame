@@ -7,6 +7,8 @@ public class CodeProgram : IProgram
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
 
+    private const string FullNotice = "코드가 가득 찼습니다.";
+
     // 화면에 보이는 소스 코드
     private readonly SourceWriter _source = new();
 
@@ -37,6 +39,13 @@ public class CodeProgram : IProgram
 
     public void HandleKey(Key key)
     {
+        // 코드가 가득 차 있으면 타이핑을 받지 않고 알림
+        if (_state.IsCodeFull)
+        {
+            _session.ShowNotice(FullNotice);
+            return;
+        }
+
         // 코드를 얻고 화면에 소스를 이어 씀
         _state.WriteCode();
         _source.Write(CharactersPerKey);

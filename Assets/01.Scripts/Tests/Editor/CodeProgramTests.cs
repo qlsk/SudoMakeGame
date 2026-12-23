@@ -70,6 +70,27 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void HandleKey_WhenFull_ChangesNothing()
+    {
+        // 한계치 바로 아래에서 친 키는 한계치까지 채움
+        _state.AddKnowledge(KnowledgeType.DeepWork);
+        _state.Add(ResourceType.Code, 499.5d);
+        _session.HandleKey(Key.A);
+        Assert.That(_state.IsCodeFull, Is.True);
+        string[] screen = System.Linq.Enumerable.ToArray(_session.ScreenLines);
+        long keystrokes = _state.TotalKeystrokes;
+        double flow = _state.Flow;
+
+        // 가득 찬 뒤에는 소스, 몰입, 총 타이핑이 그대로이고 공지만 보임
+        _session.HandleKey(Key.B);
+        Assert.That(_session.ScreenLines, Is.EqualTo(screen));
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(keystrokes));
+        Assert.That(_state.Flow, Is.EqualTo(flow));
+        Assert.That(_session.NoticeText, Is.EqualTo("코드가 가득 찼습니다."));
+        Assert.That(_state.WriteCode(), Is.EqualTo(0d));
+    }
+
+    [Test]
     public void Restart_KeepsCode()
     {
         _session.HandleKey(Key.A);

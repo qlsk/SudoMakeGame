@@ -121,6 +121,9 @@ public class GameState
         * ProductionMultiplier
         * CaffeineMultiplier;
 
+    // 코드가 한계치까지 차서 타이핑해도 더 쌓이지 않는지 여부
+    public bool IsCodeFull => GetAmount(ResourceType.Code) >= GetLimit(ResourceType.Code);
+
     // 키 1번에 줄어드는 카페인(의자는 레벨마다 곱하고 RAM은 레벨마다 더함)
     public double CaffeinePerKey =>
         _balance.CaffeinePerKey
@@ -519,8 +522,14 @@ public class GameState
     }
 
     // 키 1번만큼 코드를 쓰고 실제로 늘어난 코드를 돌려준다(카페인, 몰입, 기술 부채도 함께 바뀜)
+    // 코드가 가득 차 있으면 아무것도 바뀌지 않고 0을 돌려준다
     public double WriteCode()
     {
+        if (IsCodeFull)
+        {
+            return 0d;
+        }
+
         // 지금 배율로 코드를 얻음
         double code = CodePerKey;
         double debt = GetDebtFromCode(code) * (1d + GetLevelPenalty(UpgradeType.CrunchMode));
