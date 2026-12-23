@@ -2,7 +2,7 @@
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 
-// option의 타건음 설정을 이 PC에 저장하고, 키를 누를 때마다 타건음을 내는 클래스
+// option의 타건음 설정을 이 PC에 저장하고, 키를 누를 때마다, 그리고 누르고 있는 동안 타건음을 내는 클래스
 [DefaultExecutionOrder(-80)]
 public class SoundManager : SingletonBehaviour<SoundManager>
 {
@@ -14,6 +14,12 @@ public class SoundManager : SingletonBehaviour<SoundManager>
 
     // 무작위로 고를 타건음 샘플(실제 키보드를 녹음한 소리)
     [SerializeField] private AudioClip[] _typingClips;
+
+    // 키를 누르고 있을 때 타건음을 반복할 때를 정함
+    private readonly KeyRepeater _soundRepeater = new();
+
+    // 마지막으로 누른 뒤 아직 떼지 않은 키(없으면 None)
+    private Key _heldKey;
 
     // 타건음 켜기/끄기와 볼륨(진행 데이터와 따로 PC에 남음)
     public OptionSettings Settings { get; private set; }
@@ -35,9 +41,17 @@ public class SoundManager : SingletonBehaviour<SoundManager>
 
     private void Update()
     {
-        // 이번 프레임에 실제 키를 하나라도 눌렀으면 한 번만 소리를 냄
         Keyboard keyboard = Keyboard.current;
-        if (keyboard != null && HasNewKeyPress(keyboard))
+        if (keyboard == null)
+        {
+            return;
+        }
+
+        // 이번 프레임에 실제 키를 하나라도 눌렀거나 누르고 있는 키가 반복될 때 한 번만 소리를 냄
+        bool hasNewKey = HasNewKeyPress(keyboard);
+        UpdateHeldKey(keyboard);
+        bool isRepeated = _soundRepeater.Tick((int)_heldKey, Time.unscaledDeltaTime);
+        if (hasNewKey || isRepeated)
         {
             PlayTypingSound();
         }
@@ -76,6 +90,24 @@ public class SoundManager : SingletonBehaviour<SoundManager>
         }
 
         return false;
+    }
+
+    // 마지막으로 누른 키를 떼지 않았는지 확인한다(Shift, Ctrl 등은 누르고 있어도 반복하지 않음)
+    private void UpdateHeldKey(Keyboard keyboard)
+    {
+        foreach (KeyControl key in keyboard.allKeys)
+        {
+            if (!key.synthetic && key.wasPressedThisFrame && !InputHandler.IsModifierKey(key.keyCode))
+            {
+                _heldKey = key.keyCode;
+            }
+        }
+
+        // Ctrl 단축키는 한 번만 실행되므로 소리도 반복하지 않음
+        if (_heldKey != Key.None && (!keyboard[_heldKey].isPressed || keyboard.ctrlKey.isPressed))
+        {
+            _heldKey = Key.None;
+        }
     }
 
     // 바뀐 설정을 바로 PC에 남긴다

@@ -34,6 +34,13 @@ public class InputHandler : MonoBehaviour
     // ↑, ↓가 마지막으로 눌려 있던 프레임
     private int _lastHistoryKeyFrame = -2;
 
+    // Shift, Ctrl처럼 혼자서는 글자를 입력하지 않는 키인지 확인한다
+    public static bool IsModifierKey(Key key)
+    {
+        return key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl
+            or Key.LeftAlt or Key.RightAlt or Key.LeftMeta or Key.RightMeta;
+    }
+
     private void Update()
     {
         HandlePointer();

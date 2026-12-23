@@ -250,19 +250,12 @@ public class TerminalManager : MonoBehaviour
     // 활성 pane의 실행 중인 프로그램에 키를 전달한다(글자를 입력하면 맨 아래로 돌아감)
     private void HandleKey(Key key)
     {
-        if (!IsModifierKey(key))
+        if (!InputHandler.IsModifierKey(key))
         {
             _focusedPane.ReturnToBottom();
         }
 
         _focusedPane.Session.HandleKey(key);
-    }
-
-    // Shift, Ctrl처럼 혼자서는 글자를 입력하지 않는 키인지 확인한다
-    private static bool IsModifierKey(Key key)
-    {
-        return key is Key.LeftShift or Key.RightShift or Key.LeftCtrl or Key.RightCtrl
-            or Key.LeftAlt or Key.RightAlt or Key.LeftMeta or Key.RightMeta;
     }
 
     // 활성 pane의 출력을 한 화면 위로 스크롤한다(PgUp)
