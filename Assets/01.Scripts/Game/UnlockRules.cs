@@ -39,6 +39,20 @@ public class UnlockRules
             && (!scale.RequiresQualityAssurance || _state.HasKnowledge(KnowledgeType.QualityAssurance));
     }
 
+    // 선행 지식을 모두 배워 learn에 보일 수 있는 지식인지 확인한다
+    public bool IsKnowledgeUnlocked(KnowledgeBalance knowledge)
+    {
+        foreach (KnowledgeType prerequisite in knowledge.Prerequisites)
+        {
+            if (!_state.HasKnowledge(prerequisite))
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     // 재화나 능력치를 화면에 보여 줘도 되는지 확인한다
     public bool IsResourceUnlocked(ResourceType type)
     {

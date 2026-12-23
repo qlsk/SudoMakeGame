@@ -180,14 +180,20 @@ public class GameState
     {
         foreach (ResourceAmount cost in costs)
         {
-            double remaining = GetAmount(cost.Type) - cost.Amount;
-            if (remaining < _resources[cost.Type].MinimumAfterSpending - CostTolerance)
+            if (!CanAfford(cost))
             {
                 return false;
             }
         }
 
         return true;
+    }
+
+    // 비용 하나를 낼 수 있는지 확인한다
+    public bool CanAfford(ResourceAmount cost)
+    {
+        double remaining = GetAmount(cost.Type) - cost.Amount;
+        return remaining >= _resources[cost.Type].MinimumAfterSpending - CostTolerance;
     }
 
     // 비용을 모두 낼 수 있을 때만 한꺼번에 차감한다
