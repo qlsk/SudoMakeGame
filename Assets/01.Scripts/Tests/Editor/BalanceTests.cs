@@ -27,7 +27,7 @@ public class BalanceTests
         AssertCoversAll(_balance.Upgrades.Select(item => item.Type));
         AssertCoversAll(_balance.Scales.Select(item => item.Scale));
         AssertCoversAll(_balance.BugSeverities.Select(item => item.Severity));
-        AssertCoversAll(_balance.RebootUpgrades.Select(item => item.Type));
+        AssertCoversAll(_balance.FormatUpgrades.Select(item => item.Type));
     }
 
     [Test]
@@ -82,7 +82,7 @@ public class BalanceTests
         }
     }
 
-    // 모든 지식과 재부팅까지 해금한 상태로 만든다
+    // 모든 지식과 포맷까지 해금한 상태로 만든다
     private void UnlockEverything()
     {
         _state.MarkReadmeRead();
@@ -93,7 +93,7 @@ public class BalanceTests
             _state.AddKnowledge(knowledge.Type);
         }
 
-        _state.Add(ResourceType.Fans, _balance.RebootRequiredFans[0]);
+        _state.Add(ResourceType.Fans, _balance.FormatRequiredFans[0]);
     }
 
     // enum의 모든 값이 빠지거나 겹치지 않고 한 번씩 있는지 확인한다

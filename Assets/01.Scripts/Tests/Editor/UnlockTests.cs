@@ -78,13 +78,13 @@ public class UnlockTests
     }
 
     [Test]
-    public void Reboot_NeedsOnlyFans()
+    public void Format_NeedsOnlyFans()
     {
         // 지식과 상관없이 누적 팬 400이면 열림
         _state.Add(ResourceType.Fans, 399d);
-        AssertInstalled(ProgramNames.Reboot, false);
+        AssertInstalled(ProgramNames.Format, false);
         _state.Add(ResourceType.Fans, 1d);
-        AssertInstalled(ProgramNames.Reboot, true);
+        AssertInstalled(ProgramNames.Format, true);
     }
 
     // 해금을 반영한 뒤 실행 파일이 루트에 있는지 확인한다

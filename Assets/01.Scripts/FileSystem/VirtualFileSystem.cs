@@ -18,7 +18,7 @@ public class VirtualFileSystem
     public VirtualFile Readme { get; }
 
     // 숨김 파일을 찾을 수 있는지 여부(ls -a를 사기 전에는 이름을 직접 입력해도 없는 파일로 처리)
-    // TODO: 재부팅 업그레이드 ls -a와 연결
+    // TODO: 포맷 업그레이드 ls -a와 연결
     public bool CanSeeHidden { get; set; }
 
     public VirtualFileSystem()

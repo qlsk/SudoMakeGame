@@ -56,7 +56,7 @@ public class DevActionsTests
     [TestCase(ProgramNames.Upgrade)]
     [TestCase(ProgramNames.Debug)]
     [TestCase(ProgramNames.Ai)]
-    [TestCase(ProgramNames.Reboot)]
+    [TestCase(ProgramNames.Format)]
     public void UnlockProgram_MeetsUnlockRule(string program)
     {
         UnlockRules rules = new(_state);

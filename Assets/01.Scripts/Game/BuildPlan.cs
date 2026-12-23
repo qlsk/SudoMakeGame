@@ -20,7 +20,7 @@ public class BuildPlan
     // 생산 개수와 평판을 정하는 품질
     public double Quality { get; }
 
-    // 생산 개수에 곱하는 재부팅 배율(생산량 배율의 제곱근), 엔진 배율, 치명 버그 배율
+    // 생산 개수에 곱하는 포맷 배율(생산량 배율의 제곱근), 엔진 배율, 치명 버그 배율
     public double ProductionFactor { get; }
     public double EngineFactor { get; }
     public double BugFactor { get; } = 1d;

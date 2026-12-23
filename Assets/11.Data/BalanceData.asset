@@ -1651,7 +1651,7 @@ MonoBehaviour:
   _wontfixIdeaReward: 1
   _testCasesPerBug: 1
   _testCasesPerHallucination: 5
-  _rebootUpgrades:
+  _formatUpgrades:
   - _type: 0
     _cost: 2
     _effect: 5
@@ -1661,7 +1661,7 @@ MonoBehaviour:
   - _type: 2
     _cost: 3
     _effect: 0.05
-  _rebootRequiredFans:
+  _formatRequiredFans:
   - 400
   - 50000
   - 20000000

@@ -21,7 +21,7 @@ public class LsCommand : ICommand
 
     public void Execute(TerminalSession session, IReadOnlyList<string> args)
     {
-        // TODO: 재부팅 업그레이드 ls -a를 사면 -a로 숨김 파일까지 표시
+        // TODO: 포맷 업그레이드 ls -a를 사면 -a로 숨김 파일까지 표시
         if (args.Count > 0 && args[0].StartsWith(OptionPrefix, StringComparison.Ordinal))
         {
             session.AppendOutput($"ls: invalid option -- '<noparse>{args[0].Substring(OptionPrefix.Length)}</noparse>'");

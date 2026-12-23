@@ -5,10 +5,10 @@ public class UnlockRules
 {
     private readonly GameState _state;
 
-    // reboot는 첫 재부팅 조건을 채우면 나타나고, 한 번 재부팅한 뒤에는 항상 남음
-    private bool IsRebootUnlocked =>
-        _state.RebootCount > 0
-        || _state.GetAmount(ResourceType.Fans) >= _state.Balance.RebootRequiredFans[0];
+    // format은 첫 포맷 조건을 채우면 나타나고, 한 번 포맷한 뒤에는 항상 남음
+    private bool IsFormatUnlocked =>
+        _state.FormatCount > 0
+        || _state.GetAmount(ResourceType.Fans) >= _state.Balance.FormatRequiredFans[0];
 
     public UnlockRules(GameState state)
     {
@@ -21,13 +21,13 @@ public class UnlockRules
         return name switch
         {
             ProgramNames.Code => _state.HasReadReadme,
-            ProgramNames.Stats => _state.TotalCode > 0d || _state.RebootCount > 0,
+            ProgramNames.Stats => _state.TotalCode > 0d || _state.FormatCount > 0,
             ProgramNames.Build => _state.TotalCode >= _state.Balance.BuildUnlockTotalCode,
             ProgramNames.Release => _state.BuildCount > 0,
             ProgramNames.Learn or ProgramNames.Upgrade => _state.ReleaseCount > 0,
             ProgramNames.Debug => _state.HasKnowledge(KnowledgeType.QualityAssurance),
             ProgramNames.Ai => _state.HasKnowledge(KnowledgeType.ArtificialIntelligence),
-            ProgramNames.Reboot => IsRebootUnlocked,
+            ProgramNames.Format => IsFormatUnlocked,
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, "해금 조건이 없는 프로그램입니다."),
         };
     }
@@ -75,7 +75,7 @@ public class UnlockRules
             UnlockCondition.Knowledge => _state.HasKnowledge(knowledge),
             UnlockCondition.Code => IsProgramUnlocked(ProgramNames.Code),
             UnlockCondition.FirstBuild => _state.BuildCount > 0,
-            UnlockCondition.Reboot => IsRebootUnlocked,
+            UnlockCondition.Format => IsFormatUnlocked,
             _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "처리하지 않은 해금 조건입니다."),
         };
     }

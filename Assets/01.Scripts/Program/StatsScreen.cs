@@ -63,10 +63,10 @@ public class StatsScreen
         AddEquipment();
     }
 
-    // 부팅 횟수와 누적 값을 넣는다
+    // 포맷 횟수와 누적 값을 넣는다
     private void AddSummary()
     {
-        string boot = $"부팅 #{_state.RebootCount + 1}";
+        string format = $"포맷 {_state.FormatCount}회";
         string code = $"누적 코드 {TerminalFormat.Number(_state.TotalCode, 0)}";
         string fans = _rules.IsResourceUnlocked(ResourceType.Fans)
             ? $"누적 팬 {TerminalFormat.Number(_state.GetAmount(ResourceType.Fans), 0)}"
@@ -75,7 +75,7 @@ public class StatsScreen
         // 좁으면 항목마다 한 줄씩, 넓으면 한 줄에 모두 표시
         if (_isCompact)
         {
-            _lines.Add(boot);
+            _lines.Add(format);
             _lines.Add(code);
             if (fans.Length > 0)
             {
@@ -86,7 +86,7 @@ public class StatsScreen
         }
 
         AddBorder("stats");
-        AddFramed($"{boot}{TerminalColumns.At(BarColumn)}{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
+        AddFramed($"{format}{TerminalColumns.At(BarColumn)}{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
         AddBorder(string.Empty);
     }
 

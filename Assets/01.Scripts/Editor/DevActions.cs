@@ -87,8 +87,8 @@ public class DevActions
             case ProgramNames.Ai:
                 Learn(KnowledgeType.ArtificialIntelligence);
                 break;
-            case ProgramNames.Reboot:
-                double missingFans = _state.Balance.RebootRequiredFans[0] - _state.GetAmount(ResourceType.Fans);
+            case ProgramNames.Format:
+                double missingFans = _state.Balance.FormatRequiredFans[0] - _state.GetAmount(ResourceType.Fans);
                 _state.Add(ResourceType.Fans, missingFans);
                 break;
             default:

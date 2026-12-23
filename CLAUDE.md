@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `reboot`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
+- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `format`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
 - 만들지 않는 것: GDD의 "보류한 아이디어"(배포 후 버그 리포트).
 - 버전(찍먹용·푹먹용)을 나누지 않는다. 밸런스 데이터(ScriptableObject)는 하나만 둔다.
 - 요청에 없는 기능은 추가하지 않는다.
@@ -32,7 +32,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 업그레이드(다회성) | `upgrade` |
 | 디버거 | `debug` |
 | AI 자동화 | `ai` |
-| 재부팅 | `reboot` |
+| 포맷 | `format` |
 ## 파일 자리
 
 - `Assets` 아래 폴더는 번호 접두사로 정리되어 있다(`00.Scenes`, `01.Scripts`, `02.Prefabs`, `03.Sprites`, … `15.Settings`, `16.Editors`, `19.ThirdParty`). 새 에셋은 용도에 맞는 기존 번호 폴더에 둔다. 스크립트는 `Assets/01.Scripts`, 밸런스 데이터는 `Assets/11.Data`에 둔다.

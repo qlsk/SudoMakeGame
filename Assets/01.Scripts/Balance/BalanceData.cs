@@ -137,12 +137,12 @@ public class BalanceData : ScriptableObject
     // 할루시네이션 1회를 막는 데 쓰는 테스트 케이스
     [SerializeField] private double _testCasesPerHallucination;
 
-    [Header("재부팅")]
-    // 재부팅 업그레이드
-    [SerializeField] private RebootUpgradeBalance[] _rebootUpgrades;
+    [Header("포맷")]
+    // 포맷 업그레이드
+    [SerializeField] private FormatUpgradeBalance[] _formatUpgrades;
 
-    // 재부팅에 필요한 누적 팬(첫 번째부터 순서대로, 마지막 다음부터는 마지막 값)
-    [SerializeField] private double[] _rebootRequiredFans;
+    // 포맷에 필요한 누적 팬(첫 번째부터 순서대로, 마지막 다음부터는 마지막 값)
+    [SerializeField] private double[] _formatRequiredFans;
 
     // 조건만 채웠을 때 받는 권한 조각
     [SerializeField][Min(0)] private int _baseFragments;
@@ -225,8 +225,8 @@ public class BalanceData : ScriptableObject
     public double WontfixIdeaReward => _wontfixIdeaReward;
     public double TestCasesPerBug => _testCasesPerBug;
     public double TestCasesPerHallucination => _testCasesPerHallucination;
-    public IReadOnlyList<RebootUpgradeBalance> RebootUpgrades => _rebootUpgrades;
-    public IReadOnlyList<double> RebootRequiredFans => _rebootRequiredFans;
+    public IReadOnlyList<FormatUpgradeBalance> FormatUpgrades => _formatUpgrades;
+    public IReadOnlyList<double> FormatRequiredFans => _formatRequiredFans;
     public int BaseFragments => _baseFragments;
     public double FragmentFanGrowth => _fragmentFanGrowth;
     public IReadOnlyList<ResourceAmount> AgentCosts => _agentCosts;

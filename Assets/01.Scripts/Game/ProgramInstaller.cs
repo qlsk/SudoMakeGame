@@ -12,7 +12,7 @@ public class ProgramInstaller
         ProgramNames.Upgrade,
         ProgramNames.Debug,
         ProgramNames.Ai,
-        ProgramNames.Reboot,
+        ProgramNames.Format,
     };
 
     private readonly GameState _state;
@@ -30,7 +30,7 @@ public class ProgramInstaller
     }
 
     // 새로 해금된 프로그램과 안내가 있으면 루트에 반영한다
-    // TODO: reboot를 만들면 초기화된 프로그램의 파일 제거
+    // TODO: format을 만들면 초기화된 프로그램의 파일 제거
     public void Update()
     {
         foreach (string name in Names)

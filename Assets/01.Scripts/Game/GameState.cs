@@ -20,7 +20,7 @@ public class GameState
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
     private readonly Dictionary<KnowledgeType, KnowledgeBalance> _knowledge = new();
     private readonly Dictionary<UpgradeType, UpgradeBalance> _upgrades = new();
-    private readonly Dictionary<RebootUpgradeType, RebootUpgradeBalance> _rebootUpgrades = new();
+    private readonly Dictionary<FormatUpgradeType, FormatUpgradeBalance> _formatUpgrades = new();
 
     // 진행 중인 빌드(시작한 순서)
     private readonly List<BuildJob> _builds = new();
@@ -33,10 +33,10 @@ public class GameState
     private readonly double[] _gains = new double[ResourceCount];
     private readonly double[] _drains = new double[ResourceCount];
 
-    // 배운 지식, 업그레이드 레벨, 산 재부팅 업그레이드
+    // 배운 지식, 업그레이드 레벨, 산 포맷 업그레이드
     private readonly HashSet<KnowledgeType> _learnedKnowledge = new();
     private readonly Dictionary<UpgradeType, int> _upgradeLevels = new();
-    private readonly HashSet<RebootUpgradeType> _ownedRebootUpgrades = new();
+    private readonly HashSet<FormatUpgradeType> _ownedFormatUpgrades = new();
 
     // 마지막 타이핑 뒤로 흐른 시간(초)
     private double _idleSeconds;
@@ -50,13 +50,13 @@ public class GameState
     // 빌드로 쌓였지만 다음 배포 때 받을 평판(품질이 낮으면 음수)
     public double PendingReputation { get; private set; }
 
-    // 이번 부팅에서 끝낸 빌드와 배포 횟수
+    // 마지막으로 포맷한 뒤 끝낸 빌드와 배포 횟수
     public int BuildCount { get; private set; }
     public int ReleaseCount { get; private set; }
 
-    // 지금까지 재부팅한 횟수
-    // TODO: reboot를 만들면 재부팅할 때 증가
-    public int RebootCount { get; private set; }
+    // 지금까지 포맷한 횟수
+    // TODO: format을 만들면 포맷할 때 증가
+    public int FormatCount { get; private set; }
 
     // 지금까지 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
     public double TotalCode { get; private set; }
@@ -78,7 +78,7 @@ public class GameState
 
     // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
     public double ProductionMultiplier =>
-        GetRebootMultiplier(RebootUpgradeType.ListAll) * GetRebootMultiplier(RebootUpgradeType.Unzip);
+        GetFormatMultiplier(FormatUpgradeType.ListAll) * GetFormatMultiplier(FormatUpgradeType.Unzip);
 
     // 타이핑, 오픈 소스 기여자, AI 코딩에 함께 곱하는 learn 배율
     public double KnowledgeCodeMultiplier =>
@@ -141,8 +141,8 @@ public class GameState
 
     // AI가 빌드하거나 디버깅할 때 할루시네이션이 날 확률(grep을 사면 줄고 모델 경량화로 늘어남)
     public double HallucinationChance =>
-        (HasRebootUpgrade(RebootUpgradeType.Grep)
-            ? _rebootUpgrades[RebootUpgradeType.Grep].Effect
+        (HasFormatUpgrade(FormatUpgradeType.Grep)
+            ? _formatUpgrades[FormatUpgradeType.Grep].Effect
             : _balance.HallucinationChance)
         + GetLevelPenalty(UpgradeType.ModelOptimization);
 
@@ -166,7 +166,7 @@ public class GameState
         FillTable(_resources, balance.Resources, item => item.Type);
         FillTable(_knowledge, balance.Knowledge, item => item.Type);
         FillTable(_upgrades, balance.Upgrades, item => item.Type);
-        FillTable(_rebootUpgrades, balance.RebootUpgrades, item => item.Type);
+        FillTable(_formatUpgrades, balance.FormatUpgrades, item => item.Type);
 
         // 재화를 시작 값으로 채움
         foreach (ResourceBalance resource in balance.Resources)
@@ -317,15 +317,15 @@ public class GameState
         }
     }
 
-    public bool HasRebootUpgrade(RebootUpgradeType type)
+    public bool HasFormatUpgrade(FormatUpgradeType type)
     {
-        return _ownedRebootUpgrades.Contains(type);
+        return _ownedFormatUpgrades.Contains(type);
     }
 
-    // 재부팅 업그레이드를 산 상태로 만든다(비용은 부르는 쪽에서 냄)
-    public void AddRebootUpgrade(RebootUpgradeType type)
+    // 포맷 업그레이드를 산 상태로 만든다(비용은 부르는 쪽에서 냄)
+    public void AddFormatUpgrade(FormatUpgradeType type)
     {
-        _ownedRebootUpgrades.Add(type);
+        _ownedFormatUpgrades.Add(type);
     }
 
     // README.txt를 읽었다고 기록한다
@@ -665,10 +665,10 @@ public class GameState
         return GetUpgradeLevel(type) * _upgrades[type].PenaltyPerLevel;
     }
 
-    // 샀으면 재부팅 업그레이드의 생산량 배율, 아니면 1을 돌려준다
-    private double GetRebootMultiplier(RebootUpgradeType type)
+    // 샀으면 포맷 업그레이드의 생산량 배율, 아니면 1을 돌려준다
+    private double GetFormatMultiplier(FormatUpgradeType type)
     {
-        return HasRebootUpgrade(type) ? _rebootUpgrades[type].Effect : 1d;
+        return HasFormatUpgrade(type) ? _formatUpgrades[type].Effect : 1d;
     }
 
     // 밸런스 목록을 종류로 찾는 표에 넣고, 빠지거나 겹친 항목이 있으면 바로 알린다

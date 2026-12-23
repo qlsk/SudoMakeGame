@@ -52,12 +52,12 @@ public class GameStateTests
     }
 
     [Test]
-    public void ProductionMultiplier_StacksRebootUpgrades()
+    public void ProductionMultiplier_StacksFormatUpgrades()
     {
-        _state.AddRebootUpgrade(RebootUpgradeType.ListAll);
+        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
         AssertClose(_state.ProductionMultiplier, 5d);
 
-        _state.AddRebootUpgrade(RebootUpgradeType.Unzip);
+        _state.AddFormatUpgrade(FormatUpgradeType.Unzip);
         AssertClose(_state.ProductionMultiplier, 40d);
     }
 

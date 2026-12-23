@@ -142,7 +142,7 @@ public class LearnTests
     [Test]
     public void Unlock_NeedsAllPrerequisites()
     {
-        // 게임 디자인을 배우면 첫 부팅에도 마케팅이 보임
+        // 게임 디자인을 배우면 포맷하기 전에도 마케팅이 보임
         _state.AddKnowledge(KnowledgeType.GameDesign);
         Assert.That(OpenLearn(), Does.Contain("마케팅"));
 

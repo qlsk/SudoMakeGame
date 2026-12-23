@@ -26,7 +26,7 @@ public class StatsProgramTests
     public void Start_ShowsOnlyUnlockedItems()
     {
         string screen = OpenStats();
-        Assert.That(screen, Does.Contain("부팅 #1"));
+        Assert.That(screen, Does.Contain("포맷 0회"));
         Assert.That(screen, Does.Contain("1 / 500"));
         Assert.That(screen, Does.Contain("1.00 / 1.50"));
 

@@ -30,7 +30,7 @@ public class DevPanelWindow : EditorWindow
         ProgramNames.Upgrade,
         ProgramNames.Debug,
         ProgramNames.Ai,
-        ProgramNames.Reboot,
+        ProgramNames.Format,
     };
 
     // 선택한 탭, 스크롤 위치, 재화를 한 번에 바꿀 양
@@ -158,7 +158,7 @@ public class DevPanelWindow : EditorWindow
             }
         }
 
-        EditorGUILayout.HelpBox("ai와 reboot는 아직 프로그램이 없어 파일만 나타납니다.", MessageType.None);
+        EditorGUILayout.HelpBox("ai와 format은 아직 프로그램이 없어 파일만 나타납니다.", MessageType.None);
     }
 
     // 재화별 현재 양과 한계치, 증감 버튼
@@ -211,7 +211,7 @@ public class DevPanelWindow : EditorWindow
         }
     }
 
-    // 업그레이드별 레벨과 올리기 버튼, 재부팅 업그레이드
+    // 업그레이드별 레벨과 올리기 버튼, 포맷 업그레이드
     private void DrawUpgrades()
     {
         EditorGUILayout.HelpBox("비용과 해금 조건 없이 올립니다. 낮추려면 처음부터 다시 시작하세요.", MessageType.None);
@@ -233,15 +233,15 @@ public class DevPanelWindow : EditorWindow
         }
 
         EditorGUILayout.Space();
-        EditorGUILayout.LabelField("재부팅 업그레이드", EditorStyles.boldLabel);
-        foreach (RebootUpgradeBalance upgrade in _state.Balance.RebootUpgrades)
+        EditorGUILayout.LabelField("포맷 업그레이드", EditorStyles.boldLabel);
+        foreach (FormatUpgradeBalance upgrade in _state.Balance.FormatUpgrades)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                bool isOwned = _state.HasRebootUpgrade(upgrade.Type);
+                bool isOwned = _state.HasFormatUpgrade(upgrade.Type);
                 EditorGUILayout.LabelField(upgrade.Type.ToString(), GUILayout.Width(NameWidth));
                 DrawButton(
-                    isOwned ? "보유" : "얻기", () => _state.AddRebootUpgrade(upgrade.Type), ButtonWidth, !isOwned);
+                    isOwned ? "보유" : "얻기", () => _state.AddFormatUpgrade(upgrade.Type), ButtonWidth, !isOwned);
             }
         }
     }
