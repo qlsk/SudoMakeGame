@@ -24,9 +24,14 @@ public class HelpCommand : ICommand
 
     public void Execute(TerminalSession session, IReadOnlyList<string> args)
     {
-        // 등록된 명령어를 사용법과 설명 두 칸으로 출력(사용법의 <폴더>가 태그로 처리되지 않게 함)
+        // 쓸 수 있는 명령어를 사용법과 설명 두 칸으로 출력(사용법의 <폴더>가 태그로 처리되지 않게 함)
         foreach (ICommand command in _shell.Commands)
         {
+            if (!_shell.IsAvailable(command))
+            {
+                continue;
+            }
+
             // 사용법이 칸보다 길어도 최소 한 칸은 띄움
             string padding = new(' ', Math.Max(1, UsageColumnWidth - GetDisplayWidth(command.Usage)));
             session.AppendOutput($"<noparse>{command.Usage}{padding}</noparse>{command.Description}");

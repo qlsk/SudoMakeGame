@@ -67,12 +67,12 @@ public class AutoCompleter
         return words.Length > 0 ? words[0] : null;
     }
 
-    // 입력한 글자로 시작하는 명령어를 후보에 넣는다
+    // 입력한 글자로 시작하는 쓸 수 있는 명령어를 후보에 넣는다
     private void AddCommands(string typedName, List<string> candidates)
     {
         foreach (ICommand command in _shell.Commands)
         {
-            if (command.Name.StartsWith(typedName, StringComparison.Ordinal))
+            if (command.Name.StartsWith(typedName, StringComparison.Ordinal) && _shell.IsAvailable(command))
             {
                 candidates.Add(command.Name);
             }

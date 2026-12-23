@@ -14,13 +14,16 @@ public class CommandShell
     // 등록한 순서대로 보관(help 출력 순서)
     private readonly List<ICommand> _commandList = new();
 
+    // 해금해야 쓸 수 있는 명령어와 그 조건(없으면 항상 사용 가능)
+    private readonly Dictionary<ICommand, Func<bool>> _conditions = new();
+
     // 실행 파일 이름으로 프로그램을 만드는 표
     private readonly Dictionary<string, Func<IProgram>> _programs = new();
 
     // 입력 중인 단어를 채우는 자동 완성
     private readonly AutoCompleter _autoCompleter;
 
-    // 등록된 명령어 목록(등록 순서)
+    // 등록된 명령어 목록(등록 순서, 잠긴 명령어 포함)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
     // hasPaneRoom은 pane을 하나 더 띄울 수 있는지 알려 준다(넣지 않으면 항상 가능)
@@ -34,6 +37,9 @@ public class CommandShell
         Register(new CdCommand());
         Register(new CatCommand(state));
         Register(new ClearCommand());
+
+        // 암호 탐색 명령어는 포맷 업그레이드를 사야 쓸 수 있음
+        Register(new UnzipCommand(state), () => state.HasFormatUpgrade(FormatUpgradeType.Unzip));
 
         // 게임 프로그램 등록(실행할 때마다 새로 만듦)
         _programs.Add(ProgramNames.Code, () => new CodeProgram(state));
@@ -67,8 +73,8 @@ public class CommandShell
             return;
         }
 
-        // 이름에 맞는 명령어 실행
-        if (_commands.TryGetValue(name, out ICommand command))
+        // 이름에 맞는 명령어 실행(잠긴 명령어는 없는 명령어로 처리)
+        if (_commands.TryGetValue(name, out ICommand command) && IsAvailable(command))
         {
             command.Execute(session, args);
             return;
@@ -76,6 +82,12 @@ public class CommandShell
 
         // 없는 명령어 안내
         session.AppendOutput($"bash: <noparse>{name}</noparse>: command not found");
+    }
+
+    // 명령어를 지금 쓸 수 있는지 확인한다
+    public bool IsAvailable(ICommand command)
+    {
+        return !_conditions.TryGetValue(command, out Func<bool> isUnlocked) || isUnlocked();
     }
 
     // 캐럿 앞의 글자를 자동 완성해 채울 글자를 돌려주고 후보를 목록에 담는다
@@ -117,10 +129,14 @@ public class CommandShell
         session.StartProgram(createProgram());
     }
 
-    // 명령어를 이름으로 찾을 수 있게 등록한다
-    private void Register(ICommand command)
+    // 명령어를 이름으로 찾을 수 있게 등록한다(isUnlocked를 넣으면 그 조건을 채울 때만 쓸 수 있음)
+    private void Register(ICommand command, Func<bool> isUnlocked = null)
     {
         _commands.Add(command.Name, command);
         _commandList.Add(command);
+        if (isUnlocked != null)
+        {
+            _conditions.Add(command, isUnlocked);
+        }
     }
 }
