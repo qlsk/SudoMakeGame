@@ -70,7 +70,7 @@ public class UpgradeShopTests
     }
 
     [Test]
-    public void Unlock_FollowsReleaseCaffeineAndKnowledge()
+    public void Unlock_FollowsReleaseAndKnowledge()
     {
         Assert.That(GetUnlocked(), Is.Empty);
 
@@ -86,13 +86,10 @@ public class UpgradeShopTests
         Assert.That(GetUnlocked(), Has.Member(UpgradeType.Ram));
         Assert.That(GetUnlocked(), Has.No.Member(UpgradeType.EspressoMachine));
 
-        // 한계치 500을 넘어서도 누적 코드가 쌓이도록 쓰면서 얻음
-        while (!_state.IsCaffeineUnlocked)
-        {
-            _state.Add(ResourceType.Code, 500d);
-            _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, 500d) });
-        }
-
+        // 커피 지식을 배우면 카페인과 관련 업그레이드가 함께 열림
+        Assert.That(_rules.IsResourceUnlocked(ResourceType.Caffeine), Is.False);
+        _state.AddKnowledge(KnowledgeType.Coffee);
+        Assert.That(_rules.IsResourceUnlocked(ResourceType.Caffeine), Is.True);
         Assert.That(GetUnlocked(), Has.Member(UpgradeType.EspressoMachine));
         Assert.That(GetUnlocked(), Has.Member(UpgradeType.ErgonomicChair));
     }

@@ -284,8 +284,8 @@ MonoBehaviour:
     _shortName: 
     _decimals: 0
     _statsSection: 2
-    _unlockCondition: 1
-    _unlockKnowledge: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 26
     _startAmount: 0
     _minimumAfterSpending: 0
     _hasLimit: 1
@@ -653,6 +653,17 @@ MonoBehaviour:
       _amount: 400
     - _type: 10
       _amount: 3
+    _effect: 0
+  - _type: 26
+    _displayName: "\uCEE4\uD53C \uC9C0\uC2DD"
+    _effectText: "\uCE74\uD398\uC778 \uBC84\uD504"
+    _unlockText: 
+    _prerequisites: 01000000
+    _costs:
+    - _type: 0
+      _amount: 600
+    - _type: 10
+      _amount: 4
     _effect: 0
   - _type: 15
     _displayName: "\uADF8\uB798\uD53D\uC2A4"
@@ -1255,8 +1266,8 @@ MonoBehaviour:
     _section: 5
     _gainText: "\uCE74\uD398\uC778 \uC18C\uBAA8 -{reduction}"
     _penaltyText: 
-    _unlockCondition: 1
-    _unlockKnowledge: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 26
     _costs:
     - _type: 1
       _amount: 10
@@ -1271,8 +1282,8 @@ MonoBehaviour:
     _section: 5
     _gainText: 
     _penaltyText: 
-    _unlockCondition: 1
-    _unlockKnowledge: 0
+    _unlockCondition: 2
+    _unlockKnowledge: 26
     _costs:
     - _type: 2
       _amount: 300
@@ -1541,7 +1552,6 @@ MonoBehaviour:
   _ideaPerPlanningPower: 0.001
   _marketingPowerPerBonus: 100
   _buildUnlockTotalCode: 30
-  _caffeineUnlockTotalCode: 1500
   _caffeinePerKey: 0.1
   _caffeineMultiplier: 1.5
   _maxFlow: 100

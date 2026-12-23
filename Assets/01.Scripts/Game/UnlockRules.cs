@@ -72,7 +72,6 @@ public class UnlockRules
         return condition switch
         {
             UnlockCondition.FirstRelease => _state.ReleaseCount > 0,
-            UnlockCondition.Caffeine => _state.IsCaffeineUnlocked,
             UnlockCondition.Knowledge => _state.HasKnowledge(knowledge),
             UnlockCondition.Code => IsProgramUnlocked(ProgramNames.Code),
             UnlockCondition.FirstBuild => _state.BuildCount > 0,

@@ -103,12 +103,6 @@ public class UpgradeProgramTests
             _state.AddKnowledge(knowledge.Type);
         }
 
-        while (!_state.IsCaffeineUnlocked)
-        {
-            _state.Add(ResourceType.Code, 500d);
-            _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, 500d) });
-        }
-
         _state.Add(ResourceType.Fans, 1000000d);
         foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
         {

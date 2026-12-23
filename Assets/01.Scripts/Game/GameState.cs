@@ -67,9 +67,6 @@ public class GameState
     // 보유한 AI Agent 수
     public int AgentCount { get; private set; }
 
-    // 카페인 관련 업그레이드가 열렸는지 여부
-    public bool IsCaffeineUnlocked => TotalCode >= _balance.CaffeineUnlockTotalCode;
-
     // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
     public double ProductionMultiplier =>
         GetRebootMultiplier(RebootUpgradeType.ListAll) * GetRebootMultiplier(RebootUpgradeType.Unzip);

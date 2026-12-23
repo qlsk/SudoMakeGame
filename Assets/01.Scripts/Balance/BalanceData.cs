@@ -28,9 +28,6 @@ public class BalanceData : ScriptableObject
     // build가 열리는 누적 코드
     [SerializeField] private double _buildUnlockTotalCode;
 
-    // 카페인이 열리는 누적 코드
-    [SerializeField] private double _caffeineUnlockTotalCode;
-
     [Header("카페인")]
     // 키당 카페인 소모
     [SerializeField] private double _caffeinePerKey;
@@ -194,7 +191,6 @@ public class BalanceData : ScriptableObject
     public double IdeaPerPlanningPower => _ideaPerPlanningPower;
     public double MarketingPowerPerBonus => _marketingPowerPerBonus;
     public double BuildUnlockTotalCode => _buildUnlockTotalCode;
-    public double CaffeineUnlockTotalCode => _caffeineUnlockTotalCode;
     public double CaffeinePerKey => _caffeinePerKey;
     public double CaffeineMultiplier => _caffeineMultiplier;
     public double MaxFlow => _maxFlow;

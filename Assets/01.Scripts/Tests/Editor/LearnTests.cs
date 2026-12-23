@@ -42,6 +42,7 @@ public class LearnTests
     [TestCase(KnowledgeType.QualityAssurance, "debug, upgrade QA 해금")]
     [TestCase(KnowledgeType.Refactoring, "키당 코드 ×1.25, 기술 부채 시작, upgrade 모듈화·코드 리뷰·크런치 모드 해금")]
     [TestCase(KnowledgeType.MachineLearning, "learn AI 해금")]
+    [TestCase(KnowledgeType.Coffee, "카페인 버프, upgrade 인체공학 의자·에스프레소 머신 해금")]
     public void Effect_ShowsValueAndUnlockedUpgrades(KnowledgeType type, string expected)
     {
         KnowledgeBalance knowledge = _state.Balance.Knowledge.First(item => item.Type == type);

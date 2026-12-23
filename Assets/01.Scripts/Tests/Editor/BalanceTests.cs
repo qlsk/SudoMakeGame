@@ -82,7 +82,7 @@ public class BalanceTests
         }
     }
 
-    // 모든 지식과 카페인, 재부팅까지 해금한 상태로 만든다
+    // 모든 지식과 재부팅까지 해금한 상태로 만든다
     private void UnlockEverything()
     {
         _state.MarkReadmeRead();
@@ -91,14 +91,6 @@ public class BalanceTests
         foreach (KnowledgeBalance knowledge in _balance.Knowledge)
         {
             _state.AddKnowledge(knowledge.Type);
-        }
-
-        // 한계치를 넘어서도 누적 코드가 쌓이도록 쓰면서 얻음
-        ResourceAmount[] code = { new(ResourceType.Code, 500d) };
-        while (!_state.IsCaffeineUnlocked)
-        {
-            _state.Add(ResourceType.Code, 500d);
-            _state.TrySpend(code);
         }
 
         _state.Add(ResourceType.Fans, _balance.RebootRequiredFans[0]);
