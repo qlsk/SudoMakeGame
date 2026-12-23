@@ -20,10 +20,8 @@ public class UpgradeScreen
     private const int CompactCostColumn = 32;
     private const int CompactDetailColumn = 5;
 
-    // 아스키 아트를 넣을 수 있는 최소 폭과 그 옆 보유량이 시작하는 줄과 칸
+    // 아스키 아트를 넣을 수 있는 최소 폭
     private const int ArtColumns = 64;
-    private const int AmountRow = 2;
-    private const int AmountColumn = 39;
 
     private const string TitleColor = "#E3B341";
     private const string GainColor = "#3FB950";
@@ -94,50 +92,20 @@ public class UpgradeScreen
         }
     }
 
-    // 이름과 비용으로 쓰는 재화의 현재 값을 넣는다
+    // 이름을 넣는다(재화 값은 stats에서 봄)
     private void AddHeader()
     {
-        List<ColoredText> amounts = _costText.CreateAmounts(CollectCostTypes());
-
         // 좁으면 이름만 한 줄로 표시
         if (_columns < ArtColumns)
         {
             _lines.Add(Colorize("upgrade", TitleColor));
-            _lines.AddRange(TerminalLayout.Wrap(amounts, _columns, AmountSeparator));
             return;
         }
 
-        // 아스키 아트 옆에 보유량을 놓고, 아트보다 길면 아래로 이어 감
-        List<string> rows = TerminalLayout.Wrap(amounts, _columns - AmountColumn, AmountSeparator);
-        for (int i = 0; i < Math.Max(Art.Length, AmountRow + rows.Count); i++)
+        foreach (string art in Art)
         {
-            string art = i < Art.Length ? Colorize(Art[i], TitleColor) : string.Empty;
-            int row = i - AmountRow;
-            string amount = row >= 0 && row < rows.Count
-                ? $"{TerminalColumns.At(AmountColumn)}{rows[row]}"
-                : string.Empty;
-            _lines.Add($"{art}{amount}");
+            _lines.Add(Colorize(art, TitleColor));
         }
-    }
-
-    // 목록에 보이는 업그레이드의 비용에 쓰는 재화를 모은다
-    private SortedSet<ResourceType> CollectCostTypes()
-    {
-        SortedSet<ResourceType> types = new();
-        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
-        {
-            if (!_rules.IsUpgradeUnlocked(upgrade) || _shop.IsMaxLevel(upgrade))
-            {
-                continue;
-            }
-
-            foreach (ResourceAmount cost in upgrade.Costs)
-            {
-                types.Add(cost.Type);
-            }
-        }
-
-        return types;
     }
 
     // 해금된 업그레이드만 상자 하나에 모아 넣는다(보일 것이 없으면 상자도 넣지 않음)

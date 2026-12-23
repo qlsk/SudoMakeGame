@@ -82,12 +82,11 @@ public class UpgradeProgramTests
     }
 
     [Test]
-    public void Tick_RefreshesAmounts()
+    public void Header_HasNoAmounts()
     {
-        OpenUpgrade();
+        // 재화 값은 stats에서 보므로 위에 표시하지 않음
         _state.Add(ResourceType.Code, 123d);
-        _session.Tick(0.2f);
-        Assert.That(GetScreen(), Does.Contain("코드 123"));
+        Assert.That(OpenUpgrade(), Does.Not.Contain("코드 123"));
     }
 
     // 모든 업그레이드를 해금하고 레벨을 올려도 칸이 겹치거나 폭을 넘지 않아야 함

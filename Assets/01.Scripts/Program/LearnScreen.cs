@@ -9,8 +9,7 @@ public class LearnScreen
     private const int SideCostColumns = 110;
     private const int ArtColumns = 64;
 
-    // 아스키 아트 옆 정보와 이름 옆 비용이 시작하는 칸
-    private const int HeaderInfoColumn = 26;
+    // 이름 옆 비용이 시작하는 칸
     private const int CostColumn = 34;
 
     // 선행 지식이 없는 항목의 앞 공백과, 그 아래 가지가 시작하는 앞 공백
@@ -91,51 +90,23 @@ public class LearnScreen
         }
     }
 
-    // 이름, 배운 지식 수, 비용으로 쓰는 재화의 현재 값을 넣는다
+    // 이름을 넣는다(재화 값과 배운 지식 수는 stats와 상태 줄에서 봄)
     private void AddHeader()
     {
-        string count = $"배운 지식 {LearnedCount} / {_state.Balance.Knowledge.Count}";
-        List<ColoredText> amounts = CollectAmounts();
-
         // 좁으면 이름만 한 줄로 표시
         if (_columns < ArtColumns)
         {
-            _lines.Add($"{Colorize("learn", TitleColor)}  {count}");
-            AddWrapped(string.Empty, string.Empty, 0, amounts, "  ");
-            AddRule();
-            return;
-        }
-
-        string infoStart = TerminalColumns.At(HeaderInfoColumn);
-        _lines.Add(Colorize(Art[0], TitleColor));
-        _lines.Add(Colorize(Art[1], TitleColor));
-        _lines.Add($"{Colorize(Art[2], TitleColor)}{infoStart}{count}");
-        string lastArt = Colorize(Art[3], TitleColor);
-        if (amounts.Count > 0)
-        {
-            AddWrapped(lastArt, string.Empty, HeaderInfoColumn, amounts, "   ");
+            _lines.Add(Colorize("learn", TitleColor));
         }
         else
         {
-            _lines.Add(lastArt);
-        }
-
-        AddRule();
-    }
-
-    // 배울 수 있는 지식의 비용에 쓰는 재화만 현재 값으로 모은다
-    private List<ColoredText> CollectAmounts()
-    {
-        SortedSet<ResourceType> types = new();
-        foreach (KnowledgeBalance knowledge in _choices)
-        {
-            foreach (ResourceAmount cost in knowledge.Costs)
+            foreach (string art in Art)
             {
-                types.Add(cost.Type);
+                _lines.Add(Colorize(art, TitleColor));
             }
         }
 
-        return _costText.CreateAmounts(types);
+        AddRule();
     }
 
     // 선행 지식이 없는 지식부터 아래 가지까지 트리로 넣는다

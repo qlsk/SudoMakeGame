@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-// learn과 upgrade에서 비용과 보유량, 부족한 재화를 보일 글자로 만드는 클래스
+// learn과 upgrade에서 비용과 부족한 재화를 보일 글자로 만드는 클래스
 public class CostText
 {
     // 살 수 없는 항목과 부족한 재화의 색
@@ -26,18 +26,6 @@ public class CostText
         {
             string color = canAfford ? string.Empty : _state.CanAfford(cost) ? DimColor : ShortageColor;
             parts.Add(new ColoredText(ResourceText.FormatCost(_state.GetResource(cost.Type), cost.Amount), color));
-        }
-
-        return parts;
-    }
-
-    // 재화별 현재 양을 조각으로 만든다
-    public List<ColoredText> CreateAmounts(IEnumerable<ResourceType> types)
-    {
-        List<ColoredText> parts = new();
-        foreach (ResourceType type in types)
-        {
-            parts.Add(new ColoredText(ResourceText.FormatAmount(_state.GetResource(type), _state.GetAmount(type))));
         }
 
         return parts;

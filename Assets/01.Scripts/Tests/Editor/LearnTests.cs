@@ -30,7 +30,7 @@ public class LearnTests
     public void Start_ShowsOnlyKnowledgeWithoutPrerequisites()
     {
         string screen = OpenLearn();
-        Assert.That(screen, Does.Contain($"배운 지식 0 / {_state.Balance.Knowledge.Count}"));
+        Assert.That(screen, Does.Not.Contain("배운 지식"));
         Assert.That(screen, Does.Contain("[1] 터미널 지식").And.Contain("[4] 자료구조"));
         Assert.That(screen, Does.Contain("코드 50 + 돈 10"));
         Assert.That(screen, Does.Not.Contain("알고리즘"));
@@ -131,12 +131,16 @@ public class LearnTests
     }
 
     [Test]
-    public void Tick_RefreshesAmounts()
+    public void Tick_RefreshesAffordableCosts()
     {
+        // 재화 값은 위에 보이지 않고, 살 수 있게 되면 부족 안내가 사라짐
         OpenLearn();
+        Assert.That(GetLine("터미널 지식"), Does.Contain("부족"));
         _state.Add(ResourceType.Code, 123d);
+        _state.Add(ResourceType.Money, 10d);
         _session.Tick(0.2f);
-        Assert.That(GetScreen(), Does.Contain("코드 123"));
+        Assert.That(GetLine("터미널 지식"), Does.Not.Contain("부족"));
+        Assert.That(GetScreen(), Does.Not.Contain("코드 123"));
     }
 
     [Test]
@@ -171,7 +175,6 @@ public class LearnTests
 
         int count = _state.Balance.Knowledge.Count;
         string screen = OpenLearn();
-        Assert.That(screen, Does.Contain($"배운 지식 {count} / {count}"));
         Assert.That(Regex.Matches(screen, @"\[v\]").Count, Is.EqualTo(count));
         _session.Submit("1");
         Assert.That(GetScreen(), Does.Contain("배울 수 있는 지식이 없습니다"));
@@ -211,6 +214,12 @@ public class LearnTests
         _installer.Update();
         Assert.That(_state.PaneCapacity, Is.EqualTo(2));
         Assert.That(_fileSystem.Readme.Content, Does.Contain("[화면 분할]"));
+    }
+
+    // 글자가 들어간 화면 줄을 찾는다
+    private string GetLine(string text)
+    {
+        return _session.ScreenLines.First(line => line.Contains(text));
     }
 
     private string OpenLearn()
