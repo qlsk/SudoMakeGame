@@ -19,9 +19,7 @@ public class LearnScreen
 
     private const string TitleColor = "#79C0FF";
     private const string EffectColor = "#3FB950";
-    private const string ShortageColor = "#F85149";
-    private const string DimColor = "#6E7681";
-    private const string CostSeparator = " + ";
+    private const string DimColor = CostText.DimColor;
 
     // 맨 위에 그리는 learn 글자
     private static readonly string[] Art =
@@ -34,6 +32,7 @@ public class LearnScreen
 
     private readonly GameState _state;
     private readonly UnlockRules _rules;
+    private readonly CostText _costText;
 
     // 화면에 붙인 번호 순서대로 담은 배울 수 있는 지식
     private readonly List<KnowledgeBalance> _choices = new();
@@ -64,6 +63,7 @@ public class LearnScreen
     {
         _state = state;
         _rules = new UnlockRules(state);
+        _costText = new CostText(state);
     }
 
     // 화면 폭에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
@@ -95,7 +95,7 @@ public class LearnScreen
     private void AddHeader()
     {
         string count = $"배운 지식 {LearnedCount} / {_state.Balance.Knowledge.Count}";
-        List<Part> amounts = CollectAmounts();
+        List<ColoredText> amounts = CollectAmounts();
 
         // 좁으면 이름만 한 줄로 표시
         if (_columns < ArtColumns)
@@ -124,7 +124,7 @@ public class LearnScreen
     }
 
     // 배울 수 있는 지식의 비용에 쓰는 재화만 현재 값으로 모은다
-    private List<Part> CollectAmounts()
+    private List<ColoredText> CollectAmounts()
     {
         SortedSet<ResourceType> types = new();
         foreach (KnowledgeBalance knowledge in _choices)
@@ -135,13 +135,7 @@ public class LearnScreen
             }
         }
 
-        List<Part> parts = new();
-        foreach (ResourceType type in types)
-        {
-            parts.Add(new Part(ResourceText.FormatAmount(type, _state.GetAmount(type)), string.Empty));
-        }
-
-        return parts;
+        return _costText.CreateAmounts(types);
     }
 
     // 선행 지식이 없는 지식부터 아래 가지까지 트리로 넣는다
@@ -196,12 +190,7 @@ public class LearnScreen
         string name = KnowledgeText.GetName(knowledge.Type);
         string title = $"{Colorize(head, DimColor)}{number} {(canAfford ? name : Colorize(name, DimColor))}";
 
-        List<Part> costs = new();
-        foreach (ResourceAmount cost in knowledge.Costs)
-        {
-            string color = canAfford ? string.Empty : _state.CanAfford(cost) ? DimColor : ShortageColor;
-            costs.Add(new Part(ResourceText.FormatCost(cost), color));
-        }
+        List<ColoredText> costs = _costText.CreateCosts(knowledge.Costs);
 
         // 넓으면 비용을 이름 옆에, 좁으면 다음 줄에 놓음
         string detailHead = Colorize(branchIndent, DimColor);
@@ -210,38 +199,19 @@ public class LearnScreen
         {
             string shortage = canAfford
                 ? string.Empty
-                : $"     {Colorize($"{GetShortage(knowledge)} 부족", ShortageColor)}";
-            _lines.Add($"{title}{TerminalColumns.At(CostColumn)}{Join(costs, CostSeparator)}{shortage}");
+                : $"     {Colorize($"{_costText.GetShortage(knowledge.Costs)} 부족", CostText.ShortageColor)}";
+            _lines.Add($"{title}{TerminalColumns.At(CostColumn)}{string.Join(CostText.Separator, costs)}{shortage}");
         }
         else
         {
             _lines.Add(title);
-            AddWrapped(detailHead, detailHead, detailColumn, costs, CostSeparator);
+            AddWrapped(detailHead, detailHead, detailColumn, costs, CostText.Separator);
         }
 
         // 효과는 띄어쓰기 단위로 줄을 바꿈
-        List<Part> effects = new();
-        foreach (string word in $"> {KnowledgeText.GetEffect(knowledge, _state.Balance)}".Split(' '))
-        {
-            effects.Add(new Part(word, canAfford ? EffectColor : DimColor));
-        }
-
+        List<ColoredText> effects = TerminalLayout.SplitWords(
+            $"> {KnowledgeText.GetEffect(knowledge, _state.Balance)}", canAfford ? EffectColor : DimColor);
         AddWrapped(detailHead, detailHead, detailColumn, effects, " ");
-    }
-
-    // 모자란 재화의 이름을 쉼표로 이어 돌려준다
-    public string GetShortage(KnowledgeBalance knowledge)
-    {
-        List<string> names = new();
-        foreach (ResourceAmount cost in knowledge.Costs)
-        {
-            if (!_state.CanAfford(cost))
-            {
-                names.Add(ResourceText.GetName(cost.Type));
-            }
-        }
-
-        return string.Join(", ", names);
     }
 
     // parent 바로 아래에 놓을 지식을 찾는다(parent가 null이면 맨 위에 놓을 지식)
@@ -271,34 +241,14 @@ public class LearnScreen
     }
 
     // 조각들을 column번째 칸부터 놓고, 폭을 넘으면 다음 줄의 같은 칸에서 이어 간다
-    private void AddWrapped(string firstHead, string nextHead, int column, List<Part> parts, string separator)
+    private void AddWrapped(
+        string firstHead, string nextHead, int column, List<ColoredText> parts, string separator)
     {
-        // 이어지는 줄은 구분 글자로 시작함(예: + 평판 15)
-        string nextLead = separator.TrimStart();
         string head = firstHead;
-        string lead = string.Empty;
-        List<Part> row = new();
-        string plain = string.Empty;
-        foreach (Part part in parts)
+        foreach (string row in TerminalLayout.Wrap(parts, _columns - column, separator))
         {
-            // 이 조각까지 넣었을 때 폭을 넘으면 지금까지 모은 줄을 끝냄
-            string next = row.Count == 0 ? part.Text : plain + separator + part.Text;
-            if (row.Count > 0 && column + TerminalColumns.Measure(next) > _columns)
-            {
-                _lines.Add($"{head}{TerminalColumns.At(column)}{lead}{Join(row, separator)}");
-                head = nextHead;
-                lead = nextLead;
-                row.Clear();
-                next = lead + part.Text;
-            }
-
-            row.Add(part);
-            plain = next;
-        }
-
-        if (row.Count > 0)
-        {
-            _lines.Add($"{head}{TerminalColumns.At(column)}{lead}{Join(row, separator)}");
+            _lines.Add($"{head}{TerminalColumns.At(column)}{row}");
+            head = nextHead;
         }
     }
 
@@ -308,31 +258,8 @@ public class LearnScreen
         _lines.Add(new string('=', Math.Max(1, Math.Min(_columns, MaxRuleColumns))));
     }
 
-    private static string Join(List<Part> parts, string separator)
-    {
-        return string.Join(separator, parts);
-    }
-
     private static string Colorize(string text, string color)
     {
         return $"<color={color}>{text}</color>";
-    }
-
-    // 줄을 바꿀 때 나누지 않는 글자 조각(색이 비어 있으면 기본 색)
-    private readonly struct Part
-    {
-        public string Text { get; }
-        public string Color { get; }
-
-        public Part(string text, string color)
-        {
-            Text = text;
-            Color = color;
-        }
-
-        public override string ToString()
-        {
-            return Color.Length > 0 ? Colorize(Text, Color) : Text;
-        }
     }
 }

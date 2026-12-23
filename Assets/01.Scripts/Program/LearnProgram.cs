@@ -9,6 +9,7 @@ public class LearnProgram : IProgram
 
     private readonly GameState _state;
     private readonly LearnScreen _screen;
+    private readonly CostText _costText;
 
     // 화면 줄을 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
@@ -25,6 +26,7 @@ public class LearnProgram : IProgram
     {
         _state = state;
         _screen = new LearnScreen(state);
+        _costText = new CostText(state);
     }
 
     public void Start(TerminalSession session)
@@ -94,7 +96,7 @@ public class LearnProgram : IProgram
 
         if (!_state.TrySpend(knowledge.Costs))
         {
-            return $"재화가 부족합니다: {_screen.GetShortage(knowledge)}";
+            return $"재화가 부족합니다: {_costText.GetShortage(knowledge.Costs)}";
         }
 
         _state.AddKnowledge(knowledge.Type);
