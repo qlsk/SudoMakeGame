@@ -9,6 +9,8 @@ public class BootProgram : IProgram
 {
     private const string SuccessColor = "#3FB950";
     private const string MenuPrompt = "선택:";
+    private const string MenuGuide = "번호를 입력하세요.";
+    private const string Status = "boot";
 
     // 메뉴 번호
     private const string FirstMenu = "1";
@@ -62,7 +64,8 @@ public class BootProgram : IProgram
     public void Start(TerminalSession session)
     {
         _session = session;
-        ShowMenu(string.Empty);
+        _session.SetStatus(Status);
+        ShowMenu(MenuGuide);
     }
 
     public void HandleKey(Key key)
@@ -153,7 +156,7 @@ public class BootProgram : IProgram
     {
         if (email.Length == 0)
         {
-            ShowMenu(string.Empty);
+            ShowMenu(MenuGuide);
             return;
         }
 
@@ -167,7 +170,7 @@ public class BootProgram : IProgram
     {
         if (password.Length == 0)
         {
-            ShowMenu(string.Empty);
+            ShowMenu(MenuGuide);
         }
         else if (_isSigningUp)
         {
@@ -252,11 +255,7 @@ public class BootProgram : IProgram
         _lines.Add(HasLogin ? " 2. 로그아웃" : " 2. 회원가입");
         _lines.Add(" 3. 로컬");
         _lines.Add(string.Empty);
-        if (message.Length > 0)
-        {
-            _lines.Add(message);
-        }
-
+        _lines.Add(message);
         _session.SetScreen(_lines);
     }
 
