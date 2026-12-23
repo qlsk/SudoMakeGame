@@ -167,6 +167,34 @@ public class TerminalPane : MonoBehaviour
         _pendingCaret = caret;
     }
 
+    // 이전 명령어를 입력창에 불러온다
+    public void ShowPreviousCommand()
+    {
+        // 프로그램 실행 중에는 셸 기록을 쓰지 않음
+        if (!Session.IsProgramRunning)
+        {
+            SetInputLine(Session.GetPreviousCommand(_input.text));
+        }
+    }
+
+    // 다음 명령어를 입력창에 불러온다
+    public void ShowNextCommand()
+    {
+        // 프로그램 실행 중에는 셸 기록을 쓰지 않음
+        if (!Session.IsProgramRunning)
+        {
+            SetInputLine(Session.GetNextCommand(_input.text));
+        }
+    }
+
+    // 입력창 내용을 바꾸고 캐럿을 맨 끝에 둔다
+    private void SetInputLine(string line)
+    {
+        // 입력창이 ↑를 받으면 캐럿을 맨 앞으로 옮기므로 내용이 같아도 다시 맞춤
+        _input.text = line;
+        _input.stringPosition = line.Length;
+    }
+
     // 입력창을 선택하고 입력을 받기 시작한다
     private void ActivateInput()
     {

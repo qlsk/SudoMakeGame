@@ -53,6 +53,9 @@ public class TerminalSession
     private readonly List<string> _commandHistory = new();
     private int _historyIndex;
 
+    // 기록을 탐색하기 전에 입력하던 줄(↓로 끝까지 내려오면 되돌림)
+    private string _draftLine = string.Empty;
+
     // 명령어를 해석하고 실행하는 셸(모든 세션이 공유)
     private readonly CommandShell _shell;
 
@@ -108,6 +111,37 @@ public class TerminalSession
 
         // 셸에서 명령어 실행
         _shell.Execute(this, commandLine);
+    }
+
+    // 한 단계 이전 명령어를 돌려준다(더 없으면 입력 중인 줄 그대로)
+    public string GetPreviousCommand(string currentLine)
+    {
+        if (_historyIndex == 0)
+        {
+            return currentLine;
+        }
+
+        // 탐색을 시작할 때 입력하던 줄을 보관
+        if (_historyIndex == _commandHistory.Count)
+        {
+            _draftLine = currentLine;
+        }
+
+        _historyIndex--;
+        return _commandHistory[_historyIndex];
+    }
+
+    // 한 단계 다음 명령어를 돌려준다(마지막 다음은 탐색 전에 입력하던 줄)
+    public string GetNextCommand(string currentLine)
+    {
+        // 탐색 중이 아니면 입력 중인 줄 그대로
+        if (_historyIndex == _commandHistory.Count)
+        {
+            return currentLine;
+        }
+
+        _historyIndex++;
+        return _historyIndex == _commandHistory.Count ? _draftLine : _commandHistory[_historyIndex];
     }
 
     // 캐럿 앞의 글자를 자동 완성해 채울 글자를 돌려주고 후보를 목록에 담는다
