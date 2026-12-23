@@ -101,13 +101,23 @@ fi
 if [ "$compile" = 0 ]; then
     unity command test run > "$OUT/test" 2>&1
     code=$?
-    passed=$(grep -cE '  Passed  ' "$OUT/test")
+    # 통과하면 결과가 JSON 배열("status":"Passed")로, 예전 CLI는 표("  Passed  ")로 나옴
+    passed=$(grep -oE '"status": *"Passed"' "$OUT/test" | wc -l)
+    [ "$passed" -eq 0 ] && passed=$(grep -cE '  Passed  ' "$OUT/test")
+    # 실패하면 "Tests Failed: 2 of 306 tests failed"로 나오므로 전체에서 실패를 뺌
+    summary=$(grep -oE 'Tests Failed: [0-9]+ of [0-9]+' "$OUT/test" | head -1)
+    if [ -n "$summary" ]; then
+        set -- $(printf '%s' "$summary" | grep -oE '[0-9]+')
+        passed=$(($2 - $1))
+    fi
     if [ "$code" = 0 ] && [ "$passed" -gt 0 ]; then
         echo "테스트: 통과 ${passed}개"
     else
         failed=1
         echo "테스트: 실패(통과 ${passed}개, 종료 코드 $code)"
-        if grep -qE '  Failed  ' "$OUT/test"; then
+        if [ -n "$summary" ]; then
+            grep -A60 'Tests Failed' "$OUT/test" | sed 's/^Error: *//' | head -60
+        elif grep -qE '  Failed  ' "$OUT/test"; then
             grep -E -A4 '  Failed  ' "$OUT/test" | head -60
         else
             tail -15 "$OUT/test"
