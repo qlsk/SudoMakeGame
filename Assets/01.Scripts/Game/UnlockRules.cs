@@ -33,6 +33,13 @@ public class UnlockRules
         };
     }
 
+    // 빌드에서 고를 수 있는 규모인지 확인한다
+    public bool IsScaleUnlocked(GameScaleBalance scale)
+    {
+        return _state.GetAmount(ResourceType.Fans) >= scale.RequiredFans
+            && (!scale.RequiresQualityAssurance || _state.HasKnowledge(KnowledgeType.QualityAssurance));
+    }
+
     // 재화나 능력치를 화면에 보여 줘도 되는지 확인한다
     public bool IsResourceUnlocked(ResourceType type)
     {

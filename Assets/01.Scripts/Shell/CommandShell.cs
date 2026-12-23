@@ -15,7 +15,7 @@ public class CommandShell
     private readonly List<ICommand> _commandList = new();
 
     // 실행 파일 이름으로 프로그램을 만드는 표
-    // TODO: build, release 등 프로그램을 만들면 등록
+    // TODO: release, learn 등 프로그램을 만들면 등록
     private readonly Dictionary<string, Func<IProgram>> _programs = new();
 
     // 입력 중인 단어를 채우는 자동 완성
@@ -38,6 +38,7 @@ public class CommandShell
         // 게임 프로그램 등록(실행할 때마다 새로 만듦)
         _programs.Add(ProgramNames.Code, () => new CodeProgram(state));
         _programs.Add(ProgramNames.Stats, () => new StatsProgram(state));
+        _programs.Add(ProgramNames.Build, () => new BuildProgram(state));
     }
 
     // 명령어 한 줄을 해석해 실행한다
