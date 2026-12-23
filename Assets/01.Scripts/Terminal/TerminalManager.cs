@@ -36,6 +36,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.HistoryPreviousRequested += ShowPreviousCommand;
         _inputHandler.HistoryNextRequested += ShowNextCommand;
         _inputHandler.HistoryKeyHeld += KeepCaretAtEnd;
+        _inputHandler.ClearLineRequested += ClearLine;
         _inputHandler.KeyPressed += HandleKey;
         _inputHandler.InterruptRequested += Interrupt;
         _inputHandler.AddPaneRequested += AddPane;
@@ -50,6 +51,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.HistoryPreviousRequested -= ShowPreviousCommand;
         _inputHandler.HistoryNextRequested -= ShowNextCommand;
         _inputHandler.HistoryKeyHeld -= KeepCaretAtEnd;
+        _inputHandler.ClearLineRequested -= ClearLine;
         _inputHandler.KeyPressed -= HandleKey;
         _inputHandler.InterruptRequested -= Interrupt;
         _inputHandler.AddPaneRequested -= AddPane;
@@ -100,6 +102,12 @@ public class TerminalManager : MonoBehaviour
     private void KeepCaretAtEnd()
     {
         _focusedPane.MoveCaretToEnd();
+    }
+
+    // 활성 pane에 입력 중인 줄을 지운다(Ctrl+U)
+    private void ClearLine()
+    {
+        _focusedPane.ClearLine();
     }
 
     // 활성 pane의 실행 중인 프로그램에 키를 전달한다

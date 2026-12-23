@@ -187,6 +187,20 @@ public class TerminalPane : MonoBehaviour
         }
     }
 
+    // 줄 처음부터 캐럿 앞까지 지운다(캐럿 뒤의 글자는 남김)
+    public void ClearLine()
+    {
+        // 입력줄이 숨겨져 있으면(프로그램이 키를 받는 중) 처리하지 않음
+        if (!_inputLine.activeSelf)
+        {
+            return;
+        }
+
+        // 캐럿 뒤의 글자만 남기고 캐럿을 맨 앞에 둠
+        _input.text = _input.text.Substring(_input.stringPosition);
+        _input.stringPosition = 0;
+    }
+
     // 캐럿을 줄 끝에 둔다(입력창이 ↑를 받아 캐럿을 맨 앞으로 옮긴 것을 되돌릴 때도 씀)
     public void MoveCaretToEnd()
     {
