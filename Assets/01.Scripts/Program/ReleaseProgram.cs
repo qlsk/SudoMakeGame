@@ -68,7 +68,13 @@ public class ReleaseProgram : IProgram
         }
 
         lines.Add(FormatRow("수익", $"+{TerminalFormat.Number(result.Revenue)}"));
-        lines.Add(FormatRow("획득 팬", $"+{TerminalFormat.Number(result.Fans)}"));
+        string fans = $"+{TerminalFormat.Number(result.Fans)}";
+        if (result.WontfixMultiplier < 1d)
+        {
+            fans += $" (버그 많음 {BugText.FormatFanLoss(result.WontfixMultiplier)})";
+        }
+
+        lines.Add(FormatRow("획득 팬", fans));
         lines.Add(FormatRow("평판", FormatReputation(result)));
         return lines;
     }

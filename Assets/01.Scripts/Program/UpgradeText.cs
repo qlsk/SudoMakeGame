@@ -93,7 +93,7 @@ public class UpgradeText
             UpgradeType.CompilerOptimization => $"필요 코드 {FormatPercent(-reduced)}",
             UpgradeType.ModelOptimization => $"AI 유지비 {FormatPercent(-reduced)}",
             UpgradeType.ReleaseNotes => $"wontfix 팬 감소 {FormatPercent(-reduced)}",
-            UpgradeType.BugTriage => $"wontfix {BugText.GetSeverityName(GetTriageSeverity(level))}까지",
+            UpgradeType.BugTriage => $"wontfix {BugText.GetSeverityName(BugFixer.GetMaxWontfixSeverity(level))}까지",
             _ => GetProductionGain(upgrade.Type, level) ?? GetLimitGain(upgrade.Type),
         };
     }
@@ -122,16 +122,10 @@ public class UpgradeText
         };
     }
 
-    // 버그 분류 레벨에서 wontfix를 쓸 수 있는 가장 높은 심각도를 구한다(1레벨 보통, 2레벨 치명)
-    private static BugSeverity GetTriageSeverity(int level)
-    {
-        return level >= 2 ? BugSeverity.Critical : BugSeverity.Normal;
-    }
-
     // 새로 쓸 수 있는 심각도의 개당 팬 감소를 릴리스 노트까지 반영해 만든다
     private string GetTriagePenalty(int level)
     {
-        BugSeverity severity = GetTriageSeverity(level);
+        BugSeverity severity = BugFixer.GetMaxWontfixSeverity(level);
         foreach (BugSeverityBalance bug in _state.Balance.BugSeverities)
         {
             if (bug.Severity == severity)

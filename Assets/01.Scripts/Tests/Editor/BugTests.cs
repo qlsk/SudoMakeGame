@@ -195,6 +195,54 @@ public class BugTests
         Assert.That(fixer.Type(bug, rewards), Is.False);
     }
 
+    [Test]
+    public void Wontfix_NeedsKnowledgeAndTriageLevel()
+    {
+        CreateBugs(1, 1, 1);
+        BugFixer fixer = new(_state);
+        Assert.That(fixer.CanWontfix(BugSeverity.Minor), Is.False);
+
+        _state.AddKnowledge(KnowledgeType.IssueTracker);
+        Assert.That(fixer.CanWontfix(BugSeverity.Minor), Is.True);
+        Assert.That(fixer.CanWontfix(BugSeverity.Normal), Is.False);
+        _state.AddUpgradeLevel(UpgradeType.BugTriage);
+        Assert.That(fixer.CanWontfix(BugSeverity.Normal), Is.True);
+        Assert.That(fixer.CanWontfix(BugSeverity.Critical), Is.False);
+        _state.AddUpgradeLevel(UpgradeType.BugTriage);
+        Assert.That(fixer.CanWontfix(BugSeverity.Critical), Is.True);
+    }
+
+    [Test]
+    public void Wontfix_ReducesFansOfNextReleaseOnly()
+    {
+        CreateBugs(1, 1, 1);
+        _state.AddKnowledge(KnowledgeType.IssueTracker);
+        _state.AddUpgradeLevel(UpgradeType.BugTriage);
+        _state.AddUpgradeLevel(UpgradeType.BugTriage);
+        BugFixer fixer = new(_state);
+        foreach (Bug bug in _state.Bugs.Items.ToList())
+        {
+            Assert.That(fixer.TryWontfix(bug, out _), Is.True);
+            Assert.That(fixer.TryWontfix(bug, out _), Is.False);
+        }
+
+        Assert.That(_state.Bugs.Items, Is.Empty);
+        Assert.That(_state.GetAmount(ResourceType.Idea), Is.EqualTo(3d).Within(Tolerance));
+        Assert.That(_state.WontfixFanMultiplier, Is.EqualTo(0.98d * 0.95d * 0.85d).Within(Tolerance));
+
+        // 릴리스 노트 1레벨이면 감소율이 0.8배
+        _state.AddUpgradeLevel(UpgradeType.ReleaseNotes);
+        const double expected = 0.984d * 0.96d * 0.88d;
+        Assert.That(_state.WontfixFanMultiplier, Is.EqualTo(expected).Within(Tolerance));
+
+        _state.Add(ResourceType.Package, 10d);
+        ReleaseResult.TryRelease(_state, out ReleaseResult result);
+        Assert.That(result.Fans, Is.EqualTo(40d * expected).Within(Tolerance));
+        _state.Add(ResourceType.Package, 10d);
+        ReleaseResult.TryRelease(_state, out result);
+        Assert.That(result.WontfixMultiplier, Is.EqualTo(1d));
+    }
+
     // 심각도별로 정해진 개수가 될 때까지 버그를 만든다
     private void CreateBugs(int minor, int normal, int critical)
     {

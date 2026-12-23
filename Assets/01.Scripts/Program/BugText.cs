@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 
 // 버그의 심각도와 개수를 화면에 보일 글자로 바꾸는 클래스
 public static class BugText
@@ -13,6 +14,12 @@ public static class BugText
             BugSeverity.Critical => "치명",
             _ => throw new ArgumentOutOfRangeException(nameof(severity), severity, "이름이 없는 심각도입니다."),
         };
+    }
+
+    // 팬에 곱하는 배율을 줄어드는 비율로 표시한다(예: -6.9%)
+    public static string FormatFanLoss(double multiplier)
+    {
+        return string.Format(CultureInfo.InvariantCulture, "{0:0.#}%", (multiplier - 1d) * 100d);
     }
 
     // 심각도별 개수를 심각한 것부터 표시한다(예: 치명 1, 경미 3)

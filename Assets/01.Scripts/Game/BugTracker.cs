@@ -10,6 +10,9 @@ public class BugTracker
     // 남아 있는 버그(ID 순서)
     private readonly List<Bug> _items = new();
 
+    // 다음 배포의 팬을 줄일 wontfix 버그
+    private readonly List<Bug> _wontfixes = new();
+
     // 다음에 생길 버그의 ID
     private int _nextId = 1;
 
@@ -90,7 +93,29 @@ public class BugTracker
         if (_items.Remove(bug))
         {
             bug.State = state;
+            if (state == BugState.Wontfix)
+            {
+                _wontfixes.Add(bug);
+            }
         }
+    }
+
+    // 쌓인 wontfix만큼 다음 배포의 팬에 곱할 배율을 구한다(penaltyMultiplier는 감소율을 완화하는 배율)
+    public double GetWontfixFanMultiplier(double penaltyMultiplier)
+    {
+        double multiplier = 1d;
+        foreach (Bug bug in _wontfixes)
+        {
+            multiplier *= 1d - bug.Balance.WontfixFanPenalty * penaltyMultiplier;
+        }
+
+        return multiplier;
+    }
+
+    // 배포에 반영한 wontfix를 지운다
+    public void ClearWontfixes()
+    {
+        _wontfixes.Clear();
     }
 
     // 빌드에 들어간 버그를 목록에서 뺀다

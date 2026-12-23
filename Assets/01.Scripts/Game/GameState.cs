@@ -107,6 +107,10 @@ public class GameState
     public double MarketingMultiplier =>
         1d + GetAmount(ResourceType.MarketingPower) / _balance.MarketingPowerPerBonus;
 
+    // wontfix로 넘긴 버그 때문에 다음 배포의 팬 획득에 곱하는 배율(릴리스 노트로 완화)
+    public double WontfixFanMultiplier =>
+        Bugs.GetWontfixFanMultiplier(GetReductionMultiplier(UpgradeType.ReleaseNotes));
+
     // CPU 레벨에 따라 빌드 시간에 곱하는 배율
     public double CpuBuildTimeMultiplier => GetReductionMultiplier(UpgradeType.Cpu);
 

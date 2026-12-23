@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-// 버그를 직접 고쳐 보상을 주는 클래스
+// 버그를 직접 고쳐 보상을 주거나 wontfix로 넘기는 클래스
 public class BugFixer
 {
     private readonly GameState _state;
@@ -36,6 +36,33 @@ public class BugFixer
             AddReward(rewards, reward.Type, reward.Amount);
         }
 
+        return true;
+    }
+
+    // 버그 분류 레벨에서 wontfix를 쓸 수 있는 가장 높은 심각도를 구한다(0레벨 경미, 1레벨 보통, 2레벨 치명)
+    public static BugSeverity GetMaxWontfixSeverity(int triageLevel)
+    {
+        return (BugSeverity)Math.Min(triageLevel, (int)BugSeverity.Critical);
+    }
+
+    // 이 심각도의 버그를 wontfix로 넘길 수 있는지 확인한다
+    public bool CanWontfix(BugSeverity severity)
+    {
+        return _state.HasKnowledge(KnowledgeType.IssueTracker)
+            && severity <= GetMaxWontfixSeverity(_state.GetUpgradeLevel(UpgradeType.BugTriage));
+    }
+
+    // 버그를 기능이라고 선언해 없애고 실제로 받은 아이디어를 돌려준다(쓸 수 없는 심각도면 false)
+    public bool TryWontfix(Bug bug, out double ideas)
+    {
+        ideas = 0d;
+        if (bug.State != BugState.Open || !CanWontfix(bug.Severity))
+        {
+            return false;
+        }
+
+        _state.Bugs.Remove(bug, BugState.Wontfix);
+        ideas = _state.Add(ResourceType.Idea, _state.Balance.WontfixIdeaReward);
         return true;
     }
 

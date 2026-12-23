@@ -1,7 +1,6 @@
 ﻿using System;
 
 // 가진 패키지를 한 번에 모두 배포하고 그 결과를 담는 클래스(공식은 GDD 8.2)
-// TODO: debug를 만들면 wontfix로 넘긴 버그의 심각도와 릴리스 노트 레벨에 따라 다음 배포의 팬 획득 줄이기
 public class ReleaseResult
 {
     // 배포한 패키지와 짝지어 쓴 위시리스트
@@ -11,6 +10,9 @@ public class ReleaseResult
     // 얻은 돈과 팬
     public double Revenue { get; }
     public double Fans { get; }
+
+    // wontfix로 넘긴 버그 때문에 팬에 곱한 배율(없으면 1)
+    public double WontfixMultiplier { get; }
 
     // 배포하기 전과 후의 평판
     public double PreviousReputation { get; }
@@ -24,7 +26,8 @@ public class ReleaseResult
 
         // 돈과 팬은 모두 배포하기 전 팬, 평판, 데이터로 계산
         Revenue = GetPackageRevenue(state) * (Packages + Wishlists * (1d + state.GetLevelEffect(UpgradeType.SaleEvent)));
-        Fans = GetPackageFans(state) * (Packages + Wishlists);
+        WontfixMultiplier = state.WontfixFanMultiplier;
+        Fans = GetPackageFans(state) * (Packages + Wishlists) * WontfixMultiplier;
         PreviousReputation = state.GetAmount(ResourceType.Reputation);
 
         // 패키지와 위시리스트를 내고 돈과 팬을 받음
@@ -35,6 +38,9 @@ public class ReleaseResult
         });
         state.Add(ResourceType.Money, Revenue);
         state.Add(ResourceType.Fans, Fans);
+
+        // wontfix는 배포 한 번에만 영향을 줌
+        state.Bugs.ClearWontfixes();
 
         // 출시 대기 평판은 팬을 계산한 뒤에 받고, 위시리스트를 썼으면 잦은 세일만큼 깎임
         state.ReceivePendingReputation(Wishlists > 0 ? state.GetLevelPenalty(UpgradeType.SaleEvent) : 0d);
