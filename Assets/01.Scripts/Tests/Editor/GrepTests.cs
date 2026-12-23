@@ -53,8 +53,8 @@ public class GrepTests
     public void Grep_PrefixesFileNamesWhenSearchingSeveralFiles()
     {
         _state.AddFormatUpgrade(FormatUpgradeType.Grep);
-        _session.Submit("grep README README.txt build.log");
-        Assert.That(GetOutput(), Does.StartWith("README.txt:").And.Not.Contain("build.log:"));
+        _session.Submit("grep README docs/README.txt build.log");
+        Assert.That(GetOutput(), Does.StartWith("docs/README.txt:").And.Not.Contain("build.log:"));
     }
 
     [Test]
@@ -62,7 +62,7 @@ public class GrepTests
     {
         // 검색어와 줄 속의 < > 가 태그로 처리되지 않음
         _state.AddFormatUpgrade(FormatUpgradeType.Grep);
-        _session.Submit("grep <파일> README.txt");
+        _session.Submit("grep <파일> docs/README.txt");
         Assert.That(string.Join("\n", _session.OutputLines), Does.Contain("<noparse><파일></noparse>"));
     }
 

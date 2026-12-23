@@ -17,7 +17,7 @@ public class StatsProgramTests
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         VirtualFileSystem fileSystem = new();
         _session = new TerminalSession(new CommandShell(_state), fileSystem);
-        _session.Submit("cat README.txt");
+        _session.Submit("cat docs/README.txt");
         _state.WriteCode();
         new ProgramInstaller(_state, fileSystem).Update();
     }

@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System.Linq;
+using NUnit.Framework;
 using UnityEditor;
 
 // 조건을 채울 때마다 프로그램이 루트에 하나씩 생기는지 확인하는 테스트
@@ -21,21 +22,26 @@ public class UnlockTests
     }
 
     [Test]
-    public void Root_AtStart_HasOnlyReadme()
+    public void Root_AtStart_HasOnlyDocs()
     {
+        // 루트에는 docs/만 있고, 그 안에 조작법과 게임 설명이 있음
         _installer.Update();
-        Assert.That(_fileSystem.Root.Children.Count, Is.EqualTo(1));
-        Assert.That(_fileSystem.Root.GetChild("README.txt"), Is.Not.Null);
+        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EqualTo(new[] { "docs" }));
+        VirtualFile docs = _fileSystem.Root.GetChild("docs");
+        Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt", "GUIDE.txt" }));
     }
 
     [Test]
     public void Code_AppearsAfterReadingReadme()
     {
-        // 없는 파일을 읽는 것으로는 열리지 않음
+        // 없는 파일이나 GUIDE.txt를 읽는 것으로는 열리지 않음
         _session.Submit("cat nothing.txt");
+        _session.Submit("cat docs/GUIDE.txt");
         AssertInstalled(ProgramNames.Code, false);
 
-        _session.Submit("cat ./README.txt");
+        // docs/로 들어가 README.txt를 읽으면 열림
+        _session.Submit("cd docs");
+        _session.Submit("cat README.txt");
         AssertInstalled(ProgramNames.Code, true);
         AssertInstalled(ProgramNames.Stats, false);
     }
@@ -104,7 +110,7 @@ public class UnlockTests
         _state.Format();
 
         // debug는 지식이 조건이라 남음
-        foreach (string name in new[] { "code", "stats", "format", "debug", "README.txt", "build.log" })
+        foreach (string name in new[] { "code", "stats", "format", "debug", "docs", "build.log" })
         {
             AssertInstalled(name, true);
         }

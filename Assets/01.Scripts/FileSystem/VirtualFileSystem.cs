@@ -8,7 +8,9 @@ public class VirtualFileSystem
     private const char Separator = '/';
     private const string CurrentDirectoryName = ".";
     private const string ParentDirectoryName = "..";
+    private const string DocsDirectoryName = "docs";
     private const string ReadmeFileName = "README.txt";
+    private const string GuideFileName = "GUIDE.txt";
     private const string BuildLogFileName = "build.log";
     private const string BashHistoryFileName = ".bash_history";
     private const string SecretZipFileName = ".secret.zip";
@@ -20,7 +22,7 @@ public class VirtualFileSystem
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
 
-    // 루트의 README.txt(읽으면 code가 열림)
+    // docs/의 README.txt(읽으면 code가 열림)
     public VirtualFile Readme { get; }
 
     // 루트의 .secret.zip(unzip으로 design_note.txt를 꺼냄, 단서를 넣기 전이면 null)
@@ -31,12 +33,15 @@ public class VirtualFileSystem
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 README.txt만 있고, 프로그램은 ProgramInstaller가 해금될 때 넣음
+        // 처음에는 루트에 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
+        VirtualFile docs = new(DocsDirectoryName, VirtualFileType.Directory);
+        Root.Add(docs);
 
-        // 화면 분할 안내는 터미널 지식을 배운 뒤 ShowPaneGuide로 표시
+        // docs/에 조작법과 게임 설명을 둠(화면 분할 안내는 터미널 지식을 배운 뒤 ShowPaneGuide로 표시)
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
-        Root.Add(Readme);
+        docs.Add(Readme);
+        docs.Add(new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content));
     }
 
     // README.txt에 화면 분할 안내를 넣는다

@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-// 루트에 있는 README.txt의 내용(Docs/GDD.md 9장 원문)
+// docs/에 있는 README.txt의 내용(Docs/GDD.md 9장 원문)
 public static class ReadmeText
 {
     // 화면 분할 안내 앞부분
@@ -32,6 +32,7 @@ public static class ReadmeText
         "↑ / ↓             이전에 입력한 명령어 불러오기",
         "Ctrl + U          입력 중인 줄 지우기",
         "Ctrl + L          화면 지우기",
+        "PgUp / PgDn       화면 위아래로 스크롤",
         "",
         "[실행 제어]",
         "Ctrl + X          실행 중인 프로그램 중단",
@@ -49,6 +50,7 @@ public static class ReadmeText
         "Ctrl + T          화면 추가",
         "Ctrl + W          현재 화면 닫기",
         "Ctrl + Tab        다음 화면으로 이동",
+        "Ctrl + Shift + Tab  이전 화면으로 이동",
         "",
     };
 

@@ -88,7 +88,7 @@ public class UnzipTests
 
     [TestCase("unzip", "usage: unzip <파일>")]
     [TestCase("unzip nothing.zip", "unzip:  cannot find or open nothing.zip, nothing.zip.zip or nothing.zip.ZIP.")]
-    [TestCase("unzip README.txt", "Archive:  README.txt\n  End-of-central-directory signature not found.")]
+    [TestCase("unzip docs/README.txt", "Archive:  docs/README.txt\n  End-of-central-directory signature not found.")]
     public void Unzip_ExplainsWrongTarget(string command, string expected)
     {
         _state.AddFormatUpgrade(FormatUpgradeType.Unzip);
