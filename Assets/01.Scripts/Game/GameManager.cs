@@ -67,6 +67,14 @@ public class GameManager : SingletonBehaviour<GameManager>
         HasStarted = true;
     }
 
+    // 처음 시작하는 진행을 만든다(진행도를 초기화할 때 저장하며 암호도 새로 정해짐)
+    public static SaveData CreateNewSave(BalanceData balance)
+    {
+        SaveData data = new GameState(balance).Capture();
+        data.SavedAt = DateTime.UtcNow;
+        return data;
+    }
+
     // 저장할 지금 진행을 담아 돌려준다
     public SaveData Capture()
     {

@@ -27,6 +27,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     private AutoSaver _saver;
     private ISaveStore _store;
 
+    // 초기화를 골랐으면 지금 진행 대신 저장할 새 진행(고르지 않았으면 null)
+    private SaveData _resetData;
+
     // 알릴 것이 없을 때의 제목
     private string _title;
 
@@ -43,6 +46,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
 
     // 계정 없이 PC에 저장하며 하는 중인지 여부
     public bool IsLocal => _store == null || _store == _localStore;
+
+    // 다른 곳에서 로그인해 저장이 멈췄으면 새 진행으로 바꿀 수 없음
+    public bool CanReset => _saver is { IsStopped: false };
 
     protected override void Awake()
     {
@@ -120,7 +126,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         StartNotice = notice;
         _store = store;
         LoginId = IsLocal ? null : _account.Id;
-        _saver = new AutoSaver(store, GameManager.Instance.Capture);
+        _saver = new AutoSaver(store, Capture);
         _saver.ErrorChanged += ShowError;
         GameManager.Instance.State.CheckpointReached += _saver.Request;
     }
@@ -128,7 +134,21 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 저장한 뒤 부팅 화면의 시작 메뉴로 돌아간다(계정이면 이 PC의 로그인 정보도 지움)
     public void Logout()
     {
-        _ = LogoutAsync();
+        _ = ReturnToMenuAsync(!IsLocal);
+    }
+
+    // 저장된 진행을 새 게임으로 바꾸고 시작 메뉴로 돌아간다(로그인은 유지)
+    public void ResetProgress()
+    {
+        // 이 뒤의 모든 저장은 새 진행을 남기므로 도중에 꺼져도 지금 진행으로 돌아가지 않음
+        _resetData = GameManager.CreateNewSave(GameManager.Instance.Balance);
+        _ = ReturnToMenuAsync(false);
+    }
+
+    // 저장할 진행을 돌려준다(초기화를 골랐으면 새 진행)
+    private SaveData Capture()
+    {
+        return _resetData ?? GameManager.Instance.Capture();
     }
 
     // 저장한 뒤 게임을 끈다(에디터는 wantsToQuit을 부르지 않으므로 저장을 직접 시작)
@@ -151,7 +171,8 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
 #endif
     }
 
-    private async Task LogoutAsync()
+    // 저장을 마치고 부팅 화면의 시작 메뉴로 돌아간다(signsOut이면 로그아웃도 함)
+    private async Task ReturnToMenuAsync(bool signsOut)
     {
         try
         {
@@ -161,7 +182,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
                 await Task.WhenAny(_saver.FinishAsync(), Task.Delay(TimeSpan.FromSeconds(MaxQuitSeconds)));
             }
 
-            if (!IsLocal)
+            if (signsOut)
             {
                 await _account.SignOutAsync();
             }

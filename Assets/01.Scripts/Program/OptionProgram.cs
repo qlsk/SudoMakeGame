@@ -2,19 +2,23 @@
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 타건음, 볼륨, 로그아웃, 게임 종료를 번호로 고르는 설정 프로그램(GDD 3.10)
+// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화를 번호로 고르는 설정 프로그램(GDD 3.10)
 public class OptionProgram : IProgram
 {
     private const string StatusText = "option";
     private const string MenuPrompt = "고를 번호:";
     private const string VolumePrompt = "볼륨 (0~100):";
+    private const string ResetPrompt = "초기화할까요? (yes/no):";
+    private const string ConfirmAnswer = "yes";
     private const string SavingText = "저장하는 중입니다...";
+    private const string ResettingText = "초기화하는 중입니다...";
 
     // 메뉴 번호
     private const string TypingSoundMenu = "1";
     private const string VolumeMenu = "2";
     private const string LogoutMenu = "3";
     private const string QuitMenu = "4";
+    private const string ResetMenu = "5";
 
     private readonly OptionSettings _settings;
     private readonly IOptionHost _host;
@@ -28,8 +32,9 @@ public class OptionProgram : IProgram
     // 메뉴 아래에 보일 안내(없으면 빈 문자열)
     private string _message = string.Empty;
 
-    // 볼륨 값을 묻는 중인지, 로그아웃이나 종료를 기다리는 중인지 여부
+    // 볼륨 값을 묻는 중인지, 초기화할지 묻는 중인지, 로그아웃이나 종료를 기다리는 중인지 여부
     private bool _isAskingVolume;
+    private bool _isConfirmingReset;
     private bool _isLeaving;
 
     public OptionProgram(OptionSettings settings, IOptionHost host)
@@ -63,6 +68,12 @@ public class OptionProgram : IProgram
         if (_isAskingVolume)
         {
             ApplyVolume(line);
+            return;
+        }
+
+        if (_isConfirmingReset)
+        {
+            AnswerReset(line.Trim());
             return;
         }
 
@@ -103,13 +114,23 @@ public class OptionProgram : IProgram
                 Render();
                 return;
             case LogoutMenu:
-                Leave(_host.Logout);
+                Leave(_host.Logout, SavingText);
                 return;
             case QuitMenu:
-                Leave(_host.Quit);
+                Leave(_host.Quit, SavingText);
                 return;
+            case ResetMenu when _host.CanReset:
+                // 되돌릴 수 없으므로 잃는 것을 보이고 한 번 더 물음
+                _isConfirmingReset = true;
+                _message = string.Empty;
+                _session.EnableLineInput(ResetPrompt);
+                Render();
+                return;
+            case ResetMenu:
+                _message = "다른 곳에서 로그인해 초기화할 수 없습니다.";
+                break;
             default:
-                _message = "1부터 4 사이의 번호를 입력하세요.";
+                _message = "1부터 5 사이의 번호를 입력하세요.";
                 break;
         }
 
@@ -138,11 +159,25 @@ public class OptionProgram : IProgram
         ShowMenu();
     }
 
-    // 저장 중임을 보이고 입력을 막은 뒤 로그아웃이나 종료를 맡긴다
-    private void Leave(Action leave)
+    // yes면 초기화를 맡기고, 다른 답이면 메뉴로 돌아간다
+    private void AnswerReset(string answer)
+    {
+        _isConfirmingReset = false;
+        if (answer == ConfirmAnswer)
+        {
+            Leave(_host.ResetProgress, ResettingText);
+            return;
+        }
+
+        _message = "초기화를 취소했습니다.";
+        ShowMenu();
+    }
+
+    // 기다리는 이유를 보이고 입력을 막은 뒤 로그아웃, 종료, 초기화를 맡긴다
+    private void Leave(Action leave, string message)
     {
         _isLeaving = true;
-        _message = SavingText;
+        _message = message;
         _session.DisableLineInput();
         Render();
         leave();
@@ -155,10 +190,18 @@ public class OptionProgram : IProgram
         Render();
     }
 
-    // 현재 설정으로 화면을 그린다
+    // 초기화할지 묻는 중이면 확인 화면, 아니면 현재 설정을 그린다
     private void Render()
     {
-        _screen.Build(_lines, _session.Columns, _session.Rows, _settings, _host.IsLocal, _message);
+        if (_isConfirmingReset)
+        {
+            _screen.BuildResetConfirm(_lines, _session.Columns, _session.Rows);
+        }
+        else
+        {
+            _screen.Build(_lines, _session.Columns, _session.Rows, _settings, _host.IsLocal, _message);
+        }
+
         _session.SetScreen(_lines);
     }
 }

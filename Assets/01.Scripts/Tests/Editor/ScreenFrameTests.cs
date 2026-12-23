@@ -199,5 +199,11 @@ public class ScreenFrameTests
         public void Quit()
         {
         }
+
+        public bool CanReset => true;
+
+        public void ResetProgress()
+        {
+        }
     }
 }

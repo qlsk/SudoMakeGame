@@ -1,7 +1,9 @@
-﻿using NUnit.Framework;
+﻿using System.Linq;
+using System.Text.RegularExpressions;
+using NUnit.Framework;
 using UnityEditor;
 
-// option이 타건음과 볼륨을 바꾸고, 로그아웃과 게임 종료를 맡기는지 확인하는 테스트(GDD 3.10)
+// option이 타건음과 볼륨을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.10)
 public class OptionProgramTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -32,6 +34,7 @@ public class OptionProgramTests
         Assert.That(GetLine("[2]"), Does.Contain("볼륨").And.Contain("70"));
         Assert.That(GetLine("[3]"), Does.Contain("시작 메뉴로"));
         Assert.That(GetLine("[4]"), Does.Contain("게임 종료"));
+        Assert.That(GetLine("[5]"), Does.Contain("진행도 초기화"));
     }
 
     [Test]
@@ -76,7 +79,7 @@ public class OptionProgramTests
     public void WrongNumber_ShowsRange()
     {
         _session.Submit("9");
-        Assert.That(GetScreen(), Does.Contain("1부터 4 사이의 번호"));
+        Assert.That(GetScreen(), Does.Contain("1부터 5 사이의 번호"));
     }
 
     [Test]
@@ -101,6 +104,80 @@ public class OptionProgramTests
         _session.Submit("4");
         Assert.That(_host.QuitCount, Is.EqualTo(1));
         Assert.That(_host.LogoutCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void Reset_NeedsYesAfterShowingWhatIsLost()
+    {
+        _session.Submit("5");
+        Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다").And.Contain("배운 지식"));
+        Assert.That(_session.LineInputPrompt, Does.Contain("yes/no"));
+        Assert.That(_host.ResetCount, Is.EqualTo(0));
+
+        _session.Submit("yes");
+        Assert.That(_host.ResetCount, Is.EqualTo(1));
+        Assert.That(GetScreen(), Does.Contain("초기화하는 중"));
+
+        // 기다리는 동안에는 더 받지 않음
+        _session.Submit("4");
+        Assert.That(_host.QuitCount, Is.EqualTo(0));
+    }
+
+    [TestCase("no")]
+    [TestCase("")]
+    [TestCase("5")]
+    public void Reset_IsCanceledByOtherAnswer(string answer)
+    {
+        _session.Submit("5");
+        _session.Submit(answer);
+        Assert.That(_host.ResetCount, Is.EqualTo(0));
+        Assert.That(GetScreen(), Does.Contain("취소").And.Contain("[1]"));
+
+        // 다시 메뉴 번호를 받음
+        _session.Submit("1");
+        Assert.That(_settings.IsTypingSoundOn, Is.False);
+    }
+
+    [Test]
+    public void Reset_IsRefusedWhenSavingStopped()
+    {
+        _host.CanReset = false;
+        _session.Submit("5");
+        _session.Submit("yes");
+        Assert.That(_host.ResetCount, Is.EqualTo(0));
+    }
+
+    [Test]
+    public void Reset_FitsQuarterPane()
+    {
+        _session.Columns = 34;
+        _session.Submit("5");
+        foreach (string line in _session.ScreenLines)
+        {
+            // 한글은 한 글자가 2칸
+            string text = Regex.Replace(line, "<[^>]*>", string.Empty);
+            Assert.That(text.Sum(c => c >= '가' && c <= '힣' ? 2 : 1), Is.LessThanOrEqualTo(34), text);
+        }
+    }
+
+    [Test]
+    public void NewSave_HasNoProgressAndNewPassword()
+    {
+        BalanceData balance = AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath);
+        GameState old = new(balance);
+        old.MarkReadmeRead();
+        old.AddKnowledge(KnowledgeType.Terminal);
+        old.Add(ResourceType.Money, 100d);
+        old.Format();
+
+        // 저장했다가 불러온 것처럼 새 진행을 적용
+        GameState state = new(balance);
+        state.Restore(SaveJson.Deserialize(SaveJson.Serialize(GameManager.CreateNewSave(balance))));
+        Assert.That(state.FormatCount, Is.EqualTo(0));
+        Assert.That(state.HasKnowledge(KnowledgeType.Terminal), Is.False);
+        Assert.That(state.GetAmount(ResourceType.Money), Is.EqualTo(0d));
+        Assert.That(new UnlockRules(state).IsProgramUnlocked(ProgramNames.Code), Is.False);
+        Assert.That(state.Secret.Password, Is.Not.EqualTo(old.Secret.Password));
     }
 
     [Test]
@@ -138,6 +215,8 @@ public class OptionProgramTests
         public bool IsLocal { get; set; } = true;
         public int LogoutCount { get; private set; }
         public int QuitCount { get; private set; }
+        public int ResetCount { get; private set; }
+        public bool CanReset { get; set; } = true;
 
         public void Logout()
         {
@@ -147,6 +226,11 @@ public class OptionProgramTests
         public void Quit()
         {
             QuitCount++;
+        }
+
+        public void ResetProgress()
+        {
+            ResetCount++;
         }
     }
 }
