@@ -38,7 +38,7 @@ public class BuildProgram : IProgram
     private GameScaleBalance _scale;
     private int _materialIndex;
 
-    // 진행 중인 빌드(없으면 null)와 출력한 로그 줄 수, 상태 줄에 표시 중인 값
+    // 이 화면에서 시작한 빌드(없으면 null)와 출력한 로그 줄 수, 상태 줄에 표시 중인 값
     private BuildJob _job;
     private int _writtenLogLines;
     private string _shownStatus;
@@ -82,8 +82,7 @@ public class BuildProgram : IProgram
             return;
         }
 
-        // 진행한 만큼 로그와 상태 줄 갱신
-        _job.Tick(deltaTime);
+        // 빌드 시간은 GameState가 흐르게 하고, 여기서는 진행한 만큼 로그와 상태 줄만 갱신
         WriteCompileLog();
         if (_job.IsCompleted)
         {

@@ -92,9 +92,9 @@ public class BuildTests
         Assert.That(_session.IsLineInputEnabled, Is.False);
 
         // 끝나기 전에는 보상이 없음
-        _session.Tick(19f);
+        Advance(19d);
         AssertAmount(ResourceType.Package, 0d);
-        _session.Tick(1f);
+        Advance(1d);
         AssertAmount(ResourceType.Package, 1d);
         AssertAmount(ResourceType.KnowHow, 0.2d);
         Assert.That(_state.BuildCount, Is.EqualTo(1));
@@ -126,7 +126,7 @@ public class BuildTests
         AssertAmount(ResourceType.Code, 400d - 240d);
 
         // 품질 1.7이면 패키지 17개, 평판 2.1
-        _session.Tick(600f);
+        Advance(600d);
         AssertAmount(ResourceType.Package, 17d);
         AssertAmount(ResourceType.Reputation, 0d);
         AssertClose(_state.PendingReputation, 2.1d);
@@ -137,7 +137,7 @@ public class BuildTests
     {
         _session.Submit("./build");
         _session.Submit("1");
-        _session.Tick(10f);
+        Advance(10d);
         _session.InterruptProgram();
 
         AssertAmount(ResourceType.Code, 400d);
@@ -169,9 +169,38 @@ public class BuildTests
         }
 
         AssertAmount(ResourceType.Code, 340d);
-        _session.Tick(20f);
+        Assert.That(_state.Builds.Count, Is.EqualTo(2));
+        Advance(20d);
         other.Tick(20f);
+        Assert.That(_state.Builds, Is.Empty);
         AssertAmount(ResourceType.Package, 2d);
+    }
+
+    [Test]
+    public void Build_WithoutPane_CompletesInGameState()
+    {
+        BuildPlan plan = CreatePlan(GameScale.Mini, default);
+        Assert.That(BuildJob.TryStart(_state, plan, out BuildJob job), Is.True);
+        Assert.That(_state.Builds, Is.EqualTo(new[] { job }));
+
+        // 화면이 없어도 게임 시간만 흐르면 보상을 한 번 받고 목록에서 빠짐
+        _state.Tick(20d);
+        _state.Tick(20d);
+        AssertAmount(ResourceType.Package, 1d);
+        Assert.That(_state.BuildCount, Is.EqualTo(1));
+        Assert.That(_state.Builds, Is.Empty);
+    }
+
+    [Test]
+    public void Cancel_Twice_RefundsOnce()
+    {
+        Assert.That(BuildJob.TryStart(_state, CreatePlan(GameScale.Mini, default), out BuildJob job), Is.True);
+        AssertAmount(ResourceType.Code, 370d);
+
+        job.Cancel();
+        job.Cancel();
+        AssertAmount(ResourceType.Code, 400d);
+        Assert.That(_state.Builds, Is.Empty);
     }
 
     [Test]
@@ -180,7 +209,7 @@ public class BuildTests
         _state.Add(ResourceType.Package, 50d);
         _session.Submit("./build");
         _session.Submit("1");
-        _session.Tick(20f);
+        Advance(20d);
 
         AssertAmount(ResourceType.Package, 50d);
         Assert.That(GetScreen(), Does.Contain("1개를 버렸습니다"));
@@ -193,6 +222,13 @@ public class BuildTests
     public void Duration_UsesTwoLargestUnits(double seconds, string expected)
     {
         Assert.That(TerminalFormat.Duration(seconds), Is.EqualTo(expected));
+    }
+
+    // 실제 게임처럼 게임 상태와 화면의 시간을 차례로 흐르게 한다
+    private void Advance(double seconds)
+    {
+        _state.Tick(seconds);
+        _session.Tick((float)seconds);
     }
 
     private BuildPlan CreatePlan(GameScale scale, BuildMaterials materials)

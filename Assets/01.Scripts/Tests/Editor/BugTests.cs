@@ -182,6 +182,7 @@ public class BugTests
         Assert.That(string.Join("\n", session.ScreenLines), Does.Contain("남은 버그 치명 1"));
 
         session.Submit("1");
+        _state.Tick(20d);
         session.Tick(20f);
         string log = fileSystem.Root.GetChild("build.log").Content;
         Assert.That(log, Does.Contain($"{location}: Segmentation fault"));

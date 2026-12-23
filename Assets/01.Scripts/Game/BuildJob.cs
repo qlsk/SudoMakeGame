@@ -28,7 +28,7 @@ public class BuildJob
         Plan = plan;
     }
 
-    // 코드와 재료를 내고 빌드를 시작한다(모자라면 아무것도 내지 않고 false)
+    // 코드와 재료를 내고 진행 목록에 넣어 빌드를 시작한다(모자라면 아무것도 내지 않고 false)
     public static bool TryStart(GameState state, BuildPlan plan, out BuildJob job)
     {
         job = null;
@@ -40,10 +40,11 @@ public class BuildJob
         // 지금 있는 버그는 이 빌드에 들어가 목록에서 사라짐
         state.Bugs.Ship(plan.Bugs);
         job = new BuildJob(state, plan);
+        state.AddBuild(job);
         return true;
     }
 
-    // 흐른 시간만큼 진행하고, 다 되면 보상을 준다
+    // 흐른 시간만큼 진행하고, 다 되면 보상을 준다(GameState.Tick에서 부름)
     public void Tick(double deltaTime)
     {
         if (IsCompleted)
@@ -58,10 +59,10 @@ public class BuildJob
         }
     }
 
-    // 빌드를 중단하고 낸 코드와 재료, 들어갔던 버그를 돌려준다
+    // 빌드를 중단하고 낸 코드와 재료, 들어갔던 버그를 돌려준다(이미 끝났거나 중단했으면 아무것도 하지 않음)
     public void Cancel()
     {
-        if (!IsCompleted)
+        if (_state.RemoveBuild(this))
         {
             _state.Refund(Plan.Costs);
             _state.Bugs.Return(Plan.Bugs);

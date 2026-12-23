@@ -22,6 +22,9 @@ public class GameState
     private readonly Dictionary<UpgradeType, UpgradeBalance> _upgrades = new();
     private readonly Dictionary<RebootUpgradeType, RebootUpgradeBalance> _rebootUpgrades = new();
 
+    // 진행 중인 빌드(시작한 순서)
+    private readonly List<BuildJob> _builds = new();
+
     // 재화별 현재 양과 한계치에 닿은 상태(ResourceType 순서)
     private readonly double[] _amounts = new double[ResourceCount];
     private readonly bool[] _isAtLimit = new bool[ResourceCount];
@@ -63,6 +66,9 @@ public class GameState
 
     // 아직 빌드에 들어가지 않은 버그 목록
     public BugTracker Bugs { get; }
+
+    // 진행 중인 빌드 목록(끝나거나 중단하면 빠짐)
+    public IReadOnlyList<BuildJob> Builds => _builds;
 
     // 보유한 AI Agent 수
     public int AgentCount { get; private set; }
@@ -314,6 +320,18 @@ public class GameState
         HasReadReadme = true;
     }
 
+    // 시작한 빌드를 진행 목록에 넣는다(비용은 부르는 쪽에서 냄)
+    public void AddBuild(BuildJob job)
+    {
+        _builds.Add(job);
+    }
+
+    // 중단한 빌드를 진행 목록에서 뺀다(이미 끝났거나 빠진 빌드면 false)
+    public bool RemoveBuild(BuildJob job)
+    {
+        return _builds.Remove(job);
+    }
+
     // 빌드를 하나 끝냈다고 기록한다
     public void RecordBuild()
     {
@@ -372,7 +390,7 @@ public class GameState
         return isBlocked ? 0d : rate;
     }
 
-    // 흐른 시간만큼 초당 증가와 패널티를 적용한다
+    // 흐른 시간만큼 초당 증가와 패널티, 진행 중인 빌드를 적용한다
     public void Tick(double deltaTime)
     {
         if (deltaTime <= 0d)
@@ -393,6 +411,28 @@ public class GameState
         }
 
         TickBugs(deltaTime);
+        TickBuilds(deltaTime);
+    }
+
+    // 진행 중인 빌드를 모두 진행하고 끝난 빌드를 목록에서 뺀다
+    private void TickBuilds(double deltaTime)
+    {
+        int index = 0;
+        while (index < _builds.Count)
+        {
+            BuildJob job = _builds[index];
+            job.Tick(deltaTime);
+
+            // 빼면 다음 빌드가 같은 자리로 오므로 남아 있을 때만 넘어감
+            if (job.IsCompleted)
+            {
+                _builds.RemoveAt(index);
+            }
+            else
+            {
+                index++;
+            }
+        }
     }
 
     // 오픈 소스 기여자의 버그를 늘리고 QA로 경미 버그를 고친다
