@@ -47,4 +47,6 @@ public enum UpgradeType
     DataWarehouse = 42, // 데이터 웨어하우스(플레이 데이터 한계치)
     ResearchWing = 43, // 연구동(연구 한계치)
     EngineRepository = 44, // 엔진 저장소(엔진 한계치)
+    ReleaseNotes = 45, // 릴리스 노트
+    BugTriage = 46, // 버그 분류
 }

@@ -23,7 +23,7 @@ public class GameStateTests
     {
         Assert.That(_balance.Resources.Count, Is.EqualTo(20));
         Assert.That(_balance.Knowledge.Count, Is.EqualTo(26));
-        Assert.That(_balance.Upgrades.Count, Is.EqualTo(45));
+        Assert.That(_balance.Upgrades.Count, Is.EqualTo(47));
     }
 
     [Test]

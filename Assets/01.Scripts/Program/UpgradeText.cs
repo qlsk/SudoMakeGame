@@ -64,6 +64,8 @@ public class UpgradeText
             UpgradeType.DataWarehouse => "데이터 웨어하우스",
             UpgradeType.ResearchWing => "연구동",
             UpgradeType.EngineRepository => "엔진 저장소",
+            UpgradeType.ReleaseNotes => "릴리스 노트",
+            UpgradeType.BugTriage => "버그 분류",
             _ => throw new ArgumentOutOfRangeException(nameof(type), type, "이름이 없는 업그레이드입니다."),
         };
     }
@@ -90,6 +92,8 @@ public class UpgradeText
             UpgradeType.AbTest or UpgradeType.Patent => $"배포 판매액 {FormatPercent(added)}",
             UpgradeType.CompilerOptimization => $"필요 코드 {FormatPercent(-reduced)}",
             UpgradeType.ModelOptimization => $"AI 유지비 {FormatPercent(-reduced)}",
+            UpgradeType.ReleaseNotes => $"wontfix 팬 감소 {FormatPercent(-reduced)}",
+            UpgradeType.BugTriage => $"wontfix {GetSeverityName(GetTriageSeverity(level))}까지",
             _ => GetProductionGain(upgrade.Type, level) ?? GetLimitGain(upgrade.Type),
         };
     }
@@ -113,8 +117,36 @@ public class UpgradeText
             UpgradeType.OpenSource => _state.HasKnowledge(KnowledgeType.QualityAssurance)
                 ? $"버그 {FormatPerHour(penalty)}"
                 : string.Empty,
+            UpgradeType.BugTriage => GetTriagePenalty(level),
             _ => GetProductionPenalty(upgrade.Type, level),
         };
+    }
+
+    // 버그 분류 레벨에서 wontfix를 쓸 수 있는 가장 높은 심각도를 구한다(1레벨 보통, 2레벨 치명)
+    private static BugSeverity GetTriageSeverity(int level)
+    {
+        return level >= 2 ? BugSeverity.Critical : BugSeverity.Normal;
+    }
+
+    private static string GetSeverityName(BugSeverity severity)
+    {
+        return severity == BugSeverity.Critical ? "치명" : "보통";
+    }
+
+    // 새로 쓸 수 있는 심각도의 개당 팬 감소를 릴리스 노트까지 반영해 만든다
+    private string GetTriagePenalty(int level)
+    {
+        BugSeverity severity = GetTriageSeverity(level);
+        foreach (BugSeverityBalance bug in _state.Balance.BugSeverities)
+        {
+            if (bug.Severity == severity)
+            {
+                double penalty = bug.WontfixFanPenalty * _state.GetReductionMultiplier(UpgradeType.ReleaseNotes);
+                return $"{GetSeverityName(severity)}당 팬 {FormatPercent(-penalty)}";
+            }
+        }
+
+        return string.Empty;
     }
 
     // 이득과 패널티를 계산할 레벨을 구한다

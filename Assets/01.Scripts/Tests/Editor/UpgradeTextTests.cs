@@ -29,6 +29,9 @@ public class UpgradeTextTests
     [TestCase(UpgradeType.SaleEvent, 2, "위시리스트 수익 +100%", "배포마다 평판 -2")]
     [TestCase(UpgradeType.ModelOptimization, 1, "AI 유지비 -10%", "할루시네이션 +1%p")]
     [TestCase(UpgradeType.QualityAssurance, 1, "경미 버그 -54/시간", "빌드 시간 +5%")]
+    [TestCase(UpgradeType.ReleaseNotes, 2, "wontfix 팬 감소 -36%", "돈 -2/초")]
+    [TestCase(UpgradeType.BugTriage, 1, "wontfix 보통까지", "보통당 팬 -5%")]
+    [TestCase(UpgradeType.BugTriage, 2, "wontfix 치명까지", "치명당 팬 -15%")]
     public void GainAndPenalty_MatchGdd(UpgradeType type, int level, string gain, string penalty)
     {
         for (int i = 0; i < level; i++)

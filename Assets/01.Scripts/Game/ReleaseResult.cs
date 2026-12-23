@@ -1,7 +1,7 @@
 ﻿using System;
 
 // 가진 패키지를 한 번에 모두 배포하고 그 결과를 담는 클래스(공식은 GDD 8.2)
-// TODO: debug를 만들면 wontfix 개수만큼 다음 배포의 팬 획득 줄이기
+// TODO: debug를 만들면 wontfix로 넘긴 버그의 심각도와 릴리스 노트 레벨에 따라 다음 배포의 팬 획득 줄이기
 public class ReleaseResult
 {
     // 배포한 패키지와 짝지어 쓴 위시리스트

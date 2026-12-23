@@ -342,6 +342,14 @@ MonoBehaviour:
     _drainPerLevel: 0.015
     _drainsOnlyWhileProducing: 1
     _stopsWithoutDrain: 1
+  - _upgrade: 45
+    _output: 0
+    _outputPerLevel: 0
+    _outputScaling: 0
+    _drain: 2
+    _drainPerLevel: 1
+    _drainsOnlyWhileProducing: 0
+    _stopsWithoutDrain: 0
   _knowledge:
   - _type: 0
     _prerequisites: 
@@ -1119,6 +1127,30 @@ MonoBehaviour:
     _costGrowth: 1.3
     _maxLevel: 0
     _effectPerLevel: 0
+    _penaltyPerLevel: 0
+  - _type: 45
+    _unlockCondition: 2
+    _unlockKnowledge: 25
+    _costs:
+    - _type: 0
+      _amount: 7000
+    - _type: 11
+      _amount: 10
+    _costGrowth: 1.3
+    _maxLevel: 0
+    _effectPerLevel: 0.2
+    _penaltyPerLevel: 0
+  - _type: 46
+    _unlockCondition: 2
+    _unlockKnowledge: 25
+    _costs:
+    - _type: 0
+      _amount: 10000
+    - _type: 11
+      _amount: 15
+    _costGrowth: 1.3
+    _maxLevel: 2
+    _effectPerLevel: 1
     _penaltyPerLevel: 0
   _ideaPerPlanningPower: 0.001
   _marketingPowerPerBonus: 100

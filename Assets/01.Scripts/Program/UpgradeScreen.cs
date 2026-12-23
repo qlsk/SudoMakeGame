@@ -78,7 +78,9 @@ public class UpgradeScreen
             UpgradeType.QualityAssurance,
             UpgradeType.CodeReview,
             UpgradeType.CrunchMode,
-            UpgradeType.BuildCache),
+            UpgradeType.BuildCache,
+            UpgradeType.ReleaseNotes,
+            UpgradeType.BugTriage),
         new(
             "장비",
             UpgradeType.Cpu,
