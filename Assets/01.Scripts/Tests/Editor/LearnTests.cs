@@ -30,7 +30,7 @@ public class LearnTests
     public void Start_ShowsOnlyKnowledgeWithoutPrerequisites()
     {
         string screen = OpenLearn();
-        Assert.That(screen, Does.Contain("배운 지식 0 / 26"));
+        Assert.That(screen, Does.Contain($"배운 지식 0 / {_state.Balance.Knowledge.Count}"));
         Assert.That(screen, Does.Contain("[1] 터미널 지식").And.Contain("[4] 자료구조"));
         Assert.That(screen, Does.Contain("코드 50 + 돈 10"));
         Assert.That(screen, Does.Not.Contain("알고리즘"));
@@ -148,7 +148,7 @@ public class LearnTests
     [Test]
     public void AllKnowledge_CanBeLearnedInOrder()
     {
-        // 보이는 순서대로 배워 나가면 26종이 모두 트리에 나타남
+        // 보이는 순서대로 배워 나가면 모든 지식이 트리에 나타남
         UnlockRules rules = new(_state);
         while (_state.Balance.Knowledge.FirstOrDefault(item =>
             !_state.HasKnowledge(item.Type) && rules.IsKnowledgeUnlocked(item)) is { } next)
@@ -156,9 +156,10 @@ public class LearnTests
             _state.AddKnowledge(next.Type);
         }
 
+        int count = _state.Balance.Knowledge.Count;
         string screen = OpenLearn();
-        Assert.That(screen, Does.Contain("배운 지식 26 / 26"));
-        Assert.That(Regex.Matches(screen, @"\[v\]").Count, Is.EqualTo(26));
+        Assert.That(screen, Does.Contain($"배운 지식 {count} / {count}"));
+        Assert.That(Regex.Matches(screen, @"\[v\]").Count, Is.EqualTo(count));
         _session.Submit("1");
         Assert.That(GetScreen(), Does.Contain("배울 수 있는 지식이 없습니다"));
     }

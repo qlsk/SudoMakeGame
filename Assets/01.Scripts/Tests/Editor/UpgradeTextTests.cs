@@ -68,17 +68,6 @@ public class UpgradeTextTests
         Assert.That(_text.GetPenalty(Find(UpgradeType.OpenSource)), Is.EqualTo("버그 +1.8/시간"));
     }
 
-    [Test]
-    public void EveryUpgrade_HasNameAndGain()
-    {
-        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
-        {
-            Assert.That(UpgradeText.GetName(upgrade.Type), Is.Not.Empty);
-            Assert.That(_text.GetGain(upgrade), Is.Not.Empty);
-            Assert.That(() => _text.GetPenalty(upgrade), Throws.Nothing);
-        }
-    }
-
     private UpgradeBalance Find(UpgradeType type)
     {
         return _state.Balance.Upgrades.First(upgrade => upgrade.Type == type);

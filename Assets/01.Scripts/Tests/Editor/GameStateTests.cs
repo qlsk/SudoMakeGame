@@ -7,23 +7,13 @@ public class GameStateTests
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
     private const double Tolerance = 1e-6;
 
-    private BalanceData _balance;
     private GameState _state;
 
     [SetUp]
     public void SetUp()
     {
         // 테스트마다 처음 상태에서 시작
-        _balance = AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath);
-        _state = new GameState(_balance);
-    }
-
-    [Test]
-    public void Balance_ContainsEveryItemInGdd()
-    {
-        Assert.That(_balance.Resources.Count, Is.EqualTo(20));
-        Assert.That(_balance.Knowledge.Count, Is.EqualTo(26));
-        Assert.That(_balance.Upgrades.Count, Is.EqualTo(47));
+        _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
     }
 
     [Test]

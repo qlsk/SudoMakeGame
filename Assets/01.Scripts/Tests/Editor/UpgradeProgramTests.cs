@@ -90,7 +90,7 @@ public class UpgradeProgramTests
         Assert.That(GetScreen(), Does.Contain("코드 123"));
     }
 
-    // 47종을 모두 해금하고 레벨을 올려도 칸이 겹치거나 폭을 넘지 않아야 함
+    // 모든 업그레이드를 해금하고 레벨을 올려도 칸이 겹치거나 폭을 넘지 않아야 함
     [TestCase(145, 0)]
     [TestCase(145, 12)]
     [TestCase(145, 20)]
