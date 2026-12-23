@@ -24,10 +24,16 @@ public class TerminalManager : MonoBehaviour
     private readonly PaneLayout _layout = new();
 
     // 모든 세션이 함께 쓰는 명령어 셸
-    private readonly CommandShell _shell = new();
+    private CommandShell _shell;
 
     // 모든 세션이 함께 쓰는 가상 파일 시스템
     private readonly VirtualFileSystem _fileSystem = new();
+
+    private void Awake()
+    {
+        // GameManager가 먼저 만든 게임 상태를 프로그램들이 쓰도록 셸에 전달
+        _shell = new CommandShell(GameManager.Instance.State);
+    }
 
     private void OnEnable()
     {
