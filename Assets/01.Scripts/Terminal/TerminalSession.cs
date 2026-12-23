@@ -110,6 +110,12 @@ public class TerminalSession
         _shell.Execute(this, commandLine);
     }
 
+    // 캐럿 앞의 글자를 자동 완성해 채울 글자를 돌려주고 후보를 목록에 담는다
+    public string Complete(string textBeforeCaret, List<string> candidates)
+    {
+        return _shell.Complete(this, textBeforeCaret, candidates);
+    }
+
     // 키 하나를 실행 중인 프로그램에 전달한다(입력줄을 켠 동안에는 입력창이 받음)
     public void HandleKey(Key key)
     {

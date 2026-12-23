@@ -18,11 +18,16 @@ public class CommandShell
     // TODO: code, build 등 프로그램을 만들면 등록
     private readonly Dictionary<string, Func<IProgram>> _programs = new();
 
+    // 입력 중인 단어를 채우는 자동 완성
+    private readonly AutoCompleter _autoCompleter;
+
     // 등록된 명령어 목록(등록 순서)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
     public CommandShell()
     {
+        _autoCompleter = new AutoCompleter(this);
+
         // 기본 명령어 등록(README의 기본 명령어 순서)
         Register(new HelpCommand(this));
         Register(new LsCommand());
@@ -60,6 +65,12 @@ public class CommandShell
 
         // 없는 명령어 안내
         session.AppendOutput($"bash: <noparse>{name}</noparse>: command not found");
+    }
+
+    // 캐럿 앞의 글자를 자동 완성해 채울 글자를 돌려주고 후보를 목록에 담는다
+    public string Complete(TerminalSession session, string textBeforeCaret, List<string> candidates)
+    {
+        return _autoCompleter.Complete(session, textBeforeCaret, candidates);
     }
 
     // ./이름으로 현재 폴더의 실행 파일을 찾아 실행한다

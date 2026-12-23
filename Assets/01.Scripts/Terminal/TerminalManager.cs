@@ -32,6 +32,7 @@ public class TerminalManager : MonoBehaviour
     private void OnEnable()
     {
         _inputHandler.SubmitRequested += Submit;
+        _inputHandler.AutoCompleteRequested += AutoComplete;
         _inputHandler.KeyPressed += HandleKey;
         _inputHandler.InterruptRequested += Interrupt;
         _inputHandler.AddPaneRequested += AddPane;
@@ -42,6 +43,7 @@ public class TerminalManager : MonoBehaviour
     private void OnDisable()
     {
         _inputHandler.SubmitRequested -= Submit;
+        _inputHandler.AutoCompleteRequested -= AutoComplete;
         _inputHandler.KeyPressed -= HandleKey;
         _inputHandler.InterruptRequested -= Interrupt;
         _inputHandler.AddPaneRequested -= AddPane;
@@ -68,6 +70,12 @@ public class TerminalManager : MonoBehaviour
     private void Submit()
     {
         _focusedPane.Submit();
+    }
+
+    // 활성 pane에 입력 중인 단어를 자동 완성한다(Tab)
+    private void AutoComplete()
+    {
+        _focusedPane.AutoComplete();
     }
 
     // 활성 pane의 실행 중인 프로그램에 키를 전달한다

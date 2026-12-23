@@ -9,6 +9,7 @@ public class TerminalPane : MonoBehaviour
 {
     private const string PromptUser = "<color=#3FB950>user@sudo</color>";
     private const string PromptPathColor = "#58A6FF";
+    private const string CandidateSeparator = "  ";
 
     [SerializeField] private TMP_Text _outputText;
     [SerializeField] private TMP_Text _promptText;
@@ -25,6 +26,13 @@ public class TerminalPane : MonoBehaviour
 
     // 출력 문자열을 조립할 때 재사용하는 버퍼
     private readonly StringBuilder _outputBuilder = new();
+
+    // 자동 완성 후보를 받을 때 재사용하는 목록
+    private readonly List<string> _candidates = new();
+
+    // 후보가 여러 개였던 직전 Tab의 입력 내용과 캐럿 위치(그대로 Tab을 다시 누르면 후보 출력)
+    private string _pendingText;
+    private int _pendingCaret;
 
     // 이 pane이 그리는 세션
     public TerminalSession Session { get; private set; }
@@ -104,6 +112,7 @@ public class TerminalPane : MonoBehaviour
         // 입력 내용을 꺼내고 입력창 비움
         string commandLine = _input.text;
         _input.text = string.Empty;
+        _pendingText = null;
 
         // 셸이면 프롬프트와 입력한 줄을 출력에 남김(입력 속 태그는 그대로 보이게 함)
         if (!Session.IsProgramRunning)
@@ -119,6 +128,43 @@ public class TerminalPane : MonoBehaviour
         {
             ActivateInput();
         }
+    }
+
+    // 캐럿 앞의 단어를 자동 완성하고, 후보가 여러 개면 한 번 더 눌렀을 때 후보를 출력한다
+    public void AutoComplete()
+    {
+        // 프로그램 실행 중에는 셸 자동 완성을 하지 않음
+        if (Session.IsProgramRunning)
+        {
+            return;
+        }
+
+        // 캐럿 앞의 글자로 채울 글자와 후보를 구함
+        string text = _input.text;
+        int caret = _input.stringPosition;
+        string completion = Session.Complete(text.Substring(0, caret), _candidates);
+
+        // 채울 글자가 있으면 캐럿 자리에 넣고 캐럿을 그 뒤로 옮김
+        if (completion.Length > 0)
+        {
+            text = text.Insert(caret, completion);
+            caret += completion.Length;
+            _input.text = text;
+            _input.stringPosition = caret;
+        }
+        else if (_candidates.Count > 1 && _pendingText == text && _pendingCaret == caret)
+        {
+            // 같은 상태에서 Tab을 다시 눌렀으면 입력 중인 줄과 후보를 출력
+            Session.AppendOutputLines(new[]
+            {
+                $"{BuildPrompt()} <noparse>{text}</noparse>",
+                $"<noparse>{string.Join(CandidateSeparator, _candidates)}</noparse>",
+            });
+        }
+
+        // 후보가 여러 개면 다음 Tab에서 비교할 상태를 기억
+        _pendingText = _candidates.Count > 1 ? text : null;
+        _pendingCaret = caret;
     }
 
     // 입력창을 선택하고 입력을 받기 시작한다
@@ -149,6 +195,7 @@ public class TerminalPane : MonoBehaviour
         // 셸이거나 프로그램이 입력줄을 켰을 때만 입력줄을 보임
         bool showInputLine = !Session.IsProgramRunning || Session.IsLineInputEnabled;
         _input.text = string.Empty;
+        _pendingText = null;
         _inputLine.SetActive(showInputLine);
 
         // 보여 줄 화면과 프롬프트 갱신
