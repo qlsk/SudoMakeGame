@@ -40,6 +40,7 @@ public class CommandShell
 
         // 암호 탐색 명령어는 포맷 업그레이드를 사야 쓸 수 있음
         Register(new UnzipCommand(state), () => state.HasFormatUpgrade(FormatUpgradeType.Unzip));
+        Register(new GrepCommand(), () => state.HasFormatUpgrade(FormatUpgradeType.Grep));
 
         // 게임 프로그램 등록(실행할 때마다 새로 만듦)
         _programs.Add(ProgramNames.Code, () => new CodeProgram(state));
