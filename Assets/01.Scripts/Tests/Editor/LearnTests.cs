@@ -36,6 +36,18 @@ public class LearnTests
         Assert.That(screen, Does.Not.Contain("알고리즘"));
     }
 
+    [TestCase(KnowledgeType.Terminal, "pane 2개, upgrade RAM 해금")]
+    [TestCase(KnowledgeType.DataStructure, "빌드 필요 코드 -15%")]
+    [TestCase(KnowledgeType.GameDesign, "upgrade 기획·사내 스터디 해금")]
+    [TestCase(KnowledgeType.QualityAssurance, "debug, upgrade QA 해금")]
+    [TestCase(KnowledgeType.Refactoring, "키당 코드 ×1.25, 기술 부채 시작, upgrade 모듈화·코드 리뷰·크런치 모드 해금")]
+    [TestCase(KnowledgeType.MachineLearning, "learn AI 해금")]
+    public void Effect_ShowsValueAndUnlockedUpgrades(KnowledgeType type, string expected)
+    {
+        KnowledgeBalance knowledge = _state.Balance.Knowledge.First(item => item.Type == type);
+        Assert.That(KnowledgeText.GetEffect(knowledge, _state.Balance), Is.EqualTo(expected));
+    }
+
     [Test]
     public void Learn_SpendsCostAndAppliesEffect()
     {

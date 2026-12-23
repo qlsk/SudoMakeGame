@@ -34,7 +34,7 @@ public class BalanceTests
     public void EveryType_HasUniqueName()
     {
         AssertUniqueNames(_balance.Resources.Select(item => item.DisplayName));
-        AssertUniqueNames(_balance.Knowledge.Select(item => KnowledgeText.GetName(item.Type)));
+        AssertUniqueNames(_balance.Knowledge.Select(item => item.DisplayName));
         AssertUniqueNames(_balance.Upgrades.Select(item => item.DisplayName));
     }
 
@@ -43,7 +43,8 @@ public class BalanceTests
     {
         foreach (KnowledgeBalance knowledge in _balance.Knowledge)
         {
-            Assert.That(KnowledgeText.GetEffect(knowledge, _balance), Is.Not.Empty, knowledge.Type.ToString());
+            string effect = KnowledgeText.GetEffect(knowledge, _balance);
+            Assert.That(effect, Is.Not.Empty.And.Not.Contain("{"), knowledge.Type.ToString());
         }
     }
 

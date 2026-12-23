@@ -88,7 +88,7 @@ public class LearnProgram : IProgram
 
         // 다른 pane에서 방금 배웠으면 비용을 두 번 내지 않음
         KnowledgeBalance knowledge = choices[number - 1];
-        string name = KnowledgeText.GetName(knowledge.Type);
+        string name = knowledge.DisplayName;
         if (_state.HasKnowledge(knowledge.Type))
         {
             return $"이미 배운 지식입니다: {name}";

@@ -170,7 +170,7 @@ public class LearnScreen
         }
 
         // 배운 항목은 한 줄로 표시하고 다음 지식을 가지로 이음
-        _lines.Add($"{Colorize(head, DimColor)}{Colorize("[v]", TitleColor)} {KnowledgeText.GetName(knowledge.Type)}");
+        _lines.Add($"{Colorize(head, DimColor)}{Colorize("[v]", TitleColor)} {knowledge.DisplayName}");
         List<KnowledgeBalance> children = FindChildren(knowledge);
         for (int i = 0; i < children.Count; i++)
         {
@@ -187,7 +187,7 @@ public class LearnScreen
         _choices.Add(knowledge);
         bool canAfford = _state.CanAfford(knowledge.Costs);
         string number = Colorize($"[{_choices.Count}]", canAfford ? TitleColor : DimColor);
-        string name = KnowledgeText.GetName(knowledge.Type);
+        string name = knowledge.DisplayName;
         string title = $"{Colorize(head, DimColor)}{number} {(canAfford ? name : Colorize(name, DimColor))}";
 
         List<ColoredText> costs = _costText.CreateCosts(knowledge.Costs);
