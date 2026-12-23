@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `format`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
+- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`option`, `code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `format`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
 - 만들지 않는 것: GDD의 "보류한 아이디어"(배포 후 버그 리포트).
 - 버전(찍먹용·푹먹용)을 나누지 않는다. 밸런스 데이터(ScriptableObject)는 하나만 둔다.
 - 요청에 없는 기능은 추가하지 않는다.
@@ -33,6 +33,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 디버거 | `debug` |
 | AI 자동화 | `ai` |
 | 포맷 | `format` |
+| 설정 | `option` |
 ## 파일 자리
 
 - `Assets` 아래 폴더는 번호 접두사로 정리되어 있다(`00.Scenes`, `01.Scripts`, `02.Prefabs`, `03.Sprites`, … `15.Settings`, `16.Editors`, `19.ThirdParty`). 새 에셋은 용도에 맞는 기존 번호 폴더에 둔다. 스크립트는 `Assets/01.Scripts`, 밸런스 데이터는 `Assets/11.Data`에 둔다.
@@ -54,7 +55,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 신형 Input System(`com.unity.inputsystem`) API를 쓴다. `UnityEngine.Input` 클래스(`Input.GetKeyDown` 등)는 쓰지 않는다.
 - 액션 파일은 `Assets/15.Settings/InputSystem_Actions.inputactions`다. `EventSystem`에는 `InputSystemUIInputModule`이 붙어 있다.
-- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키는 Ctrl + T(추가), Ctrl + W(닫기), Ctrl + Tab(포커스 전환)이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
+- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + C는 복사, Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키는 Ctrl + T(추가), Ctrl + W(닫기), Ctrl + Tab(다음 pane), Ctrl + Shift + Tab(이전 pane)이다. PgUp / PgDn은 출력 스크롤이다. 전체 목록은 `Docs/GDD.md`의 README.txt 원문에 있다.
 
 ## 코드 규칙
 
