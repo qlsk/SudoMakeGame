@@ -97,6 +97,17 @@ public class AgentTeam
         return true;
     }
 
+    // Agent를 모두 없앤다(하던 업무는 배치를 뺐을 때처럼 정리됨)
+    public void Reset()
+    {
+        for (int i = 0; i < TaskCount; i++)
+        {
+            TryAssign((AgentTask)i, 0);
+        }
+
+        Count = 0;
+    }
+
     // 업무 속도(그 업무의 Agent 수 × 속도 배율)를 구한다
     public double GetSpeed(AgentTask task)
     {

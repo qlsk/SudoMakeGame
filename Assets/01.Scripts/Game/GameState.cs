@@ -15,6 +15,9 @@ public class GameState
     // 한계치에 처음 닿았을 때 알림(아래로 내려갔다가 다시 닿으면 또 알림)
     public event Action<ResourceType> LimitReached;
 
+    // 포맷으로 상태를 초기화한 뒤 알림
+    public event Action Formatted;
+
     // 종류로 밸런스 수치를 찾는 표
     private readonly BalanceData _balance;
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
@@ -55,10 +58,9 @@ public class GameState
     public int ReleaseCount { get; private set; }
 
     // 지금까지 포맷한 횟수
-    // TODO: format을 만들면 포맷할 때 증가
     public int FormatCount { get; private set; }
 
-    // 지금까지 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
+    // 마지막으로 포맷한 뒤 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
     public double TotalCode { get; private set; }
 
     // 직접 타이핑하는 동안 쌓이는 몰입(딥 워크를 배우기 전에는 0)
@@ -168,11 +170,7 @@ public class GameState
         FillTable(_upgrades, balance.Upgrades, item => item.Type);
         FillTable(_formatUpgrades, balance.FormatUpgrades, item => item.Type);
 
-        // 재화를 시작 값으로 채움
-        foreach (ResourceBalance resource in balance.Resources)
-        {
-            _amounts[(int)resource.Type] = resource.StartAmount;
-        }
+        ResetAmounts();
     }
 
     // 재화의 현재 양을 돌려준다
@@ -332,6 +330,43 @@ public class GameState
     public void MarkReadmeRead()
     {
         HasReadReadme = true;
+    }
+
+    // 포맷해서 배운 지식, 권한 조각, 포맷 업그레이드만 남기고 처음으로 되돌린다(조건은 부르는 쪽에서 확인)
+    public void Format()
+    {
+        // 진행 중이던 일을 없앰(돌려받은 재료도 아래에서 함께 초기화됨)
+        Agents.Reset();
+        _builds.Clear();
+        Bugs.Clear();
+        _upgradeLevels.Clear();
+
+        // 권한 조각만 남기고 재화와 능력치를 시작 값으로 되돌림
+        double fragments = GetAmount(ResourceType.PermissionFragment);
+        ResetAmounts();
+        _amounts[(int)ResourceType.PermissionFragment] = fragments;
+
+        // 지난 기록을 지움
+        PendingReputation = 0d;
+        TotalCode = 0d;
+        Flow = 0d;
+        _idleSeconds = 0d;
+        BuildCount = 0;
+        ReleaseCount = 0;
+
+        FormatCount++;
+        Formatted?.Invoke();
+    }
+
+    // 재화와 능력치를 시작 값으로 채운다
+    private void ResetAmounts()
+    {
+        foreach (ResourceBalance resource in _balance.Resources)
+        {
+            _amounts[(int)resource.Type] = resource.StartAmount;
+        }
+
+        Array.Clear(_isAtLimit, 0, ResourceCount);
     }
 
     // 시작한 빌드를 진행 목록에 넣는다(비용은 부르는 쪽에서 냄)

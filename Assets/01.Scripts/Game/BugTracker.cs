@@ -118,6 +118,15 @@ public class BugTracker
         _wontfixes.Clear();
     }
 
+    // 버그와 wontfix, 쌓이던 진행량을 모두 지운다
+    public void Clear()
+    {
+        _items.Clear();
+        _wontfixes.Clear();
+        _contributedProgress = 0d;
+        _autoFixProgress = 0d;
+    }
+
     // 빌드에 들어간 버그를 목록에서 뺀다
     public void Ship(IReadOnlyList<Bug> bugs)
     {
