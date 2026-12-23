@@ -152,7 +152,7 @@ public class StatsScreen
 
         if (hasAi)
         {
-            AddDevice("AI", string.Empty, $"Agent {_state.AgentCount}개");
+            AddDevice("AI", string.Empty, $"Agent {_state.Agents.Count}개");
         }
 
         if (hasCaffeine)

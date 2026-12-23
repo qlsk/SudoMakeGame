@@ -70,8 +70,8 @@ public class GameState
     // 진행 중인 빌드 목록(끝나거나 중단하면 빠짐)
     public IReadOnlyList<BuildJob> Builds => _builds;
 
-    // 보유한 AI Agent 수
-    public int AgentCount { get; private set; }
+    // AI Agent의 수와 업무 배치
+    public AgentTeam Agents { get; }
 
     // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
     public double ProductionMultiplier =>
@@ -136,11 +136,19 @@ public class GameState
     // 배치된 Agent들이 나눠 쓰는 총 연산력
     public double ComputePower => _balance.BaseComputePower + GetLevelEffect(UpgradeType.Gpu);
 
+    // AI 코딩으로 얻는 초당 코드(유지비를 낼 수 있을 때)
+    public double AgentCodePerSecond =>
+        _balance.AgentCodePerSecond
+        * KnowledgeCodeMultiplier
+        * ProductionMultiplier
+        * Agents.GetSpeed(AgentTask.Coding);
+
     // random은 버그가 생기는 확률에 쓴다(테스트에서 결과를 고정할 때만 넣음)
     public GameState(BalanceData balance, Random random = null)
     {
         _balance = balance;
         Bugs = new BugTracker(balance, random ?? new Random());
+        Agents = new AgentTeam(this);
 
         // 밸런스 데이터를 종류로 찾을 수 있게 정리
         FillTable(_resources, balance.Resources, item => item.Type);
@@ -308,12 +316,6 @@ public class GameState
         _ownedRebootUpgrades.Add(type);
     }
 
-    // AI Agent를 1명 늘린다(비용은 부르는 쪽에서 냄)
-    public void AddAgent()
-    {
-        AgentCount++;
-    }
-
     // README.txt를 읽었다고 기록한다
     public void MarkReadmeRead()
     {
@@ -461,6 +463,24 @@ public class GameState
         {
             CollectProduction(_balance.Productions[i], deltaTime);
         }
+
+        CollectAgents(Agents.GetPaidSeconds(deltaTime));
+    }
+
+    // 배치된 AI Agent가 일한 시간만큼 유지비와 코딩 업무의 생산량을 버퍼에 더한다
+    private void CollectAgents(double workSeconds)
+    {
+        if (workSeconds <= 0d)
+        {
+            return;
+        }
+
+        CollectChange(ResourceType.Money, -Agents.UpkeepPerSecond * workSeconds);
+
+        // AI가 쓴 코드는 버그가 없는 대신 기술 부채가 더 쌓임
+        double code = AgentCodePerSecond * workSeconds;
+        CollectChange(ResourceType.Code, code);
+        CollectChange(ResourceType.TechnicalDebt, GetDebtFromCode(code) * _balance.AgentDebtMultiplier);
     }
 
     // 업그레이드 하나의 생산량과 패널티를 버퍼에 더한다
