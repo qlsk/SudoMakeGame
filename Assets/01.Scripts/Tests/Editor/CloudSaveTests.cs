@@ -8,10 +8,10 @@ using UnityEditor;
 // Supabase 저장, 연결 끊김, 두 PC에서의 동시 플레이를 가짜 서버로 확인하는 테스트
 public class CloudSaveTests
 {
-    private const string Email = "dev@example.com";
+    private const string Id = "dev_01";
     private const string Password = "hunter22";
 
-    private static readonly string UserId = FakeSupabase.GetUserId(Email);
+    private static readonly string UserId = FakeSupabase.GetUserId(Id);
 
     private string _firstPath;
     private string _secondPath;
@@ -24,7 +24,7 @@ public class CloudSaveTests
         _firstPath = FileUtil.GetUniqueTempPathInProject();
         _secondPath = FileUtil.GetUniqueTempPathInProject();
         _server = new FakeSupabase();
-        CreateAccount(_firstPath).SignUpAsync(Email, Password).Wait();
+        CreateAccount(_firstPath).SignUpAsync(Id, Password).Wait();
     }
 
     [TearDown]
@@ -144,7 +144,7 @@ public class CloudSaveTests
     private CloudSaveStore Login(string path, out SaveData data)
     {
         Account account = CreateAccount(path);
-        account.SignInAsync(Email, Password).Wait();
+        account.SignInAsync(Id, Password).Wait();
         CloudSaveStore store = new(CreateClient(), account, new SaveFolder(path));
         data = store.LoadAsync().GetAwaiter().GetResult();
         return store;

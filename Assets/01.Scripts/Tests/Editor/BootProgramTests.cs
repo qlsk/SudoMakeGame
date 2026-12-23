@@ -7,7 +7,7 @@ using UnityEditor;
 public class BootProgramTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
-    private const string Email = "dev@example.com";
+    private const string Id = "dev_01";
     private const string Password = "hunter22";
 
     private string _path;
@@ -74,7 +74,7 @@ public class BootProgramTests
     public void SignUpThenLogin_StartsNewGame()
     {
         Submit("2");
-        Submit(Email);
+        Submit(Id);
         Assert.That(_session.IsLineInputSecret, Is.True);
         Submit(Password);
         Submit(Password);
@@ -89,10 +89,20 @@ public class BootProgramTests
     }
 
     [Test]
+    public void InvalidId_IsReportedBeforePassword()
+    {
+        Submit("2");
+        Submit("dev@example.com");
+        Assert.That(GetScreen(), Does.Contain("아이디는 영문, 숫자, 밑줄(_)로 4~20자"));
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
+        Assert.That(_server.Requests, Is.Empty);
+    }
+
+    [Test]
     public void SignUp_AsksPasswordTwice()
     {
         Submit("2");
-        Submit(Email);
+        Submit(Id);
         Submit(Password);
         Submit("hunter23");
         Assert.That(GetScreen(), Does.Contain("비밀번호가 서로 다릅니다"));
@@ -100,13 +110,13 @@ public class BootProgramTests
     }
 
     [Test]
-    public void SignUp_TellsToConfirmMail()
+    public void SignUp_TellsWhenServerRequiresMail()
     {
         _server.RequiresConfirmation = true;
         SignUp();
-        Assert.That(GetScreen(), Does.Contain("확인 메일을 보냈습니다"));
+        Assert.That(GetScreen(), Does.Contain("메일 인증이 켜져 있어"));
         Login(Password);
-        Assert.That(GetScreen(), Does.Contain("메일 인증이 필요합니다"));
+        Assert.That(GetScreen(), Does.Contain("메일 인증이 켜져 있어"));
     }
 
     [Test]
@@ -114,7 +124,7 @@ public class BootProgramTests
     {
         SignUp();
         Login("wrong-password");
-        Assert.That(GetScreen(), Does.Contain("이메일이나 비밀번호가 맞지 않습니다").And.Contain(" 1. 로그인"));
+        Assert.That(GetScreen(), Does.Contain("아이디나 비밀번호가 맞지 않습니다").And.Contain(" 1. 로그인"));
         Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
 
         _server.IsOffline = true;
@@ -131,7 +141,7 @@ public class BootProgramTests
         Submit(string.Empty);
         Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
         Submit("1");
-        Submit(Email);
+        Submit(Id);
         Submit(string.Empty);
         Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
         Assert.That(_session.IsLineInputSecret, Is.False);
@@ -146,7 +156,7 @@ public class BootProgramTests
 
         // 다시 켜면 번호만 눌러 이어서 시작
         Boot();
-        Assert.That(GetScreen(), Does.Contain($"1. 이어하기 ({Email})").And.Contain("2. 로그아웃"));
+        Assert.That(GetScreen(), Does.Contain($"1. 이어하기 ({Id})").And.Contain("2. 로그아웃"));
         Submit("1");
         Assert.That(_readyStore, Is.InstanceOf<CloudSaveStore>());
         Assert.That(_readyData.FormatCount, Is.EqualTo(2));
@@ -188,7 +198,7 @@ public class BootProgramTests
         _readyStore.SaveToDisk(new SaveData { FormatCount = 9 });
 
         // 다른 PC에서 로그인해 접속 번호가 바뀐 상황
-        _server.Rows[FakeSupabase.GetUserId(Email)]["session_id"] = "other-pc";
+        _server.Rows[FakeSupabase.GetUserId(Id)]["session_id"] = "other-pc";
         Boot();
         Submit("1");
         Assert.That(_readyData, Is.Null);
@@ -220,7 +230,7 @@ public class BootProgramTests
     private void SignUp()
     {
         Submit("2");
-        Submit(Email);
+        Submit(Id);
         Submit(Password);
         Submit(Password);
     }
@@ -228,7 +238,7 @@ public class BootProgramTests
     private void Login(string password)
     {
         Submit("1");
-        Submit(Email);
+        Submit(Id);
         Submit(password);
     }
 

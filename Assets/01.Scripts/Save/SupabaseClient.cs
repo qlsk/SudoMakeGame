@@ -76,8 +76,8 @@ public class SupabaseClient
         {
             "invalid_credentials" => ServerError.InvalidCredentials,
             "email_not_confirmed" => ServerError.EmailNotConfirmed,
-            "validation_failed" or "email_address_invalid" => ServerError.InvalidEmail,
-            "user_already_exists" or "email_exists" => ServerError.EmailTaken,
+            "validation_failed" or "email_address_invalid" => ServerError.InvalidId,
+            "user_already_exists" or "email_exists" => ServerError.IdTaken,
             "weak_password" => ServerError.WeakPassword,
             "signup_disabled" or "email_provider_disabled" => ServerError.SignupDisabled,
             "refresh_token_not_found" or "refresh_token_already_used" => ServerError.LoginExpired,

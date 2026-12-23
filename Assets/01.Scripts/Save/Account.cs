@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -7,6 +8,13 @@ using Newtonsoft.Json.Linq;
 public class Account
 {
     private const string FileName = "login.json";
+
+    // Supabase는 이메일로만 가입할 수 있어 아이디 뒤에 붙이는 주소(.invalid는 메일을 받을 수 없는 예약된 도메인)
+    // 바꾸면 이미 가입한 계정으로 로그인할 수 없으므로 바꾸지 않는다
+    private const string EmailSuffix = "@players.sudomakegame.invalid";
+
+    // 아이디는 영문 소문자, 숫자, 밑줄 4~20자
+    private static readonly Regex IdPattern = new(@"^[a-z0-9_]{4,20}\z");
 
     // 요청하는 도중에 만료되지 않도록 미리 갱신하는 시간(초)
     private const double RefreshMarginSeconds = 60d;
@@ -21,8 +29,8 @@ public class Account
     private string _accessToken;
     private DateTime _expiresAt;
 
-    // 로그인을 유지하고 있는 이메일(없으면 null)
-    public string Email => _login?.Email;
+    // 로그인을 유지하고 있는 아이디(없으면 null)
+    public string Id => _login?.Id;
 
     public string UserId => _login?.UserId;
 
@@ -34,18 +42,27 @@ public class Account
         _login = ReadLogin();
     }
 
-    // 계정을 만든다(메일 인증을 해야 로그인할 수 있으면 true)
-    public async Task<bool> SignUpAsync(string email, string password)
+    // 계정을 만들 수 있는 아이디인지 확인한다(대문자는 소문자로 바꿔서 봄)
+    public static bool IsValidId(string id)
     {
-        JToken answer = await _client.SendAsync("POST", "/auth/v1/signup", CreateCredentials(email, password));
-
-        // 인증이 필요 없으면 바로 로그인 토큰이 옴(기획대로 로그인은 따로 하므로 쓰지 않음)
-        return answer?["access_token"] == null;
+        return IdPattern.IsMatch(NormalizeId(id));
     }
 
-    public async Task SignInAsync(string email, string password)
+    // 계정을 만든다(로그인은 따로 함)
+    public async Task SignUpAsync(string id, string password)
     {
-        JObject credentials = CreateCredentials(email, password);
+        JToken answer = await _client.SendAsync("POST", "/auth/v1/signup", CreateCredentials(id, password));
+
+        // 로그인 토큰이 오지 않으면 서버에 메일 인증이 켜져 있어 이 계정으로 로그인할 수 없음
+        if (answer?["access_token"] == null)
+        {
+            throw new ServerException(ServerError.EmailNotConfirmed);
+        }
+    }
+
+    public async Task SignInAsync(string id, string password)
+    {
+        JObject credentials = CreateCredentials(id, password);
         ApplyToken(await _client.SendAsync("POST", "/auth/v1/token?grant_type=password", credentials));
     }
 
@@ -103,7 +120,7 @@ public class Account
         _expiresAt = _getNow().AddSeconds((double)answer["expires_in"] - RefreshMarginSeconds);
         _login = new SavedLogin
         {
-            Email = (string)answer["user"]["email"],
+            Id = ((string)answer["user"]["email"]).Replace(EmailSuffix, string.Empty),
             UserId = (string)answer["user"]["id"],
             RefreshToken = (string)answer["refresh_token"],
         };
@@ -132,8 +149,19 @@ public class Account
         }
     }
 
-    private static JObject CreateCredentials(string email, string password)
+    private static string NormalizeId(string id)
     {
-        return new JObject { ["email"] = email, ["password"] = password };
+        return id.ToLowerInvariant();
+    }
+
+    // 아이디를 서버가 받는 이메일 모양으로 바꿔 비밀번호와 함께 담는다
+    private static JObject CreateCredentials(string id, string password)
+    {
+        if (!IsValidId(id))
+        {
+            throw new ServerException(ServerError.InvalidId);
+        }
+
+        return new JObject { ["email"] = NormalizeId(id) + EmailSuffix, ["password"] = password };
     }
 }

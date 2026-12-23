@@ -39,7 +39,7 @@ public class BootProgram : IProgram
     // 지금 입력받는 것과 회원가입 중인지 여부, 지금까지 입력한 값
     private BootStep _step;
     private bool _isSigningUp;
-    private string _email = string.Empty;
+    private string _id = string.Empty;
     private string _password = string.Empty;
 
     // 기다리는 요청과 끝나면 할 일
@@ -47,7 +47,7 @@ public class BootProgram : IProgram
     private Action _onTaskCompleted;
 
     // 로그인을 유지하고 있는 계정이 있는지 여부(메뉴가 달라짐)
-    private bool HasLogin => _account.Email != null;
+    private bool HasLogin => _account.Id != null;
 
     public BootProgram(
         Account account,
@@ -80,8 +80,8 @@ public class BootProgram : IProgram
             case BootStep.Menu:
                 SelectMenu(line.Trim());
                 break;
-            case BootStep.Email:
-                EnterEmail(line.Trim());
+            case BootStep.Id:
+                EnterId(line.Trim());
                 break;
             case BootStep.Password:
                 EnterPassword(line);
@@ -127,13 +127,13 @@ public class BootProgram : IProgram
                 Load(_cloudStore);
                 break;
             case FirstMenu:
-                AskEmail(false);
+                AskId(false);
                 break;
             case SecondMenu when HasLogin:
                 Wait("로그아웃하는 중...", _account.SignOutAsync(), () => ShowMenu("로그아웃했습니다."));
                 break;
             case SecondMenu:
-                AskEmail(true);
+                AskId(true);
                 break;
             case LocalMenu:
                 Load(_localStore);
@@ -144,25 +144,36 @@ public class BootProgram : IProgram
         }
     }
 
-    private void AskEmail(bool isSigningUp)
+    private void AskId(bool isSigningUp)
     {
         _isSigningUp = isSigningUp;
-        _step = BootStep.Email;
-        Render("빈 줄을 입력하면 메뉴로 돌아갑니다.");
-        _session.EnableLineInput("이메일:");
+        _step = BootStep.Id;
+        Render(isSigningUp
+            ? "영문, 숫자, 밑줄(_)로 4~20자. 빈 줄을 입력하면 메뉴로 돌아갑니다."
+            : "빈 줄을 입력하면 메뉴로 돌아갑니다.");
+        _session.EnableLineInput("아이디:");
     }
 
-    private void EnterEmail(string email)
+    private void EnterId(string id)
     {
-        if (email.Length == 0)
+        if (id.Length == 0)
         {
             ShowMenu(MenuGuide);
             return;
         }
 
-        _email = email;
+        // 비밀번호까지 치기 전에 형식부터 알려 줌
+        if (!Account.IsValidId(id))
+        {
+            ShowMenu(ServerErrorText.Get(ServerError.InvalidId));
+            return;
+        }
+
+        _id = id;
         _step = BootStep.Password;
-        Render("비밀번호는 입력해도 화면에 보이지 않습니다.");
+        Render(_isSigningUp
+            ? "6자 이상. 비밀번호는 입력해도 화면에 보이지 않습니다."
+            : "비밀번호는 입력해도 화면에 보이지 않습니다.");
         _session.EnableLineInput("비밀번호:", true);
     }
 
@@ -182,7 +193,7 @@ public class BootProgram : IProgram
         }
         else
         {
-            Wait("로그인하는 중...", _account.SignInAsync(_email, password), () => Load(_cloudStore));
+            Wait("로그인하는 중...", _account.SignInAsync(_id, password), () => Load(_cloudStore));
         }
     }
 
@@ -194,10 +205,10 @@ public class BootProgram : IProgram
             return;
         }
 
-        Task<bool> task = _account.SignUpAsync(_email, password);
-        Wait("계정을 만드는 중...", task, () => ShowMenu(task.Result
-            ? "확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인하세요."
-            : "계정을 만들었습니다. 로그인하세요."));
+        Wait(
+            "계정을 만드는 중...",
+            _account.SignUpAsync(_id, password),
+            () => ShowMenu("계정을 만들었습니다. 로그인하세요."));
     }
 
     // 고른 곳에서 진행을 불러오고 게임을 시작한다
@@ -249,9 +260,9 @@ public class BootProgram : IProgram
             _lines.Add($"[  <color={SuccessColor}>OK</color>  ] {line}");
         }
 
-        // 로그인을 유지하고 있으면 이메일과 비밀번호를 묻지 않고 이어서 시작
+        // 로그인을 유지하고 있으면 아이디와 비밀번호를 묻지 않고 이어서 시작
         _lines.Add(string.Empty);
-        _lines.Add(HasLogin ? $" 1. 이어하기 (<noparse>{_account.Email}</noparse>)" : " 1. 로그인");
+        _lines.Add(HasLogin ? $" 1. 이어하기 (<noparse>{_account.Id}</noparse>)" : " 1. 로그인");
         _lines.Add(HasLogin ? " 2. 로그아웃" : " 2. 회원가입");
         _lines.Add(" 3. 로컬");
         _lines.Add(string.Empty);

@@ -8,7 +8,7 @@ using UnityEditor;
 // 회원가입, 로그인, 로그인 유지가 맞게 동작하는지 가짜 서버로 확인하는 테스트
 public class AccountTests
 {
-    private const string Email = "dev@example.com";
+    private const string Id = "dev_01";
     private const string Password = "hunter22";
 
     private string _path;
@@ -40,43 +40,73 @@ public class AccountTests
     public void SignUp_DoesNotSignIn()
     {
         Account account = CreateAccount();
-        Assert.That(account.SignUpAsync(Email, Password).Result, Is.False);
-        Assert.That(account.Email, Is.Null);
+        account.SignUpAsync(Id, Password).Wait();
+        Assert.That(account.Id, Is.Null);
 
-        account.SignInAsync(Email, Password).Wait();
-        Assert.That(account.Email, Is.EqualTo(Email));
-        Assert.That(account.UserId, Is.EqualTo(FakeSupabase.GetUserId(Email)));
+        account.SignInAsync(Id, Password).Wait();
+        Assert.That(account.Id, Is.EqualTo(Id));
+        Assert.That(account.UserId, Is.EqualTo(FakeSupabase.GetUserId(Id)));
     }
 
     [Test]
-    public void SignUp_ReportsWhenMailMustBeConfirmed()
+    public void SignUp_FailsWhenServerRequiresMail()
     {
         _server.RequiresConfirmation = true;
         Account account = CreateAccount();
-        Assert.That(account.SignUpAsync(Email, Password).Result, Is.True);
-        AssertFails(account.SignInAsync(Email, Password), ServerError.EmailNotConfirmed);
+        AssertFails(account.SignUpAsync(Id, Password), ServerError.EmailNotConfirmed);
+        AssertFails(account.SignInAsync(Id, Password), ServerError.EmailNotConfirmed);
+    }
+
+    // 화면에는 아이디만 보이고, 서버에는 메일을 받을 수 없는 주소로 보냄
+    [Test]
+    public void Id_IsSentAsUndeliverableEmail()
+    {
+        Account account = SignIn();
+        Assert.That(_server.Requests[0].Body, Does.Contain("\"dev_01@players.sudomakegame.invalid\""));
+        Assert.That(account.Id, Is.EqualTo("dev_01"));
+    }
+
+    [Test]
+    public void Id_IgnoresCase()
+    {
+        Account account = CreateAccount();
+        account.SignUpAsync("Dev_01", Password).Wait();
+        AssertFails(account.SignUpAsync("dev_01", Password), ServerError.IdTaken);
+        account.SignInAsync("DEV_01", Password).Wait();
+        Assert.That(account.Id, Is.EqualTo("dev_01"));
+    }
+
+    [TestCase("abc")]
+    [TestCase("abcdefghijklmnopqrstu")]
+    [TestCase("개발자123")]
+    [TestCase("dev 01")]
+    [TestCase("dev@example.com")]
+    public void InvalidId_IsRejectedWithoutRequest(string id)
+    {
+        AssertFails(CreateAccount().SignUpAsync(id, Password), ServerError.InvalidId);
+        AssertFails(CreateAccount().SignInAsync(id, Password), ServerError.InvalidId);
+        Assert.That(_server.Requests, Is.Empty);
     }
 
     [Test]
     public void Failures_TellReason()
     {
         Account account = CreateAccount();
-        AssertFails(account.SignUpAsync("이메일아님", Password), ServerError.InvalidEmail);
-        AssertFails(account.SignUpAsync(Email, "123"), ServerError.WeakPassword);
-        account.SignUpAsync(Email, Password).Wait();
-        AssertFails(account.SignUpAsync(Email, Password), ServerError.EmailTaken);
-        AssertFails(account.SignInAsync(Email, "wrong-password"), ServerError.InvalidCredentials);
+        AssertFails(account.SignUpAsync(Id, "123"), ServerError.WeakPassword);
+        account.SignUpAsync(Id, Password).Wait();
+        AssertFails(account.SignUpAsync(Id, Password), ServerError.IdTaken);
+        AssertFails(account.SignInAsync(Id, "wrong-password"), ServerError.InvalidCredentials);
 
         _server.IsOffline = true;
-        AssertFails(account.SignInAsync(Email, Password), ServerError.Offline);
-        Assert.That(account.Email, Is.Null);
+        AssertFails(account.SignInAsync(Id, Password), ServerError.Offline);
+        Assert.That(account.Id, Is.Null);
     }
 
     [Test]
     public void EmptySettings_AreReportedWithoutRequest()
     {
         SupabaseClient client = new(FakeSupabase.CreateSettings(string.Empty, string.Empty), _server);
-        AssertFails(new Account(client, _folder).SignInAsync(Email, Password), ServerError.NotConfigured);
+        AssertFails(new Account(client, _folder).SignInAsync(Id, Password), ServerError.NotConfigured);
         Assert.That(_server.Requests, Is.Empty);
     }
 
@@ -89,7 +119,7 @@ public class AccountTests
         for (int i = 0; i < 3; i++)
         {
             Account restarted = CreateAccount();
-            Assert.That(restarted.Email, Is.EqualTo(Email));
+            Assert.That(restarted.Id, Is.EqualTo(Id));
             Assert.That(restarted.GetAccessTokenAsync().Result, Is.Not.Empty);
         }
     }
@@ -99,7 +129,7 @@ public class AccountTests
     {
         SignIn();
         string stored = string.Concat(Directory.GetFiles(_path).Select(File.ReadAllText));
-        Assert.That(stored, Does.Contain(Email).And.Not.Contain(Password).And.Not.Contain("access-"));
+        Assert.That(stored, Does.Contain(Id).And.Not.Contain(Password).And.Not.Contain("access-"));
     }
 
     [Test]
@@ -121,8 +151,8 @@ public class AccountTests
         _server.RevokeRefreshTokens();
         Account restarted = CreateAccount();
         AssertFails(restarted.GetAccessTokenAsync(), ServerError.LoginExpired);
-        Assert.That(restarted.Email, Is.Null);
-        Assert.That(CreateAccount().Email, Is.Null);
+        Assert.That(restarted.Id, Is.Null);
+        Assert.That(CreateAccount().Id, Is.Null);
     }
 
     [Test]
@@ -132,7 +162,7 @@ public class AccountTests
         _server.IsOffline = true;
         Account restarted = CreateAccount();
         AssertFails(restarted.GetAccessTokenAsync(), ServerError.Offline);
-        Assert.That(restarted.Email, Is.EqualTo(Email));
+        Assert.That(restarted.Id, Is.EqualTo(Id));
     }
 
     [TestCase(false)]
@@ -142,8 +172,8 @@ public class AccountTests
         Account account = SignIn();
         _server.IsOffline = isOffline;
         account.SignOutAsync().Wait();
-        Assert.That(account.Email, Is.Null);
-        Assert.That(CreateAccount().Email, Is.Null);
+        Assert.That(account.Id, Is.Null);
+        Assert.That(CreateAccount().Id, Is.Null);
 
         // 다른 PC의 로그인까지 끊지 않도록 이 기기만 로그아웃
         int logouts = _server.Requests.Count(request => request.Url.EndsWith("/auth/v1/logout?scope=local"));
@@ -153,8 +183,8 @@ public class AccountTests
     private Account SignIn()
     {
         Account account = CreateAccount();
-        account.SignUpAsync(Email, Password).Wait();
-        account.SignInAsync(Email, Password).Wait();
+        account.SignUpAsync(Id, Password).Wait();
+        account.SignInAsync(Id, Password).Wait();
         return account;
     }
 
