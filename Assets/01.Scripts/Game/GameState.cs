@@ -21,6 +21,9 @@ public class GameState
     // 구매, 배포, 포맷처럼 바로 저장해야 하는 일이 생겼을 때 알림
     public event Action CheckpointReached;
 
+    // 재화의 양이나 한계치가 바뀌었을 때 알림(화면을 매 프레임 비교하지 않고 바뀔 때만 다시 그림)
+    public event Action<ResourceType> ResourceChanged;
+
     // 종류로 밸런스 수치를 찾는 표
     private readonly BalanceData _balance;
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
@@ -267,6 +270,7 @@ public class GameState
             double remaining = GetAmount(cost.Type) - cost.Amount;
             _amounts[(int)cost.Type] = Math.Max(remaining, _resources[cost.Type].MinimumAfterSpending);
             UpdateLimitState(cost.Type);
+            ResourceChanged?.Invoke(cost.Type);
         }
 
         return true;
@@ -279,6 +283,7 @@ public class GameState
         {
             _amounts[(int)cost.Type] = Math.Min(GetAmount(cost.Type) + cost.Amount, GetLimit(cost.Type));
             UpdateLimitState(cost.Type);
+            ResourceChanged?.Invoke(cost.Type);
         }
     }
 
@@ -329,6 +334,7 @@ public class GameState
         foreach (ResourceBalance resource in _balance.Resources)
         {
             UpdateLimitState(resource.Type);
+            ResourceChanged?.Invoke(resource.Type);
         }
 
         MarkCheckpoint();
@@ -460,6 +466,7 @@ public class GameState
         {
             _amounts[(int)amount.Key] = amount.Value;
             _isAtLimit[(int)amount.Key] = amount.Value >= GetLimit(amount.Key);
+            ResourceChanged?.Invoke(amount.Key);
         }
 
         // 하던 일을 이어받음(AI 빌드는 한 번에 하나뿐임)
@@ -479,6 +486,7 @@ public class GameState
         foreach (ResourceBalance resource in _balance.Resources)
         {
             _amounts[(int)resource.Type] = resource.StartAmount;
+            ResourceChanged?.Invoke(resource.Type);
         }
 
         Array.Clear(_isAtLimit, 0, ResourceCount);
@@ -762,7 +770,8 @@ public class GameState
     private double ApplyChange(ResourceType type, double gain, double drain)
     {
         double limit = GetLimit(type);
-        double next = GetAmount(type) + gain - drain;
+        double previous = GetAmount(type);
+        double next = previous + gain - drain;
 
         // 한계치를 넘는 양은 버림
         double wasted = Math.Max(0d, next - limit);
@@ -776,6 +785,11 @@ public class GameState
         }
 
         UpdateLimitState(type);
+        if (_amounts[(int)type] != previous)
+        {
+            ResourceChanged?.Invoke(type);
+        }
+
         return gained;
     }
 

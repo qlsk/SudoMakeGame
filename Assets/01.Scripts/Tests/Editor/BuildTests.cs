@@ -160,6 +160,25 @@ public class BuildTests
     }
 
     [Test]
+    public void ScaleList_RefreshesWhenCodeChanges()
+    {
+        // 코드가 모자라 안내가 보이는 목록에서 시작
+        _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, 390d) });
+        _session.Submit("./build");
+        _session.Submit("1");
+        Assert.That(GetScreen(), Does.Contain("보유 코드 10"));
+
+        // 시간이 흐르지 않아도 다른 pane에서 코드가 늘면 바로 다시 그리고, 안내는 남김
+        _state.Add(ResourceType.Code, 25d);
+        Assert.That(GetScreen(), Does.Contain("보유 코드 35").And.Contain("부족합니다"));
+
+        // 끝난 화면은 더 이상 그리지 않음
+        _session.InterruptProgram();
+        _state.Add(ResourceType.Code, 10d);
+        Assert.That(_session.ScreenLines, Is.Empty);
+    }
+
+    [Test]
     public void Build_InTwoPanes_RunsTogether()
     {
         TerminalSession other = new(new CommandShell(_state), _fileSystem);

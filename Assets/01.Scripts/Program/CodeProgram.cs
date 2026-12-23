@@ -30,6 +30,9 @@ public class CodeProgram : IProgram
         _session = session;
         _session.SetScreen(_source.Lines);
         ShowStatus();
+
+        // 다른 pane이나 업그레이드로 코드가 바뀌어도 그때만 상태 줄을 다시 그림
+        _state.ResourceChanged += OnResourceChanged;
     }
 
     public void HandleKey(Key key)
@@ -38,7 +41,6 @@ public class CodeProgram : IProgram
         _state.WriteCode();
         _source.Write(CharactersPerKey);
         _session.SetScreen(_source.Lines);
-        RefreshStatus();
     }
 
     public void HandleLine(string line)
@@ -48,20 +50,21 @@ public class CodeProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 타이핑하지 않아도 업그레이드나 다른 pane 때문에 코드가 바뀔 수 있음
-        RefreshStatus();
+        // 상태 줄은 코드가 바뀔 때 알림을 받아 갱신함
     }
 
     public void Interrupt()
     {
-        // 정리할 것이 없음
+        // 끝난 화면이 알림을 계속 받지 않게 함
+        _state.ResourceChanged -= OnResourceChanged;
     }
 
-    // 표시할 값이 바뀌었을 때만 상태 줄을 다시 그린다
-    private void RefreshStatus()
+    // 코드의 양이나 한계치가 바뀌었고 보이는 값(소수점 버림)이 달라졌을 때만 상태 줄을 다시 그린다
+    private void OnResourceChanged(ResourceType type)
     {
-        if (Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
-            || Math.Floor(_state.GetLimit(ResourceType.Code)) != _shownLimit)
+        if (type == ResourceType.Code
+            && (Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
+                || Math.Floor(_state.GetLimit(ResourceType.Code)) != _shownLimit))
         {
             ShowStatus();
         }

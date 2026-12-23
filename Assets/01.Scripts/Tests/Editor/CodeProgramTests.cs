@@ -55,6 +55,21 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void Status_ChangesOnlyWithCode()
+    {
+        // 시간이 흐르지 않아도 코드가 바뀌면 바로 갱신
+        _state.Add(ResourceType.Code, 7d);
+        Assert.That(_session.StatusText, Is.EqualTo("코드 7 / 500"));
+
+        // 다른 재화가 바뀌거나 보이는 값이 같으면 다시 그리지 않음
+        int changes = 0;
+        _session.StatusChanged += () => changes++;
+        _state.Add(ResourceType.Money, 5d);
+        _state.Add(ResourceType.Code, 0.4d);
+        Assert.That(changes, Is.EqualTo(0));
+    }
+
+    [Test]
     public void Restart_KeepsCode()
     {
         _session.HandleKey(Key.A);

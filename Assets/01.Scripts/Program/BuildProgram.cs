@@ -38,6 +38,12 @@ public class BuildProgram : IProgram
     private GameScaleBalance _scale;
     private int _materialIndex;
 
+    // 규모 목록 위에 보이는 결과나 안내(코드가 바뀌어 목록을 다시 그려도 남김)
+    private readonly List<string> _scaleNotes = new();
+
+    // 규모 목록에 표시 중인 보유 코드(소수점 버림)
+    private double _shownCode;
+
     // 이 화면에서 시작한 빌드(없으면 null)와 출력한 로그 줄 수, 상태 줄에 표시 중인 값
     private BuildJob _job;
     private int _writtenLogLines;
@@ -58,8 +64,11 @@ public class BuildProgram : IProgram
 
     public void Start(TerminalSession session)
     {
-        // 이어서 할 빌드가 없으면 규모를 고르는 화면부터 시작
+        // 코드가 바뀌면 규모 목록의 보유 코드와 모자란 코드 표시를 다시 그림
         _session = session;
+        _state.ResourceChanged += OnResourceChanged;
+
+        // 이어서 할 빌드가 없으면 규모를 고르는 화면부터 시작
         if (_job == null)
         {
             ShowScales();
@@ -108,6 +117,7 @@ public class BuildProgram : IProgram
 
     public void Interrupt()
     {
+        _state.ResourceChanged -= OnResourceChanged;
         if (_job == null)
         {
             return;
@@ -134,7 +144,20 @@ public class BuildProgram : IProgram
             }
         }
 
-        // 결과나 안내가 있으면 한 줄 띄우고 목록을 보임
+        // 위에 쌓아 둔 결과나 안내를 남겨 두고 목록을 그림
+        _scaleNotes.Clear();
+        _scaleNotes.AddRange(_lines);
+        _lines.Clear();
+        RenderScales();
+        SetStatus(IdleStatus);
+        _session.EnableLineInput("규모 번호:");
+    }
+
+    // 결과나 안내 아래에 규모 목록을 그린다(입력 중인 번호는 지우지 않음)
+    private void RenderScales()
+    {
+        _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
+        _lines.AddRange(_scaleNotes);
         if (_lines.Count > 0)
         {
             _lines.Add(string.Empty);
@@ -143,8 +166,17 @@ public class BuildProgram : IProgram
         _screen.AddScales(_lines, _scales, _session.Columns);
         _session.SetScreen(_lines);
         _lines.Clear();
-        SetStatus(IdleStatus);
-        _session.EnableLineInput("규모 번호:");
+    }
+
+    // 규모를 고르는 중에 보유 코드가 바뀌면 목록을 다시 그린다
+    private void OnResourceChanged(ResourceType type)
+    {
+        bool isChoosingScale = _job == null && _scale == null;
+        if (isChoosingScale && type == ResourceType.Code
+            && Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode)
+        {
+            RenderScales();
+        }
     }
 
     // 입력한 번호의 규모를 고르고 재료를 묻기 시작한다
