@@ -48,8 +48,16 @@ public class BuildPlan
         Materials = materials;
         BalanceData balance = state.Balance;
 
-        // 테스트 케이스가 있는 만큼 심각한 버그부터 막음
-        Bugs = state.Bugs.Items.ToList();
+        // 필요한 코드: 에셋, 자료구조, 컴파일러 최적화로 줄고 기술 부채로 늘어남
+        double code = scale.RequiredCode
+            * (1d - materials.Assets * balance.CodeReductionPerAsset)
+            * state.GetKnowledgeMultiplier(KnowledgeType.DataStructure)
+            * (1d + state.GetAmount(ResourceType.TechnicalDebt) * balance.CodeIncreasePerDebt)
+            * state.GetReductionMultiplier(UpgradeType.CompilerOptimization);
+        RequiredCode = Math.Ceiling(code - RoundingTolerance);
+
+        // 보유 코드 중 쓰는 비율만큼 오래된 버그부터 들어가고, 테스트 케이스가 심각한 것부터 막음
+        Bugs = state.Bugs.Items.Take(GetBugCount(state)).ToList();
         double blockable = state.GetAmount(ResourceType.TestCase) / balance.TestCasesPerBug;
         BlockedBugs = Math.Min(Bugs.Count, (int)Math.Floor(blockable));
         RemainingBugs = Bugs.OrderByDescending(bug => bug.Severity).Skip(BlockedBugs).ToList();
@@ -63,14 +71,6 @@ public class BuildPlan
             bugTime += bug.Balance.BuildTimePenalty;
             BugFactor = Math.Min(BugFactor, bug.Balance.PackageMultiplier);
         }
-
-        // 필요한 코드: 에셋, 자료구조, 컴파일러 최적화로 줄고 기술 부채로 늘어남
-        double code = scale.RequiredCode
-            * (1d - materials.Assets * balance.CodeReductionPerAsset)
-            * state.GetKnowledgeMultiplier(KnowledgeType.DataStructure)
-            * (1d + state.GetAmount(ResourceType.TechnicalDebt) * balance.CodeIncreasePerDebt)
-            * state.GetReductionMultiplier(UpgradeType.CompilerOptimization);
-        RequiredCode = Math.Ceiling(code - RoundingTolerance);
 
         // 빌드 시간: CPU, 빌드 캐시, 모듈로 줄고 컴파일러 최적화, QA, 사내 스터디, 버그로 늘어남
         Seconds = scale.BuildSeconds
@@ -106,6 +106,15 @@ public class BuildPlan
         DebtReduction = materials.Modules * balance.DebtReductionPerModule;
         DebtIncrease = state.GetLevelPenalty(UpgradeType.BuildCache);
         Costs = BuildCosts(BlockedBugs * balance.TestCasesPerBug);
+    }
+
+    // 보유 코드 중 이 빌드에 쓰는 비율만큼 들어갈 버그 수를 구한다(0.5는 올림)
+    private int GetBugCount(GameState state)
+    {
+        // 코드가 모자란 규모는 모두 쓰는 것으로 계산
+        double ownedCode = state.GetAmount(ResourceType.Code);
+        double ratio = ownedCode > RequiredCode ? RequiredCode / ownedCode : 1d;
+        return (int)Math.Floor(state.Bugs.Items.Count * ratio + 0.5d + RoundingTolerance);
     }
 
     // 코드, 실제로 넣은 재료, 버그를 막는 테스트 케이스만 비용으로 묶는다

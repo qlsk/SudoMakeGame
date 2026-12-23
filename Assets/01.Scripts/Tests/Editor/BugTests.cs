@@ -145,12 +145,36 @@ public class BugTests
         Assert.That(_state.Bugs.Items.All(bug => bug.State == BugState.Open), Is.True);
     }
 
+    // 인디(필요 코드 300)가 보유 코드 중 쓰는 비율만큼 버그를 가져감
+    [TestCase(300d, 10)]
+    [TestCase(400d, 8)]
+    [TestCase(600d, 5)]
+    [TestCase(1200d, 3)]
+    [TestCase(10000d, 0)]
+    public void Build_TakesOldestBugsByCodeRatio(double code, int expected)
+    {
+        for (int i = 0; i < 5; i++)
+        {
+            _state.AddUpgradeLevel(UpgradeType.Hdd);
+        }
+
+        _state.Add(ResourceType.Code, code);
+        CreateBugs(7, 2, 1);
+        int[] ids = _state.Bugs.Items.Select(bug => bug.Id).ToArray();
+        BuildPlan plan = CreatePlan();
+        Assert.That(plan.Bugs.Select(bug => bug.Id), Is.EqualTo(ids.Take(expected)));
+
+        // 나머지 버그는 목록에 남음
+        Assert.That(BuildJob.TryStart(_state, plan, out _), Is.True);
+        Assert.That(_state.Bugs.Items.Select(bug => bug.Id), Is.EqualTo(ids.Skip(expected)));
+    }
+
     [Test]
     public void Build_CriticalBug_WritesSegfaultToLog()
     {
         CreateBugs(0, 0, 1);
         string location = _state.Bugs.Items[0].Location;
-        _state.Add(ResourceType.Code, 400d);
+        _state.Add(ResourceType.Code, 30d);
         VirtualFileSystem fileSystem = new();
         TerminalSession session = new(new CommandShell(_state), fileSystem);
         new ProgramInstaller(_state, fileSystem).Update();
