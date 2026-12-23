@@ -81,6 +81,9 @@ public class GameState
     // AI Agent가 하는 빌드, 배포, 디버깅
     public AgentWork AgentWork { get; }
 
+    // 세이브마다 다른 관리자 암호와 단서(포맷해도 남음)
+    public AdminSecret Secret { get; }
+
     // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
     public double ProductionMultiplier =>
         GetFormatMultiplier(FormatUpgradeType.ListAll) * GetFormatMultiplier(FormatUpgradeType.Unzip);
@@ -166,6 +169,9 @@ public class GameState
         Bugs = new BugTracker(balance, random);
         Agents = new AgentTeam(this);
         AgentWork = new AgentWork(this, random);
+
+        // 암호는 따로 만들어 버그와 할루시네이션의 무작위 순서를 바꾸지 않음
+        Secret = AdminSecret.Create(balance, new Random());
 
         // 밸런스 데이터를 종류로 찾을 수 있게 정리
         FillTable(_resources, balance.Resources, item => item.Type);
@@ -389,6 +395,9 @@ public class GameState
             Bugs = Bugs.Capture(),
             Builds = _builds.ConvertAll(job => job.Capture()),
             Agents = Agents.Capture(),
+            AdminPassword = Secret.Password,
+            ZipPassword = Secret.ZipPassword,
+            HasExtractedNote = Secret.HasExtractedNote,
         };
 
         data.Agents.ReleaseProgress = AgentWork.ReleaseProgress;
@@ -437,6 +446,9 @@ public class GameState
         _builds.Clear();
         _builds.AddRange(data.Builds.ConvertAll(build => BuildJob.Restore(this, build)));
         AgentWork.Restore(data.Agents.ReleaseProgress, _builds.Find(job => job.Plan.IsByAgent));
+
+        // 암호와 단서는 포맷과 상관없이 이어받음
+        Secret.Restore(data.AdminPassword, data.ZipPassword, data.HasExtractedNote);
     }
 
     // 재화와 능력치를 시작 값으로 채운다

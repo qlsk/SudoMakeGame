@@ -150,6 +150,11 @@ public class BalanceData : ScriptableObject
     // 권한 조각이 1개 늘어나는 팬 배수
     [SerializeField] private double _fragmentFanGrowth;
 
+    [Header("관리자 암호")]
+    // 세이브마다 만드는 관리자 암호의 최소, 최대 자릿수(세 조각으로 나누므로 3 이상)
+    [SerializeField][Min(3)] private int _passwordMinLength = 8;
+    [SerializeField][Min(3)] private int _passwordMaxLength = 12;
+
     [Header("AI")]
     // 첫 Agent 가격
     [SerializeField] private ResourceAmount[] _agentCosts;
@@ -229,6 +234,8 @@ public class BalanceData : ScriptableObject
     public IReadOnlyList<double> FormatRequiredFans => _formatRequiredFans;
     public int BaseFragments => _baseFragments;
     public double FragmentFanGrowth => _fragmentFanGrowth;
+    public int PasswordMinLength => _passwordMinLength;
+    public int PasswordMaxLength => _passwordMaxLength;
     public IReadOnlyList<ResourceAmount> AgentCosts => _agentCosts;
     public double AgentCostGrowth => _agentCostGrowth;
     public double AgentUpkeep => _agentUpkeep;

@@ -32,6 +32,11 @@ public class SaveData
     public List<BuildSaveData> Builds { get; set; } = new();
     public AgentSaveData Agents { get; set; } = new();
 
+    // 관리자 암호, zip 비밀번호, design_note.txt를 꺼냈는지 여부(암호가 없던 예전 저장이면 null)
+    public string AdminPassword { get; set; }
+    public string ZipPassword { get; set; }
+    public bool HasExtractedNote { get; set; }
+
     // build.log의 마지막 줄들(첫 빌드 전이면 null)
     public string BuildLog { get; set; }
 }

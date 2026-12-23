@@ -1667,6 +1667,8 @@ MonoBehaviour:
   - 20000000
   _baseFragments: 3
   _fragmentFanGrowth: 3
+  _passwordMinLength: 8
+  _passwordMaxLength: 12
   _agentCosts:
   - _type: 2
     _amount: 2000000
