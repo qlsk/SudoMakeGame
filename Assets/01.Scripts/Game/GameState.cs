@@ -7,6 +7,9 @@ public class GameState
     // 0.5 - 0.4처럼 소수 계산에서 생기는 오차로 구매가 막히지 않게 하는 허용치
     private const double CostTolerance = 1e-9;
 
+    // 초당 증감량을 잴 때 쓰는 짧은 시간(초)
+    private const double RateSampleSeconds = 1e-3;
+
     private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Length;
 
     // 한계치에 처음 닿았을 때 알림(아래로 내려갔다가 다시 닿으면 또 알림)
@@ -34,6 +37,20 @@ public class GameState
 
     // 마지막 타이핑 뒤로 흐른 시간(초)
     private double _idleSeconds;
+
+    // 계산에 쓰는 밸런스 수치
+    public BalanceData Balance => _balance;
+
+    // README.txt를 읽었는지 여부(code의 해금 조건)
+    public bool HasReadReadme { get; private set; }
+
+    // 이번 부팅에서 끝낸 빌드와 배포 횟수
+    public int BuildCount { get; private set; }
+    public int ReleaseCount { get; private set; }
+
+    // 지금까지 재부팅한 횟수
+    // TODO: reboot를 만들면 재부팅할 때 증가
+    public int RebootCount { get; private set; }
 
     // 지금까지 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
     public double TotalCode { get; private set; }
@@ -234,6 +251,24 @@ public class GameState
         AgentCount++;
     }
 
+    // README.txt를 읽었다고 기록한다
+    public void MarkReadmeRead()
+    {
+        HasReadReadme = true;
+    }
+
+    // 빌드를 하나 끝냈다고 기록한다
+    public void RecordBuild()
+    {
+        BuildCount++;
+    }
+
+    // 배포를 한 번 했다고 기록한다
+    public void RecordRelease()
+    {
+        ReleaseCount++;
+    }
+
     // 키 1번만큼 코드를 쓰고 실제로 늘어난 코드를 돌려준다(카페인, 몰입, 기술 부채도 함께 바뀜)
     public double WriteCode()
     {
@@ -261,6 +296,18 @@ public class GameState
         }
     }
 
+    // 저절로 늘고 주는 양을 합친 초당 증감량을 돌려준다(상태는 바꾸지 않음)
+    public double GetRate(ResourceType type)
+    {
+        CollectChanges(RateSampleSeconds);
+        double rate = (_gains[(int)type] - _drains[(int)type]) / RateSampleSeconds;
+
+        // 한계치나 0에 막혀 더 바뀌지 않으면 0
+        double amount = GetAmount(type);
+        bool isBlocked = rate > 0d ? amount >= GetLimit(type) : amount <= 0d;
+        return isBlocked ? 0d : rate;
+    }
+
     // 흐른 시간만큼 초당 증가와 패널티를 적용한다
     public void Tick(double deltaTime)
     {
@@ -270,7 +317,21 @@ public class GameState
         }
 
         DecayFlow(deltaTime);
+        CollectChanges(deltaTime);
 
+        // 한계치 경고가 반복되지 않도록 늘고 주는 양을 합쳐서 한 번에 적용
+        for (int i = 0; i < ResourceCount; i++)
+        {
+            if (_gains[i] > 0d || _drains[i] > 0d)
+            {
+                ApplyChange((ResourceType)i, _gains[i], _drains[i]);
+            }
+        }
+    }
+
+    // 흐른 시간 동안 저절로 늘고 줄 양을 버퍼에 모은다
+    private void CollectChanges(double deltaTime)
+    {
         Array.Clear(_gains, 0, ResourceCount);
         Array.Clear(_drains, 0, ResourceCount);
 
@@ -283,15 +344,6 @@ public class GameState
         for (int i = 0; i < _balance.Productions.Count; i++)
         {
             CollectProduction(_balance.Productions[i], deltaTime);
-        }
-
-        // 한계치 경고가 반복되지 않도록 늘고 주는 양을 합쳐서 한 번에 적용
-        for (int i = 0; i < ResourceCount; i++)
-        {
-            if (_gains[i] > 0d || _drains[i] > 0d)
-            {
-                ApplyChange((ResourceType)i, _gains[i], _drains[i]);
-            }
         }
     }
 

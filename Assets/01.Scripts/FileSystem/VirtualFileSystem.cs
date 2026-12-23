@@ -13,20 +13,21 @@ public class VirtualFileSystem
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
 
+    // 루트의 README.txt(읽으면 code가 열림)
+    public VirtualFile Readme { get; }
+
     // 숨김 파일을 찾을 수 있는지 여부(ls -a를 사기 전에는 이름을 직접 입력해도 없는 파일로 처리)
     // TODO: 재부팅 업그레이드 ls -a와 연결
     public bool CanSeeHidden { get; set; }
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 README.txt와 code만 있음
+        // 처음에는 루트에 README.txt만 있고, 프로그램은 ProgramInstaller가 해금될 때 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
 
         // TODO: 터미널 지식을 배우면 화면 분할 안내 표시
-        Root.Add(new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false)));
-
-        // TODO: README.txt를 읽으면 생기도록 해금과 연결
-        Root.Add(new VirtualFile(CodeProgram.FileName, VirtualFileType.Executable));
+        Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
+        Root.Add(Readme);
     }
 
     // 경로로 파일을 찾는다(없거나 숨김 파일을 볼 수 없으면 null)

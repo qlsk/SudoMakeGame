@@ -6,9 +6,6 @@ using UnityEngine.InputSystem;
 // 아무 키나 누르면 소스 코드가 자동으로 써지고 코드 재화를 얻는 프로그램
 public class CodeProgram : IProgram
 {
-    // 루트에 있는 실행 파일 이름
-    public const string FileName = "code";
-
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
 

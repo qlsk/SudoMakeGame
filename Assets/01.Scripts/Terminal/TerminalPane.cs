@@ -56,6 +56,12 @@ public class TerminalPane : MonoBehaviour
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
     }
 
+    private void OnRectTransformDimensionsChange()
+    {
+        // 화면 분할이나 창 크기 변경으로 달라진 폭을 세션에 알림
+        UpdateColumns();
+    }
+
     private void LateUpdate()
     {
         // 마우스 클릭 등으로 입력창 포커스를 잃으면 다시 잡는다(입력줄이 보일 때만)
@@ -84,7 +90,8 @@ public class TerminalPane : MonoBehaviour
         Session.ProgramChanged += OnProgramChanged;
         Session.StatusChanged += RenderStatus;
 
-        // 현재 상태로 화면 갱신
+        // 현재 폭과 상태로 화면 갱신
+        UpdateColumns();
         OnProgramChanged();
     }
 
@@ -244,6 +251,18 @@ public class TerminalPane : MonoBehaviour
         // EventSystem에 선택돼야 키 입력이 들어옴
         _input.Select();
         _input.ActivateInputField();
+    }
+
+    // 출력 영역 한 줄에 들어가는 영문 글자 수를 세션에 전달한다
+    private void UpdateColumns()
+    {
+        if (Session == null)
+        {
+            return;
+        }
+
+        float characterWidth = _outputText.fontSize * TerminalColumns.CharacterWidth;
+        Session.Columns = Mathf.FloorToInt(_outputScroll.viewport.rect.width / characterWidth);
     }
 
     // 연결된 세션의 이벤트 구독을 해제한다

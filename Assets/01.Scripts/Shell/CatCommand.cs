@@ -8,9 +8,16 @@ public class CatCommand : ICommand
     // 출력할 줄을 모을 때 재사용하는 목록
     private readonly List<string> _lines = new();
 
+    private readonly GameState _state;
+
     public string Name => "cat";
     public string Usage => "cat <파일>";
     public string Description => "파일 내용 읽기";
+
+    public CatCommand(GameState state)
+    {
+        _state = state;
+    }
 
     public void Execute(TerminalSession session, IReadOnlyList<string> args)
     {
@@ -46,6 +53,12 @@ public class CatCommand : ICommand
         {
             _lines.Add($"cat: <noparse>{path}</noparse>: Is a directory");
             return;
+        }
+
+        // README.txt를 읽으면 code가 열림
+        if (file == session.FileSystem.Readme)
+        {
+            _state.MarkReadmeRead();
         }
 
         // 내용 속 <, > 가 태그로 처리되지 않도록 줄마다 그대로 표시

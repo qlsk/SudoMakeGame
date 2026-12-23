@@ -29,10 +29,15 @@ public class TerminalManager : MonoBehaviour
     // 모든 세션이 함께 쓰는 가상 파일 시스템
     private readonly VirtualFileSystem _fileSystem = new();
 
+    // 해금된 프로그램을 루트에 넣는 설치 담당
+    private ProgramInstaller _programInstaller;
+
     private void Awake()
     {
-        // GameManager가 먼저 만든 게임 상태를 프로그램들이 쓰도록 셸에 전달
-        _shell = new CommandShell(GameManager.Instance.State);
+        // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
+        GameState state = GameManager.Instance.State;
+        _shell = new CommandShell(state);
+        _programInstaller = new ProgramInstaller(state, _fileSystem);
     }
 
     private void OnEnable()
@@ -80,6 +85,9 @@ public class TerminalManager : MonoBehaviour
         {
             pane.Session.Tick(Time.deltaTime);
         }
+
+        // 조건을 채운 프로그램을 루트에 추가
+        _programInstaller.Update();
     }
 
     // 활성 pane에 입력한 명령어를 실행한다

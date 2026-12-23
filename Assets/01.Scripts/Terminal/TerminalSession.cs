@@ -6,6 +6,7 @@ using UnityEngine.InputSystem;
 public class TerminalSession
 {
     private const int MaxOutputLines = 500;
+    private const int DefaultColumns = 80;
 
     // 출력 내용이 바뀌었을 때 알림
     public event Action OutputChanged;
@@ -33,6 +34,9 @@ public class TerminalSession
 
     // 프로그램 화면 맨 아래 상태 줄에 보일 정보(예: 코드 0)
     public string StatusText { get; private set; } = string.Empty;
+
+    // 한 줄에 들어가는 영문 글자 수(pane 크기가 바뀌면 갱신)
+    public int Columns { get; set; } = DefaultColumns;
 
     // 프로그램이 그린 화면 줄 목록(셸 출력과 따로 보관)
     public IReadOnlyList<string> ScreenLines => _screenLines;
