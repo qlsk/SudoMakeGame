@@ -29,6 +29,9 @@ public class TerminalSession
     // 프로그램이 입력줄로 한 줄 입력을 받는 중인지 여부
     public bool IsLineInputEnabled { get; private set; }
 
+    // 입력줄에 친 글자를 화면에 보이지 않을지 여부(비밀번호)
+    public bool IsLineInputSecret { get; private set; }
+
     // 프로그램 입력줄 앞에 보일 프롬프트(예: (gdb))
     public string LineInputPrompt { get; private set; } = string.Empty;
 
@@ -183,6 +186,7 @@ public class TerminalSession
         _screenLines.Clear();
         StatusText = string.Empty;
         IsLineInputEnabled = false;
+        IsLineInputSecret = false;
         ProgramChanged?.Invoke();
 
         // 프로그램이 첫 화면을 그림
@@ -202,6 +206,7 @@ public class TerminalSession
         _screenLines.Clear();
         StatusText = string.Empty;
         IsLineInputEnabled = false;
+        IsLineInputSecret = false;
         ProgramChanged?.Invoke();
     }
 
@@ -233,10 +238,11 @@ public class TerminalSession
         StatusChanged?.Invoke();
     }
 
-    // 프로그램 입력줄을 켠다(Enter로 받은 줄은 HandleLine으로 전달)
-    public void EnableLineInput(string prompt)
+    // 프로그램 입력줄을 켠다(Enter로 받은 줄은 HandleLine으로 전달, isSecret이면 친 글자를 숨김)
+    public void EnableLineInput(string prompt, bool isSecret = false)
     {
         IsLineInputEnabled = true;
+        IsLineInputSecret = isSecret;
         LineInputPrompt = prompt;
         ProgramChanged?.Invoke();
     }
@@ -245,6 +251,7 @@ public class TerminalSession
     public void DisableLineInput()
     {
         IsLineInputEnabled = false;
+        IsLineInputSecret = false;
         ProgramChanged?.Invoke();
     }
 

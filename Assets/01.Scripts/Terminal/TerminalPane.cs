@@ -11,6 +11,9 @@ public class TerminalPane : MonoBehaviour
     private const string PromptPathColor = "#58A6FF";
     private const string CandidateSeparator = "  ";
 
+    // 숨겨야 하는 글자 대신 그리는 폭이 없는 글자(별표와 달리 글자 수도 드러나지 않음)
+    private const char HiddenCharacter = '\u200B';
+
     [SerializeField] private TMP_Text _outputText;
     [SerializeField] private TMP_Text _promptText;
     [SerializeField] private ScrollRect _outputScroll;
@@ -60,6 +63,7 @@ public class TerminalPane : MonoBehaviour
     {
         // 상태 줄만큼 줄였다가 되돌릴 원래 여백을 기억
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
+        _input.asteriskChar = HiddenCharacter;
         _input.onValueChanged.AddListener(OnInputChanged);
     }
 
@@ -301,6 +305,9 @@ public class TerminalPane : MonoBehaviour
         // 셸이거나 프로그램이 입력줄을 켰을 때만 입력줄을 보임
         bool showInputLine = !Session.IsProgramRunning || Session.IsLineInputEnabled;
         _input.text = string.Empty;
+        _input.inputType = Session.IsLineInputSecret
+            ? TMP_InputField.InputType.Password
+            : TMP_InputField.InputType.Standard;
         _pendingText = null;
         _inputLine.SetActive(showInputLine);
 
