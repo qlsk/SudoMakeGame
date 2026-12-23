@@ -6,6 +6,9 @@ using UnityEngine.InputSystem;
 // 터미널들을 관리하는 클래스
 public class TerminalManager : MonoBehaviour
 {
+    // 마우스 휠 한 칸에 스크롤하는 줄 수
+    private const float LinesPerWheelTick = 3f;
+
     [SerializeField] private InputHandler _inputHandler;
 
     // pane 프리팹과 pane을 띄울 영역(TerminalCanvas의 Body)
@@ -66,6 +69,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageUpRequested += PageUp;
         _inputHandler.PageDownRequested += PageDown;
         _inputHandler.PointerPressed += FocusClickedPane;
+        _inputHandler.PointerScrolled += ScrollPointedPane;
         _state.Agents.AssignmentChanged += UpdateAgentPane;
         _state.Formatted += CloseOtherPanes;
         _state.LimitReached += NotifyLimitReached;
@@ -90,6 +94,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageUpRequested -= PageUp;
         _inputHandler.PageDownRequested -= PageDown;
         _inputHandler.PointerPressed -= FocusClickedPane;
+        _inputHandler.PointerScrolled -= ScrollPointedPane;
         _state.Agents.AssignmentChanged -= UpdateAgentPane;
         _state.Formatted -= CloseOtherPanes;
         _state.LimitReached -= NotifyLimitReached;
@@ -424,6 +429,25 @@ public class TerminalManager : MonoBehaviour
             if (pane != _focusedPane && pane.Contains(screenPoint) && !_agentPanes.ContainsValue(pane))
             {
                 Focus(pane);
+                return;
+            }
+        }
+    }
+
+    // upgrade 마우스를 샀으면 포인터 아래의 pane을 휠로 스크롤한다(포커스는 그대로이고, 보기만 하므로 AI pane도 됨)
+    private void ScrollPointedPane(Vector2 screenPoint, float ticks)
+    {
+        if (_isBooting || !_state.HasMouse)
+        {
+            return;
+        }
+
+        foreach (TerminalPane pane in _panes)
+        {
+            if (pane.Contains(screenPoint))
+            {
+                // 휠을 위로 굴리면 위쪽 출력이 보임
+                pane.ScrollLines(-ticks * LinesPerWheelTick);
                 return;
             }
         }

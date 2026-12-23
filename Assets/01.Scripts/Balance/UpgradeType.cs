@@ -49,5 +49,5 @@ public enum UpgradeType
     EngineRepository = 44, // 엔진 저장소(엔진 한계치)
     ReleaseNotes = 45, // 릴리스 노트
     BugTriage = 46, // 버그 분류
-    Mouse = 47, // 마우스(클릭으로 활성 pane 전환)
+    Mouse = 47, // 마우스(클릭으로 활성 pane 전환, 휠로 스크롤)
 }

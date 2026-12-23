@@ -2,6 +2,7 @@
 using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 // pane이 세션의 출력만 화면에 그리는지 확인하는 테스트
 public class TerminalPaneTests
@@ -44,6 +45,45 @@ public class TerminalPaneTests
         _session.AppendOutput("hello");
         _pane.Bind(_session);
         Assert.That(GetDrawnOutput(), Does.Contain("hello"));
+    }
+
+    [Test]
+    public void ScrollLines_MovesByLinesAndFollowsOutputAgainAtBottom()
+    {
+        // 화면보다 긴 출력을 맨 아래까지 내린 상태에서 시작
+        _pane.RectTransform.sizeDelta = new Vector2(800f, 400f);
+        for (int i = 0; i < 100; i++)
+        {
+            _session.AppendOutput($"line {i}");
+        }
+
+        _pane.Bind(_session);
+        float bottom = GetScrollY();
+        Assert.That(bottom, Is.GreaterThan(1000f));
+
+        // 글자 크기 22의 한 줄은 약 25.57
+        _pane.ScrollLines(-3f);
+        float scrolled = GetScrollY();
+        Assert.That(bottom - scrolled, Is.EqualTo(76.7f).Within(0.1f));
+
+        // 위로 올려 둔 동안에는 새 출력이 나와도 그대로
+        _session.AppendOutput("new");
+        Assert.That(GetScrollY(), Is.EqualTo(scrolled).Within(0.1f));
+
+        // 끝을 넘지 않고, 맨 아래로 돌아오면 새 출력을 따라감
+        _pane.ScrollLines(1000f);
+        float newBottom = GetScrollY();
+        Assert.That(newBottom, Is.GreaterThan(bottom));
+        _session.AppendOutput("new");
+        Assert.That(GetScrollY(), Is.GreaterThan(newBottom));
+        _pane.ScrollLines(-1000f);
+        Assert.That(GetScrollY(), Is.EqualTo(0f));
+    }
+
+    private float GetScrollY()
+    {
+        ScrollRect scroll = (ScrollRect)new SerializedObject(_pane).FindProperty("_outputScroll").objectReferenceValue;
+        return scroll.content.anchoredPosition.y;
     }
 
     // 출력 텍스트가 실제로 그리는 글자를 돌려준다

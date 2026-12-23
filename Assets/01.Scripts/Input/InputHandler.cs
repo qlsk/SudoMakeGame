@@ -25,6 +25,7 @@ public class InputHandler : MonoBehaviour
     public event Action PageUpRequested; // PgUp - 출력을 한 화면 위로 스크롤
     public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
     public event Action<Vector2> PointerPressed; // 마우스 왼쪽 클릭 - 클릭한 화면 위치
+    public event Action<Vector2, float> PointerScrolled; // 마우스 휠 - 포인터의 화면 위치와 굴린 칸 수(위로 굴리면 +)
 
     // ↑, ↓가 마지막으로 눌려 있던 프레임
     private int _lastHistoryKeyFrame = -2;
@@ -54,11 +55,24 @@ public class InputHandler : MonoBehaviour
 
     private void HandlePointer()
     {
-        // 마우스가 있고 이번 프레임에 왼쪽 버튼을 눌렀을 때만 위치를 알린다
+        // 마우스가 연결되지 않았으면 처리하지 않는다
         Mouse mouse = Mouse.current;
-        if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+        if (mouse == null)
+        {
+            return;
+        }
+
+        // 이번 프레임에 왼쪽 버튼을 눌렀을 때만 위치를 알린다
+        if (mouse.leftButton.wasPressedThisFrame)
         {
             PointerPressed?.Invoke(mouse.position.ReadValue());
+        }
+
+        // 휠을 굴린 프레임에만 알린다
+        float scroll = mouse.scroll.ReadValue().y;
+        if (scroll != 0f)
+        {
+            PointerScrolled?.Invoke(mouse.position.ReadValue(), scroll);
         }
     }
 

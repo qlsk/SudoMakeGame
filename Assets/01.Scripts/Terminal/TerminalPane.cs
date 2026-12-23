@@ -71,6 +71,9 @@ public class TerminalPane : MonoBehaviour
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
         _statusLineY = _statusLine.anchoredPosition.y;
         _input.asteriskChar = HiddenCharacter;
+
+        // 휠 스크롤은 마우스를 산 뒤에만 되도록 TerminalManager가 맡으므로 기본 동작을 끔
+        _outputScroll.scrollSensitivity = 0f;
         _input.onValueChanged.AddListener(OnInputChanged);
     }
 
@@ -255,7 +258,19 @@ public class TerminalPane : MonoBehaviour
     // 출력을 한 화면씩 위(-1)나 아래(1)로 스크롤한다
     public void ScrollPage(int direction)
     {
-        float scrollY = _outputScroll.content.anchoredPosition.y + direction * _outputScroll.viewport.rect.height;
+        ScrollBy(direction * _outputScroll.viewport.rect.height);
+    }
+
+    // 출력을 줄 수만큼 위(-)나 아래(+)로 스크롤한다
+    public void ScrollLines(float lines)
+    {
+        ScrollBy(lines * MeasureLineHeight());
+    }
+
+    // 출력을 거리만큼 스크롤한다(처음과 끝을 넘지 않음)
+    private void ScrollBy(float distance)
+    {
+        float scrollY = _outputScroll.content.anchoredPosition.y + distance;
         float maxScrollY = GetMaxScrollY();
         SetScrollY(Mathf.Clamp(scrollY, 0f, maxScrollY));
 

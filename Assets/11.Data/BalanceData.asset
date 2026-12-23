@@ -1312,7 +1312,7 @@ MonoBehaviour:
   - _type: 47
     _displayName: "마우스"
     _section: 5
-    _gainText: "클릭으로 pane 전환"
+    _gainText: "클릭 pane 전환, 휠 스크롤"
     _penaltyText: 
     _unlockCondition: 2
     _unlockKnowledge: 0
