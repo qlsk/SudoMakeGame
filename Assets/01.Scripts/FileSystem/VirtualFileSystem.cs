@@ -26,9 +26,15 @@ public class VirtualFileSystem
         // 처음에는 루트에 README.txt만 있고, 프로그램은 ProgramInstaller가 해금될 때 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
 
-        // TODO: 터미널 지식을 배우면 화면 분할 안내 표시
+        // 화면 분할 안내는 터미널 지식을 배운 뒤 ShowPaneGuide로 표시
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
         Root.Add(Readme);
+    }
+
+    // README.txt에 화면 분할 안내를 넣는다
+    public void ShowPaneGuide()
+    {
+        Readme.Content = ReadmeText.Build(true);
     }
 
     // build.log 끝에 줄을 이어 쓴다(첫 빌드 때 루트에 파일을 만듦)
