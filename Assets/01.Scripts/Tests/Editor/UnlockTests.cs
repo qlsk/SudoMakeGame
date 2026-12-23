@@ -87,6 +87,36 @@ public class UnlockTests
         AssertInstalled(ProgramNames.Format, true);
     }
 
+    [Test]
+    public void Format_KeepsOnlyUnlockedPrograms()
+    {
+        // 모든 프로그램과 build.log가 있는 상태에서 포맷
+        _state.MarkReadmeRead();
+        _state.Add(ResourceType.Code, 30d);
+        _state.RecordBuild();
+        _state.RecordRelease();
+        _state.AddKnowledge(KnowledgeType.QualityAssurance);
+        _state.Add(ResourceType.Fans, 400d);
+        _fileSystem.AppendBuildLog(new[] { "make minigame" });
+        AssertInstalled(ProgramNames.Upgrade, true);
+        _state.Format();
+
+        // debug는 지식이 조건이라 남음
+        foreach (string name in new[] { "code", "stats", "format", "debug", "README.txt", "build.log" })
+        {
+            AssertInstalled(name, true);
+        }
+
+        foreach (string name in new[] { "build", "release", "learn", "upgrade" })
+        {
+            AssertInstalled(name, false);
+        }
+
+        // 조건을 다시 채우면 돌아옴
+        _state.Add(ResourceType.Code, 30d);
+        AssertInstalled(ProgramNames.Build, true);
+    }
+
     // 해금을 반영한 뒤 실행 파일이 루트에 있는지 확인한다
     private void AssertInstalled(string name, bool isInstalled)
     {

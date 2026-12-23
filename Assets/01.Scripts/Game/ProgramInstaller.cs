@@ -1,4 +1,4 @@
-﻿// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고 README.txt의 안내를 늘리는 클래스
+﻿// 해금 조건을 채운 프로그램의 실행 파일을 루트에 만들고, 포맷하면 지우고, README.txt의 안내를 늘리는 클래스
 public class ProgramInstaller
 {
     // 해금을 확인할 프로그램(해금 순서)
@@ -22,6 +22,9 @@ public class ProgramInstaller
     // README.txt에 화면 분할 안내를 넣었는지 여부
     private bool _hasPaneGuide;
 
+    // 파일을 마지막으로 정리했을 때의 포맷 횟수
+    private int _formatCount;
+
     public ProgramInstaller(GameState state, VirtualFileSystem fileSystem)
     {
         _state = state;
@@ -30,9 +33,15 @@ public class ProgramInstaller
     }
 
     // 새로 해금된 프로그램과 안내가 있으면 루트에 반영한다
-    // TODO: format을 만들면 초기화된 프로그램의 파일 제거
     public void Update()
     {
+        // 포맷했으면 조건이 초기화된 프로그램부터 지움
+        if (_formatCount != _state.FormatCount)
+        {
+            _formatCount = _state.FormatCount;
+            RemoveLockedPrograms();
+        }
+
         foreach (string name in Names)
         {
             // 이미 있는 파일은 조건을 다시 확인하지 않음
@@ -47,6 +56,18 @@ public class ProgramInstaller
         {
             _hasPaneGuide = true;
             _fileSystem.ShowPaneGuide();
+        }
+    }
+
+    // 해금 조건을 더 이상 채우지 못하는 프로그램의 실행 파일을 지운다
+    private void RemoveLockedPrograms()
+    {
+        foreach (string name in Names)
+        {
+            if (!_rules.IsProgramUnlocked(name))
+            {
+                _fileSystem.Root.Remove(name);
+            }
         }
     }
 }

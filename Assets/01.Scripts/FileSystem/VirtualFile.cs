@@ -47,6 +47,12 @@ public class VirtualFile
         _children.Add(child.Name, child);
     }
 
+    // 이름으로 폴더 안의 파일을 지운다(없으면 아무것도 하지 않음)
+    public void Remove(string name)
+    {
+        _children.Remove(name);
+    }
+
     // 이름으로 폴더 안의 파일을 찾는다(없으면 null)
     public VirtualFile GetChild(string name)
     {
