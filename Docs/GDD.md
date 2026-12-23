@@ -716,8 +716,43 @@ $ unzip .secret.zip          → 비밀번호 입력 → design_note.txt
 $ cat design_note.txt        → PASS[3:6] = "q2m" + 검색어 "BUILD_ID"
 $ grep BUILD_ID build.log    → BUILD_ID: PASS[6:10] = "f94b"
 $ sudo make game
-[sudo] password: k7xq2mf94b   (실제 화면에는 표시되지 않음)
+[sudo] password for user: k7xq2mf94b   (실제 화면에는 표시되지 않음)
 ```
+
+### 6.4 단서와 명령어 세부 규칙
+
+- 암호 자릿수 범위(8~12자)는 밸런스 데이터에 있습니다.
+- zip 비밀번호는 개발 용어 하나와 두 자리 숫자입니다 (예: `pixel42`).
+- `.bash_history`는 개발자가 기획 메모를 압축하고 지운 기록입니다. `export ZIP_PASS=pixel42` 다음 줄에서 `zip -e -P "$ZIP_PASS"`로 압축하므로 두 줄을 이어 보면 zip 비밀번호를 알 수 있습니다. 앞 조각은 `echo 'PASS[0:3] = "k7x"' > /tmp/admin_pass` 줄에 있습니다.
+- `.secret.zip`을 `cat`으로 읽으면 깨진 글자만 보입니다.
+- `design_note.txt`에는 스토리 메모, 가운데 조각, 마지막 조각이 `build.log`의 `BUILD_ID` 줄에 있다는 안내가 있습니다. 명령어 자체(`grep`)는 알려 주지 않습니다.
+- `BUILD_ID` 줄은 `build.log`가 처음 만들어질 때 맨 첫 줄에 들어갑니다. 이 줄이 없는 예전 저장을 불러오면 맨 앞에 넣습니다.
+- 꺼낸 `design_note.txt`는 루트에 생기고 포맷해도 남습니다.
+
+| 명령어 | 쓸 수 있는 때 | 동작 |
+| --- | --- | --- |
+| `ls -a` | 포맷 업그레이드 `ls -a` 구매 | `.`, `..`과 숨김 파일까지 보여 줌. 사기 전에는 `ls: invalid option -- 'a'` |
+| `unzip <파일>` | 포맷 업그레이드 `unzip` 구매 | `[.secret.zip] design_note.txt password:`로 비밀번호를 숨겨서 받음. 맞으면 `inflating: design_note.txt`, 틀리면 `skipping: ... incorrect password`를 출력하고 셸로 돌아감 |
+| `grep <검색어> <파일...>` | 포맷 업그레이드 `grep` 구매 | 검색어가 들어간 줄을 출력하고 검색어를 빨간색으로 표시. 대소문자를 구분하는 단순 문자열 검색이며, 검색어를 감싼 따옴표 한 쌍은 벗김. 파일이 여럿이면 줄 앞에 파일 이름을 붙이고, 찾은 줄이 없으면 아무것도 출력하지 않음 |
+| `sudo make game` | 처음부터 | 아래 6.5의 암호 입력과 엔딩. `sudo`에는 `make game`만 쓸 수 있고, 다른 명령어나 `make` 대상은 실제 리눅스처럼 오류를 출력 |
+
+- 사기 전의 `unzip`, `grep`은 없는 명령어(`command not found`)로 처리하고 `help`와 자동 완성에도 나오지 않습니다. `sudo make game`은 처음부터 `help`에 나옵니다.
+- `unzip`과 `sudo`의 입력 화면은 셸 출력 아래에 이어서 보이고, 끝나면 입력한 비밀번호를 뺀 줄만 셸에 남습니다.
+
+### 6.5 엔딩
+
+- `sudo make game`의 암호 입력은 `[sudo] password for user:`입니다. 3번째로 틀리면 입력을 막고 3초 기다린 뒤 `sudo: 3 incorrect password attempts`를 출력하고 셸로 돌아갑니다.
+- 암호를 맞히면 실행한 pane에서 엔딩이 이어집니다.
+
+| 순서 | 화면 | 시간 |
+| --- | --- | --- |
+| 1. 빌드 로그 | 컴파일 로그 300줄(초당 60줄) 끝에 `Build succeeded: SudoMakeGame` | 약 5초 + 2초 |
+| 2. 플레이 통계 | 총 타이핑, 배포 수, 포맷 횟수 | 6초 |
+| 3. 크레딧 | 엔진(Unity), 글꼴(Cascadia Mono, D2Coding), 트윈(DOTween), "그리고 이 게임을 만든 당신", `Thank you for playing!`을 한 줄씩 | 0.6초마다 한 줄 + 4초 |
+
+- 크레딧이 끝나면 셸에 `Build succeeded: SudoMakeGame`을 남기고 터미널로 돌아옵니다. 진행은 그대로이며 계속 플레이할 수 있습니다.
+- 엔딩 중에는 키를 받지 않습니다. Ctrl + X로 건너뛸 수 있고, 이때도 성공 줄을 남깁니다.
+- 총 타이핑은 `code`와 `debug`에서 직접 친 키 수, 배포 수는 AI 배포를 포함한 배포 횟수입니다. 둘 다 처음부터 세며 포맷해도 지워지지 않습니다. 이 기록이 없던 예전 저장은 0부터 셉니다.
 
 ---
 
