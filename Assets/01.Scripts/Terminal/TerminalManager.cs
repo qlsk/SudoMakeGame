@@ -245,18 +245,25 @@ public class TerminalManager : MonoBehaviour
         }
     }
 
-    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, tmux와 QA로 최대 4개)
+    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, tmux와 QA로 최대 5개)
     private bool HasPaneRoom()
     {
         return _panes.Count < _state.PaneCapacity;
     }
 
-    // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다
+    // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다(더 나눌 수 없으면 가장 큰 pane을 나눔)
     private void AddPane()
     {
-        if (HasPaneRoom())
+        if (!HasPaneRoom())
         {
-            Focus(OpenPane(_focusedPane));
+            return;
+        }
+
+        // 첫 pane은 나눌 pane이 없음
+        TerminalPane target = _focusedPane == null ? null : _layout.FindSplitTarget(_focusedPane);
+        if (target != null || _panes.Count == 0)
+        {
+            Focus(OpenPane(target));
         }
     }
 
@@ -267,15 +274,8 @@ public class TerminalManager : MonoBehaviour
         TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
         pane.Bind(new TerminalSession(_shell, _fileSystem));
 
-        // 나눌 pane 모양에 따라 분할 방향 결정(가로가 길거나 같으면 좌우)
-        bool isVerticalSplit = false;
-        if (target != null)
-        {
-            Rect rect = target.RectTransform.rect;
-            isVerticalSplit = rect.height > rect.width;
-        }
-
-        // 분할 트리에 넣고 배치
+        // 분할 방향을 정해 분할 트리에 넣고 배치
+        bool isVerticalSplit = target != null && _layout.ShouldSplitVertically(target);
         _layout.Split(target, pane, isVerticalSplit);
         _layout.Apply();
         _layout.CollectPanes(_panes);

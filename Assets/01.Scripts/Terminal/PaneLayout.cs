@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 
 // pane 분할 트리를 관리하고 각 pane이 차지할 영역을 계산하는 클래스
@@ -15,8 +15,69 @@ public class PaneLayout
         public bool IsLeaf => Pane != null;
     }
 
+    // 화면의 폭과 높이를 반으로 줄일 수 있는 횟수(가장 작은 pane은 화면의 1/8)
+    private const int MaxWidthHalvings = 2;
+    private const int MaxHeightHalvings = 1;
+
     private readonly Dictionary<TerminalPane, Node> _leaves = new();
     private Node _root;
+
+    // focused를 나눌 수 있으면 그대로, 더 나눌 수 없으면 나눌 수 있는 pane 중 가장 큰 것을 돌려준다(없으면 null)
+    public TerminalPane FindSplitTarget(TerminalPane focused)
+    {
+        if (CanSplit(focused))
+        {
+            return focused;
+        }
+
+        // 크기가 같으면 화면 위치가 앞선 pane을 고름
+        List<TerminalPane> panes = new();
+        CollectPanes(panes);
+        TerminalPane largest = null;
+        int fewestHalvings = int.MaxValue;
+        foreach (TerminalPane pane in panes)
+        {
+            int halvings = CountHalvings(pane, false) + CountHalvings(pane, true);
+            if (CanSplit(pane) && halvings < fewestHalvings)
+            {
+                largest = pane;
+                fewestHalvings = halvings;
+            }
+        }
+
+        return largest;
+    }
+
+    // pane을 위아래로 나눌지 정한다(긴 쪽을 나누고, 그쪽을 더 줄일 수 없으면 다른 쪽을 나눔)
+    public bool ShouldSplitVertically(TerminalPane pane)
+    {
+        Rect rect = pane.RectTransform.rect;
+        return rect.height > rect.width ? CanHalve(pane, true) : !CanHalve(pane, false);
+    }
+
+    // 폭이나 높이를 한 번 더 줄일 수 있는지 확인한다
+    private bool CanSplit(TerminalPane pane)
+    {
+        return CanHalve(pane, false) || CanHalve(pane, true);
+    }
+
+    // 높이(isVertical)나 폭을 한 번 더 줄일 수 있는지 확인한다
+    private bool CanHalve(TerminalPane pane, bool isVertical)
+    {
+        return CountHalvings(pane, isVertical) < (isVertical ? MaxHeightHalvings : MaxWidthHalvings);
+    }
+
+    // pane이 될 때까지 화면의 높이(isVertical)나 폭을 반으로 줄인 횟수를 센다
+    private int CountHalvings(TerminalPane pane, bool isVertical)
+    {
+        int count = 0;
+        for (Node node = _leaves[pane].Parent; node != null; node = node.Parent)
+        {
+            count += node.IsVerticalSplit == isVertical ? 1 : 0;
+        }
+
+        return count;
+    }
 
     // target pane을 반으로 나눠 newPane을 뒤쪽(오른쪽 또는 아래)에 넣는다
     public void Split(TerminalPane target, TerminalPane newPane, bool isVerticalSplit)
