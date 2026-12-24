@@ -241,6 +241,59 @@ public class BuildTests
     }
 
     [Test]
+    public void Critical_PausesThenRollsPackages()
+    {
+        // 인디 10개 × 크리티컬 2.00
+        _session.Rows = 40;
+        FinishCriticalBuild();
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(20d));
+        Assert.That(GetScreen(), Does.Contain("100%").And.Not.Contain("CRITICAL!"));
+
+        // 멈춘 동안 코드가 바뀌거나 키를 쳐도 화면이 넘어가지 않음
+        _state.Add(ResourceType.Code, 50d);
+        _session.HandleKey(Key.A);
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Not.Contain("CRITICAL!"));
+
+        // 0.3초 뒤에 흔들리며 결과가 뜨고 0.5초 동안 숫자가 올라감
+        int shakes = 0;
+        _session.ShakeRequested += (_, _) => shakes++;
+        _session.Tick(0.21f);
+        Assert.That(shakes, Is.EqualTo(1));
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 0개").And.Contain("|_| |___"));
+        _session.Tick(0.25f);
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 10개"));
+        _session.Tick(0.25f);
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개 (기본 10 × 크리티컬 2.00)"));
+
+        // 좁아지면 큰 글자를 빼고, 1초가 지나면 다시 번호를 받음
+        _session.Columns = 34;
+        _session.Tick(0.3f);
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개").And.Not.Contain("|_| |___"));
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        _session.Submit("9");
+        Assert.That(GetScreen(), Does.Contain("사이의 번호를 입력하세요.").And.Not.Contain("CRITICAL!"));
+    }
+
+    [Test]
+    public void Critical_WithCiContinuesAfterPause()
+    {
+        _state.RaiseSkill(SkillType.ContinuousIntegration);
+        _state.Add(ResourceType.Code, 100000d);
+        FinishCriticalBuild();
+        Assert.That(_state.CurrentBuild, Is.Null);
+        _session.Tick(0.3f);
+        Assert.That(_state.CurrentBuild, Is.Not.Null);
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개"));
+
+        // 멈춘 동안 나가면 다음 빌드를 시작하지 않음
+        FinishCriticalBuild();
+        _session.InterruptProgram();
+        _session.Tick(1f);
+        Assert.That(_state.CurrentBuild, Is.Null);
+    }
+
+    [Test]
     public void Program_ShowsMultipliersAndCritical()
     {
         _state.RaiseSkill(SkillType.BuildScript, 5);
@@ -311,6 +364,37 @@ public class BuildTests
         _session.InterruptProgram();
         Assert.DoesNotThrow(() => _state.Add(ResourceType.Code, 1d));
         Assert.That(_session.ScreenLines, Is.Empty);
+    }
+
+    // 크리티컬이 터질 때까지 인디 빌드를 반복하고, 터진 빌드가 멈춰 있는 화면에서 끝낸다
+    private void FinishCriticalBuild()
+    {
+        _state.RaiseSkill(SkillType.CompilerOptimization, 5);
+        _state.Add(ResourceType.Code, 100000d);
+        for (int i = 0; i < 300; i++)
+        {
+            if (!_session.IsProgramRunning)
+            {
+                _session.Submit("./bin/build");
+            }
+
+            if (_state.CurrentBuild == null)
+            {
+                _session.Tick(1.1f);
+                _session.Submit("2");
+            }
+
+            _state.TrySpend(new ResourceAmount(ResourceType.Package, _state.GetAmount(ResourceType.Package)));
+            BuildJob job = _state.CurrentBuild;
+            _state.Tick(job.RemainingSeconds);
+            _session.Tick(0.01f);
+            if (job.Result.IsCritical)
+            {
+                return;
+            }
+        }
+
+        Assert.Fail("크리티컬이 한 번도 터지지 않았습니다.");
     }
 
     // 진행 중인 빌드를 끝까지 진행하고 화면에 반영한다

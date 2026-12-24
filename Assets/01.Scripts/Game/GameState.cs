@@ -160,9 +160,11 @@ public class GameState
     public double PackageAmountMultiplier => 1d + GetSkillEffect(SkillType.BuildScript);
     public double PackageRateMultiplier => 1d + GetSkillEffect(SkillType.MultiPlatform);
 
-    // 빌드가 끝날 때 한 번 판정하는 크리티컬의 확률과 데미지
+    // 빌드가 끝날 때 한 번 판정하는 크리티컬의 확률과 데미지, 데미지를 키운 만큼 커지는 연출의 세기(0~1)
     public double BuildCriticalChance => GetSkillEffect(SkillType.CompilerOptimization);
     public double BuildCriticalDamage => _balance.BaseCriticalDamage + GetSkillEffect(SkillType.GoldMaster);
+
+    public float BuildCriticalStrength => GetLevelRatio(SkillType.GoldMaster);
 
     // CPU 레벨마다 곱해지는 빌드 시간 배율
     public double BuildTimeMultiplier =>

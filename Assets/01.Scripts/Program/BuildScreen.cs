@@ -34,6 +34,15 @@ public class BuildScreen
         "|_.__/\\_,_|_|_\\__,_|",
     };
 
+    // 빌드 크리티컬이 터졌을 때 결과 위에 그리는 글자
+    private static readonly string[] CriticalArt =
+    {
+        "  ___ ___ ___ _____ ___ ___   _   _    _",
+        " / __| _ \\_ _|_   _|_ _/ __| /_\\ | |  | |",
+        "| (__|   /| |  | |  | | (__ / _ \\| |__|_|",
+        " \\___|_|_\\___| |_| |___\\___/_/ \\_\\____(_)",
+    };
+
     private readonly ScreenFrame _frame = new(ProgramNames.Build, Art, TitleColor);
 
     private readonly GameState _state;
@@ -101,15 +110,30 @@ public class BuildScreen
         _frame.AddTail(log);
     }
 
-    // 끝난 빌드로 얻은 패키지와 계산식을 넣는다
-    public static void AddResult(List<string> lines, BuildResult result)
+    // 크리티컬이 터진 빌드의 결과를 큰 글자와 함께 넣는다(좁거나 낮으면 큰 글자는 뺌)
+    public static void AddCriticalResult(
+        List<string> lines, BuildResult result, int columns, int rows, double ratio = 1d)
+    {
+        if (ScreenFrame.FitsArt(columns, rows))
+        {
+            foreach (string line in CriticalArt)
+            {
+                lines.Add(ScreenFrame.Colorize(line, CriticalColor));
+            }
+        }
+
+        AddResult(lines, result, ratio);
+    }
+
+    // 끝난 빌드로 얻은 패키지와 계산식을 넣는다(ratio는 패키지 수를 얼마나 올려 보일지 정하는 비율 0~1)
+    public static void AddResult(List<string> lines, BuildResult result, double ratio = 1d)
     {
         // 1이 아닌 배율만 계산식에 보임
         string formula = $"기본 {TerminalFormat.Number(result.Scale.BasePackages)}"
             + FormatMultiplier("획득량", result.AmountMultiplier)
             + FormatMultiplier("획득률", result.RateMultiplier)
             + FormatMultiplier("크리티컬", result.CriticalMultiplier);
-        string packages = $"패키지 {TerminalFormat.Number(result.Packages)}개 ({formula})";
+        string packages = $"패키지 {TerminalFormat.Number(result.Packages * ratio)}개 ({formula})";
 
         lines.Add(ScreenFrame.Colorize($"{GetScaleName(result.Scale.Scale)} 빌드 완료", SuccessColor));
         lines.Add(result.IsCritical ? ScreenFrame.Colorize($"CRITICAL! {packages}", CriticalColor) : packages);

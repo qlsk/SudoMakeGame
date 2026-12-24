@@ -48,6 +48,20 @@ public class GameEffectTests
         Assert.That(_effects, Is.Empty);
         job.Advance(job.Seconds);
         Assert.That(_effects, Is.EqualTo(new[] { GameEffect.BuildComplete }));
+
+        // 크리티컬이 터지면 완료 대신 크리티컬만 알림
+        _state.RaiseSkill(SkillType.CompilerOptimization, 5);
+        bool isCritical = false;
+        for (int i = 0; i < 300 && !isCritical; i++)
+        {
+            _effects.Clear();
+            _state.Add(ResourceType.Code, scale.RequiredCode);
+            BuildJob.TryStart(_state, scale, out BuildJob next);
+            next.Advance(next.Seconds);
+            isCritical = next.Result.IsCritical;
+        }
+
+        Assert.That(_effects, Is.EqualTo(new[] { GameEffect.BuildCritical }));
     }
 
     [Test]

@@ -562,6 +562,7 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 9c51779e5ddd054498ee650fb9dc6829, type: 3}
   _criticalClip: {fileID: 8300000, guid: c78a6d4f383ff7d4b8e9571aa01e702b, type: 3}
   _buildCompleteClip: {fileID: 8300000, guid: 6e5c1e987fc120f40ae0f18bbabd571c, type: 3}
+  _buildCriticalClip: {fileID: 8300000, guid: 067cc0bb29860154cb646de078242fb2, type: 3}
   _releaseClip: {fileID: 8300000, guid: 6cad9e5bed4306c4bb5d2a87ea9ea4c9, type: 3}
   _purchaseClip: {fileID: 8300000, guid: f347215a2ae5d534aab8409539be0eb2, type: 3}
 --- !u!82 &893107788

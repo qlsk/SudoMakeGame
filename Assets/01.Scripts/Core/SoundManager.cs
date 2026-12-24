@@ -15,6 +15,9 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     private const float MinCriticalVolume = 0.75f;
     private const float CriticalPitchRange = 0.25f;
 
+    // 빌드 크리티컬은 결과가 뜨는 때와 어긋나지 않게 크기만 바꿈
+    private const float MinBuildCriticalVolume = 0.8f;
+
     // 몰입 폭발처럼 크리티컬이 이어질 때 효과음이 뭉치지 않게 두는 최소 간격(초)
     private const float CriticalInterval = 0.08f;
 
@@ -29,9 +32,10 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     // 무작위로 고를 타건음 샘플(실제 키보드를 녹음한 소리)
     [SerializeField] private AudioClip[] _typingClips;
 
-    // 크리티컬, 빌드 완료, 배포, 스킬 구매 효과음
+    // 코드 크리티컬, 빌드 완료, 빌드 크리티컬, 배포, 스킬 구매 효과음
     [SerializeField] private AudioClip _criticalClip;
     [SerializeField] private AudioClip _buildCompleteClip;
+    [SerializeField] private AudioClip _buildCriticalClip;
     [SerializeField] private AudioClip _releaseClip;
     [SerializeField] private AudioClip _purchaseClip;
 
@@ -124,18 +128,25 @@ public class SoundManager : SingletonBehaviour<SoundManager>
             }
 
             _lastCriticalTime = Time.unscaledTime;
-            PlayCritical(_criticalClip, _state.CodeCriticalStrength);
+            PlayCodeCritical();
+            return;
+        }
+
+        if (effect == GameEffect.BuildCritical)
+        {
+            Play(_effectSource, _buildCriticalClip, Mathf.Lerp(MinBuildCriticalVolume, 1f, _state.BuildCriticalStrength));
             return;
         }
 
         Play(_effectSource, GetClip(effect));
     }
 
-    // 데미지를 키운 만큼 크고 높은 크리티컬 소리를 낸다
-    private void PlayCritical(AudioClip clip, float strength)
+    // 데미지를 키운 만큼 크고 높은 코드 크리티컬 소리를 낸다
+    private void PlayCodeCritical()
     {
+        float strength = _state.CodeCriticalStrength;
         _criticalSource.pitch = 1f + strength * CriticalPitchRange;
-        Play(_criticalSource, clip, Mathf.Lerp(MinCriticalVolume, 1f, strength));
+        Play(_criticalSource, _criticalClip, Mathf.Lerp(MinCriticalVolume, 1f, strength));
     }
 
     private AudioClip GetClip(GameEffect effect)

@@ -8,6 +8,15 @@ public class BuildProgram : IProgram, IFlowProgram
     // 화면에 남기는 최대 로그 줄 수
     private const int MaxLogLines = 60;
 
+    // 크리티컬이 터지면 결과를 보이기 전에 멈추는 시간과 패키지 수가 올라가는 시간(초)
+    private const float CriticalPauseSeconds = 0.3f;
+    private const float CriticalRollSeconds = 0.5f;
+
+    // 결과가 뜰 때 화면이 흔들리는 거리와 데미지를 끝까지 키웠을 때 더해지는 거리, 시간(초)
+    private const float ShakeDistance = 6f;
+    private const float ShakeDistanceRange = 4f;
+    private const float ShakeSeconds = 0.3f;
+
     private const string IdleStatus = "build";
     private const string ScalePrompt = "규모 번호:";
 
@@ -43,6 +52,14 @@ public class BuildProgram : IProgram, IFlowProgram
 
     // 빌드가 끝난 뒤 다시 번호를 받기까지 남은 시간(초)
     private double _inputDelay;
+
+    // 결과를 보이기 전에 멈춰 있는 크리티컬 빌드(없으면 null)와 남은 시간(초)
+    private BuildResult _pausedResult;
+    private float _pauseSeconds;
+
+    // 규모 목록 아래에 보이는 크리티컬 결과(없으면 null)와 패키지 수가 다 올라가기까지 남은 시간(초)
+    private BuildResult _criticalResult;
+    private float _rollSeconds;
 
     // 화면에 아직 그리지 않은 로그가 있는지 여부
     private bool _isLogChanged;
@@ -92,6 +109,7 @@ public class BuildProgram : IProgram, IFlowProgram
 
     public void HandleLine(string line)
     {
+        _criticalResult = null;
         _notes.Clear();
         SelectScale(line);
     }
@@ -110,8 +128,25 @@ public class BuildProgram : IProgram, IFlowProgram
                 }
             }
 
+            // 크리티컬이면 잠깐 멈췄다가 결과를 보임
+            if (_pausedResult != null)
+            {
+                _pauseSeconds -= deltaTime;
+                if (_pauseSeconds <= 0f)
+                {
+                    ShowCritical();
+                }
+
+                return;
+            }
+
+            // 크리티컬로 얻은 패키지 수가 올라가는 동안에는 계속 다시 그림
+            bool isRolling = _rollSeconds > 0f;
+            _rollSeconds = Math.Max(0f, _rollSeconds - deltaTime);
+
             // 규모 목록은 pane 크기나 CI 상태가 달라졌을 때만 다시 그림
-            if (!HasSameSize()
+            if (isRolling
+                || !HasSameSize()
                 || _state.HasSkill(SkillType.ContinuousIntegration) != _shownHasCi
                 || _state.IsCiEnabled != _shownCiEnabled)
             {
@@ -172,6 +207,14 @@ public class BuildProgram : IProgram, IFlowProgram
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
         _shownHasCi = _state.HasSkill(SkillType.ContinuousIntegration);
         _shownCiEnabled = _state.IsCiEnabled;
+        if (_criticalResult != null)
+        {
+            // 올라가는 숫자와 pane 크기에 맞춰 결과를 다시 만듦
+            _notes.Clear();
+            double ratio = 1d - _rollSeconds / CriticalRollSeconds;
+            BuildScreen.AddCriticalResult(_notes, _criticalResult, _session.Columns, _session.Rows, ratio);
+        }
+
         _screen.BuildScales(_lines, _session.Columns, _session.Rows, _scales, _notes);
         _session.SetScreen(_lines);
     }
@@ -179,7 +222,7 @@ public class BuildProgram : IProgram, IFlowProgram
     // 규모를 고르는 중에 보유 코드가 바뀌면 목록을 다시 그린다
     private void OnResourceChanged(ResourceType type)
     {
-        if (_job == null && type == ResourceType.Code
+        if (_job == null && _pausedResult == null && type == ResourceType.Code
             && Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode)
         {
             RenderScales();
@@ -266,24 +309,65 @@ public class BuildProgram : IProgram, IFlowProgram
         }
     }
 
-    // 끝난 빌드의 결과를 보이고, CI가 켜져 있으면 같은 규모로 다시 시작한다
+    // 끝난 빌드의 결과를 보인다(크리티컬이면 다 찬 진행 막대에서 잠깐 멈춤)
     private void FinishBuild()
     {
         // 완료 표시를 로그에 남김
         WriteLog(BuildLogText.GetResultLine(_job.Scale.Scale));
-        _notes.Clear();
-        BuildScreen.AddResult(_notes, _job.Result);
-        GameScaleBalance scale = _job.Scale;
-        _job = null;
         _inputDelay = _state.Balance.BuildInputDelay;
-        if (_state.HasSkill(SkillType.ContinuousIntegration) && _state.IsCiEnabled)
+        BuildResult result = _job.Result;
+        if (result.IsCritical)
         {
-            StartBuild(scale);
+            RenderLog();
+            _pausedResult = result;
+            _pauseSeconds = CriticalPauseSeconds;
+            _job = null;
+            return;
+        }
+
+        _job = null;
+        _notes.Clear();
+        BuildScreen.AddResult(_notes, result);
+        ContinueAfter(result);
+    }
+
+    // 멈춰 있던 크리티컬 빌드의 결과를 화면을 흔들며 보인다
+    private void ShowCritical()
+    {
+        BuildResult result = _pausedResult;
+        _pausedResult = null;
+        _notes.Clear();
+        if (IsCiRunning())
+        {
+            // 바로 다음 빌드의 로그 위에 남으므로 숫자는 올리지 않음
+            BuildScreen.AddCriticalResult(_notes, result, _session.Columns, _session.Rows);
+        }
+        else
+        {
+            _criticalResult = result;
+            _rollSeconds = CriticalRollSeconds;
+        }
+
+        ContinueAfter(result);
+        _session.Shake(ShakeDistance + _state.BuildCriticalStrength * ShakeDistanceRange, ShakeSeconds);
+    }
+
+    // CI가 켜져 있으면 같은 규모로 다시 시작하고, 아니면 규모 목록으로 돌아간다
+    private void ContinueAfter(BuildResult result)
+    {
+        if (IsCiRunning())
+        {
+            StartBuild(result.Scale);
         }
         else
         {
             ShowScales();
         }
+    }
+
+    private bool IsCiRunning()
+    {
+        return _state.HasSkill(SkillType.ContinuousIntegration) && _state.IsCiEnabled;
     }
 
     // 진행률에 맞는 줄까지 컴파일 로그를 출력한다

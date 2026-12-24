@@ -1,6 +1,6 @@
 Game effect sounds
 
-Files: Critical.wav, BuildComplete.wav, Release.wav, Purchase.wav
+Files: Critical.wav, BuildComplete.wav, BuildCritical.wav, Release.wav, Purchase.wav
 
 Synthesized for this project from sine waves and noise with a script.
 No third-party recordings or samples are used.

@@ -83,7 +83,13 @@ public class ScreenFrame
     // 아래 내용이 늘어나도 밀려나지 않는 화면의 이름을 넣는다(낮은 pane에서는 내용이 보이게 한 줄)
     public void AddPinnedHeader()
     {
-        InsertHeader(_lines.Count, _columns >= ArtColumns && _rows >= PinnedArtRows);
+        InsertHeader(_lines.Count, FitsArt(_columns, _rows));
+    }
+
+    // 큰 글자를 함께 넣어도 내용이 가려지지 않을 만큼 넓고 높은 화면인지 확인한다
+    public static bool FitsArt(int columns, int rows)
+    {
+        return columns >= ArtColumns && rows >= PinnedArtRows;
     }
 
     // 폭에 맞는 구분선을 넣는다
