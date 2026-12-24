@@ -32,7 +32,7 @@ public class SecretFilesTests
         _session.Submit("ls");
         _session.Submit("ls -a");
         _session.Submit("cat .bash_history");
-        Assert.That(GetOutput(), Does.StartWith("bin/  docs/\nls: invalid option"));
+        Assert.That(GetOutput(), Does.StartWith("bin/  docs/  option\nls: invalid option"));
         Assert.That(GetOutput(), Does.Contain("ls: invalid option -- 'a'"));
         Assert.That(GetOutput(), Does.Contain("cat: .bash_history: No such file or directory"));
         Assert.That(GetOutput(), Does.Not.Contain(".secret.zip"));
@@ -45,10 +45,10 @@ public class SecretFilesTests
         _state.RaiseSkill(SkillType.FileSystem);
         _installer.Update();
         _session.Submit("ls");
-        Assert.That(GetOutput(), Is.EqualTo("bin/  docs/"));
+        Assert.That(GetOutput(), Is.EqualTo("bin/  docs/  option"));
         _session.Submit("clear");
         _session.Submit("ls -a");
-        Assert.That(GetOutput(), Does.StartWith(".  ..  .bash_history  .secret.zip  bin/  docs/"));
+        Assert.That(GetOutput(), Does.StartWith(".  ..  .bash_history  .secret.zip  bin/  docs/  option"));
         _session.Submit("clear");
         _session.Submit("cat .bash_history");
         Assert.That(GetOutput(), Does.Contain("PASS[0:3] = \"k7x\"").And.Contain("ZIP_PASS=pixel42"));

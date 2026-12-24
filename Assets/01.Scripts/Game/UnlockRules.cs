@@ -10,7 +10,7 @@ public class UnlockRules
         _state = state;
     }
 
-    // 프로그램이 bin/에 나타나야 하는지 확인한다
+    // 프로그램의 실행 파일이 나타나야 하는지 확인한다
     public bool IsProgramUnlocked(string name)
     {
         return name switch

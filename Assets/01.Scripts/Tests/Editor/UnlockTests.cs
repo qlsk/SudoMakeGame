@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using UnityEditor;
 
-// 조건을 채울 때마다 프로그램이 bin/에 하나씩 생기는지 확인하는 테스트
+// 조건을 채울 때마다 프로그램이 하나씩 생기는지 확인하는 테스트
 public class UnlockTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -22,12 +22,13 @@ public class UnlockTests
     }
 
     [Test]
-    public void Root_AtStart_HasOnlyBinAndDocs()
+    public void Root_AtStart_HasBinDocsAndOption()
     {
-        // 루트에는 bin/과 docs/만, bin 안에는 option만 있고, docs 안에 조작법과 게임 설명이 있음
+        // 루트에는 bin/, docs/, option이 있고 bin/은 비어 있으며, docs 안에 조작법과 게임 설명이 있음
         _installer.Update();
-        Assert.That(_fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "bin", "docs" }));
-        Assert.That(_fileSystem.Bin.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "option" }));
+        Assert.That(
+            _fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "bin", "docs", "option" }));
+        Assert.That(_fileSystem.Bin.Children, Is.Empty);
         VirtualFile docs = _fileSystem.Root.GetChild("docs");
         Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt", "GUIDE.txt" }));
     }

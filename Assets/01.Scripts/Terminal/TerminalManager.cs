@@ -32,7 +32,7 @@ public class TerminalManager : MonoBehaviour
     // 모든 세션이 함께 쓰는 가상 파일 시스템
     private VirtualFileSystem _fileSystem;
 
-    // 해금된 프로그램을 bin/에 넣는 설치 담당
+    // 해금된 프로그램을 파일 시스템에 넣는 설치 담당
     private ProgramInstaller _programInstaller;
 
     // 부팅 화면이 떠 있는지 여부
@@ -116,7 +116,7 @@ public class TerminalManager : MonoBehaviour
             FinishBoot();
         }
 
-        // 조건을 채운 프로그램을 bin/에 추가
+        // 조건을 채운 프로그램을 추가
         _programInstaller.Update();
     }
 

@@ -24,7 +24,7 @@ public class VirtualFileSystem
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
 
-    // 해금된 프로그램이 생기는 폴더
+    // 해금된 프로그램이 생기는 폴더(option만 루트에 둠)
     public VirtualFile Bin { get; }
 
     // docs/의 README.txt(읽으면 code가 열림)
@@ -38,7 +38,7 @@ public class VirtualFileSystem
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 bin/과 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 bin/에 넣음
+        // 처음에는 루트에 bin/과 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 AddProgram으로 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
         Bin = new VirtualFile(BinDirectoryName, VirtualFileType.Directory);
         Root.Add(Bin);
@@ -49,6 +49,19 @@ public class VirtualFileSystem
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
         docs.Add(Readme);
         docs.Add(new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content));
+    }
+
+    // 프로그램의 실행 파일을 만든다
+    public void AddProgram(string name)
+    {
+        GetProgramDirectory(name).Add(new VirtualFile(name, VirtualFileType.Executable));
+    }
+
+    // 프로그램의 실행 파일을 찾는다(아직 해금되지 않았으면 null)
+    public VirtualFile FindProgram(string name)
+    {
+        VirtualFile file = GetProgramDirectory(name).GetChild(name);
+        return file?.Type == VirtualFileType.Executable ? file : null;
     }
 
     // README.txt에 화면 분할 안내를 넣는다
@@ -120,6 +133,12 @@ public class VirtualFileSystem
         }
 
         log.Content += "\n" + text;
+    }
+
+    // 프로그램이 있을 폴더를 고른다(설정은 게임 진행과 상관없으므로 루트)
+    private VirtualFile GetProgramDirectory(string name)
+    {
+        return name == ProgramNames.Option ? Root : Bin;
     }
 
     // logs/의 build.log를 찾는다(첫 빌드 전이면 null)

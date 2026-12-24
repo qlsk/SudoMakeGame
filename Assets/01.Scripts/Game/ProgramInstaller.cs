@@ -1,6 +1,6 @@
 ﻿using System;
 
-// 해금 조건을 채운 프로그램의 실행 파일을 bin/에 만들고, README.txt의 안내와 숨김 파일을 여는 클래스
+// 해금 조건을 채운 프로그램의 실행 파일을 만들고, README.txt의 안내와 숨김 파일을 여는 클래스
 public class ProgramInstaller
 {
     // 해금을 확인할 프로그램(해금 순서)
@@ -38,9 +38,9 @@ public class ProgramInstaller
         foreach (string name in Names)
         {
             // 이미 있는 파일은 조건을 다시 확인하지 않음
-            if (_fileSystem.Bin.GetChild(name) == null && _rules.IsProgramUnlocked(name))
+            if (_fileSystem.FindProgram(name) == null && _rules.IsProgramUnlocked(name))
             {
-                _fileSystem.Bin.Add(new VirtualFile(name, VirtualFileType.Executable));
+                _fileSystem.AddProgram(name);
                 ProgramInstalled?.Invoke(name);
             }
         }

@@ -23,7 +23,7 @@ public class OptionProgramTests
         CommandShell shell = new(state, () => new OptionProgram(_settings, _host));
         _session = new TerminalSession(shell, fileSystem);
         new ProgramInstaller(state, fileSystem).Update();
-        _session.Submit("./bin/option");
+        _session.Submit("./option");
     }
 
     [Test]
@@ -187,7 +187,7 @@ public class OptionProgramTests
         _session.Submit("1");
         _session.InterruptProgram();
         Assert.That(_settings.IsTypingSoundOn, Is.False);
-        _session.Submit("./bin/option");
+        _session.Submit("./option");
         Assert.That(GetLine("[1]"), Does.Contain("꺼짐"));
     }
 

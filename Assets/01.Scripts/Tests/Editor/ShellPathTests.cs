@@ -15,7 +15,7 @@ public class ShellPathTests
     [SetUp]
     public void SetUp()
     {
-        // README를 읽어 bin/에 option과 code가 있는 상태에서 시작
+        // README를 읽어 루트에 option, bin/에 code가 있는 상태에서 시작
         GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         state.MarkReadmeRead();
         _fileSystem = new VirtualFileSystem();
@@ -49,6 +49,7 @@ public class ShellPathTests
     [TestCase("./bin/c", "ode ")]
     [TestCase("~/bin/c", "ode ")]
     [TestCase("bin/c", "ode ")]
+    [TestCase("./o", "ption ")]
     [TestCase("./docs/R", "")]
     public void FirstWord_CompletesProgramPath(string text, string expected)
     {
@@ -72,6 +73,21 @@ public class ShellPathTests
         Assert.That(_session.CurrentProgram, Is.TypeOf<CodeProgram>());
     }
 
+    [TestCase("", "./option")]
+    [TestCase("cd docs", "~/option")]
+    [TestCase("cd bin", "~/option")]
+    public void OptionName_TellsRootPath(string move, string expected)
+    {
+        _session.Submit(move);
+        _session.Submit("option");
+        Assert.That(GetOutput(), Does.EndWith($"실행하세요: {expected}"));
+
+        // bin/에는 없음
+        _session.Submit("clear");
+        _session.Submit("~/bin/option");
+        Assert.That(GetOutput(), Does.Contain("No such file or directory"));
+    }
+
     [TestCase("debug")]
     [TestCase("nothing")]
     public void NameOnly_DoesNotRevealLockedProgram(string name)
@@ -83,15 +99,15 @@ public class ShellPathTests
     [Test]
     public void Logs_AppearAtFirstBuild()
     {
-        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs" }));
+        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs", "option" }));
         _fileSystem.AppendBuildLog(new[] { "make minigame" });
-        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs", "logs" }));
+        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs", "logs", "option" }));
         _session.Submit("cat logs/build.log");
         Assert.That(GetOutput(), Is.EqualTo("make minigame"));
 
         // 첫 빌드 전의 저장을 불러오면 폴더도 없음
         _fileSystem.RestoreBuildLog(null);
-        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs" }));
+        Assert.That(GetRootNames(), Is.EquivalentTo(new[] { "bin", "docs", "option" }));
     }
 
     private IEnumerable<string> GetRootNames()

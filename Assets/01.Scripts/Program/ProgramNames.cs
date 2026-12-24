@@ -1,4 +1,4 @@
-﻿// bin/에 생기는 게임 프로그램의 실행 파일 이름
+﻿// 게임 프로그램의 실행 파일 이름(option은 루트, 나머지는 bin/에 생김)
 public static class ProgramNames
 {
     public const string Option = "option";

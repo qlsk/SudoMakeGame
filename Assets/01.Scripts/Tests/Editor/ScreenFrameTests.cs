@@ -47,7 +47,7 @@ public class ScreenFrameTests
         [Values(145, 71, 34)] int columns)
     {
         _session.Columns = columns;
-        _session.Submit($"./bin/{program}");
+        _session.Submit(program == ProgramNames.Option ? "./option" : $"./bin/{program}");
         Assert.That(_session.IsProgramRunning, Is.True);
         AssertScreenFits(columns);
     }
