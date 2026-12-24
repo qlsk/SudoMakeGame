@@ -81,6 +81,9 @@ public class GameState
     // 고치면 코드를 받는 버그 목록
     public BugTracker Bugs { get; }
 
+    // 버그를 대신 고치는 자동 디버깅
+    private readonly AutoDebugger _autoDebugger;
+
     // 배포한 뒤 키를 칠 때마다 팬을 주는 방송
     public LiveStream LiveStream { get; }
 
@@ -151,6 +154,9 @@ public class GameState
     public double AutoKeysPerSecond => GetSkillEffect(SkillType.ArtificialIntelligence) * PairMultiplier;
     public double CodePerSecond => AutoKeysPerSecond * BaseCode;
 
+    // 자동 디버깅이 버그를 고치는 초당 키 수
+    public double AutoFixKeysPerSecond => GetSkillEffect(SkillType.AutoDebugging);
+
     // 버그 보상에 곱하는 QA 배율(1레벨은 debug만 열고 2레벨부터 늘어남)
     public double BugRewardMultiplier =>
         1d + Math.Max(0, GetSkillLevel(SkillType.QualityAssurance) - 1)
@@ -193,6 +199,7 @@ public class GameState
         _random = random ?? new Random();
         Bugs = new BugTracker(balance, _random);
         LiveStream = new LiveStream(this);
+        _autoDebugger = new AutoDebugger(this);
 
         // 암호는 따로 만들어 버그와 크리티컬의 무작위 순서를 바꾸지 않음
         Secret = AdminSecret.Create(balance, new Random());
@@ -401,7 +408,7 @@ public class GameState
         LiveStream.Type();
     }
 
-    // 흐른 시간만큼 자동 타이핑, 몰입 감소, 잠깐 붙는 배율, 방송, 진행 중인 빌드를 적용한다
+    // 흐른 시간만큼 자동 타이핑, 자동 디버깅, 몰입 감소, 잠깐 붙는 배율, 방송, 진행 중인 빌드를 적용한다
     public void Tick(double deltaTime)
     {
         if (deltaTime <= 0d)
@@ -415,6 +422,7 @@ public class GameState
             Add(ResourceType.Code, autoCode);
         }
 
+        _autoDebugger.Tick(deltaTime);
         DecayFlow(deltaTime);
         _refactoringSeconds = Math.Max(0d, _refactoringSeconds - deltaTime);
         FlowBurstSeconds = Math.Max(0d, FlowBurstSeconds - deltaTime);
@@ -472,6 +480,7 @@ public class GameState
         _refactoringSeconds = 0d;
         FlowBurstSeconds = 0d;
         LiveStream.Stop();
+        _autoDebugger.Reset();
 
         // 스킬을 되살림
         _skillLevels.Clear();

@@ -29,4 +29,5 @@ public enum SkillType
     LiveStream = 24, // 라이브 방송
     ContinuousIntegration = 25, // CI
     RegularExpression = 26, // 이정표 정규표현식(grep)
+    AutoDebugging = 27, // 자동 디버깅(버그 자동 수정)
 }

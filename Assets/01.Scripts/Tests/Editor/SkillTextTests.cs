@@ -16,6 +16,7 @@ public class SkillTextTests
     [TestCase(SkillType.HotReload, 0, "코드 크리티컬이 나면 빌드 시간 -0.0초 > -0.1초")]
     [TestCase(SkillType.QualityAssurance, 0, "debug 사용, 고치면 코드를 받는 버그 발생")]
     [TestCase(SkillType.QualityAssurance, 1, "버그 보상 ×1.00 > ×1.45")]
+    [TestCase(SkillType.AutoDebugging, 0, "버그를 대신 고치는 타수 0.0타/초 > 0.2타/초")]
     [TestCase(SkillType.LiveStream, 0, "배포하고 30초 동안 키마다 얻은 팬의 0% > 0.2%")]
     [TestCase(SkillType.FileSystem, 0, "ls -a 사용, 키당 코드 ×5")]
     public void Effect_ShowsNowAndNext(SkillType type, int level, string expected)

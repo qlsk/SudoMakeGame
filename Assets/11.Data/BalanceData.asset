@@ -250,6 +250,18 @@ MonoBehaviour:
     _costGrowth: 4.5
     _maxLevel: 5
     _effectPerLevel: 0.1
+  - _type: 27
+    _displayName: "\uC790\uB3D9 \uB514\uBC84\uAE45"
+    _hasPrerequisite: 1
+    _prerequisite: 17
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 200000
+    _costGrowth: 4.5
+    _maxLevel: 5
+    _effectPerLevel: 0.2
   - _type: 19
     _displayName: AI
     _hasPrerequisite: 1
