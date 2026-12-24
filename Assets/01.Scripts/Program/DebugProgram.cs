@@ -24,9 +24,13 @@ public class DebugProgram : IProgram, IFlowProgram
     private readonly BugFixer _fixer;
     private readonly DebugScreen _screen = new();
 
-    // 명령어와 결과가 쌓이는 줄과 화면에 그릴 줄
+    // 쌓인 명령어와 결과(버그 목록은 폭에 맞춰 다시 그리도록 줄 대신 버그를 담음)
+    private readonly List<(string Text, List<Bug> Bugs)> _log = new();
+
+    // 지금 폭에 맞춘 결과와 화면에 그릴 줄, 결과 하나를 줄로 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
     private readonly List<string> _screenLines = new();
+    private readonly List<string> _entryLines = new();
 
     private TerminalSession _session;
 
@@ -116,7 +120,7 @@ public class DebugProgram : IProgram, IFlowProgram
         }
 
         // 입력한 명령어를 남기고 실행(fix가 시작되면 수정 화면이 보임)
-        _lines.Add($"{Prompt} <noparse>{line}</noparse>");
+        AddLog($"{Prompt} <noparse>{line}</noparse>");
         Execute(tokens);
         if (_bug == null)
         {
@@ -187,21 +191,21 @@ public class DebugProgram : IProgram, IFlowProgram
 
         if (tokens[0] != FixCommand)
         {
-            _lines.Add($"알 수 없는 명령어입니다: <noparse>{string.Join(" ", tokens)}</noparse>");
+            AddLog($"알 수 없는 명령어입니다: <noparse>{string.Join(" ", tokens)}</noparse>");
             return;
         }
 
         // fix는 ID가 하나 필요(#을 붙여도 됨)
         if (tokens.Length != 2 || !int.TryParse(tokens[1].TrimStart('#'), out int id))
         {
-            _lines.Add($"<noparse>사용법: {FixCommand} <id></noparse>");
+            AddLog($"<noparse>사용법: {FixCommand} <id></noparse>");
             return;
         }
 
         Bug bug = _state.Bugs.Find(id);
         if (bug == null)
         {
-            _lines.Add($"#{id} 버그가 없습니다.");
+            AddLog($"#{id} 버그가 없습니다.");
         }
         else
         {
@@ -214,11 +218,12 @@ public class DebugProgram : IProgram, IFlowProgram
     {
         if (_state.Bugs.Items.Count == 0)
         {
-            _lines.Add("남은 버그가 없습니다.");
+            AddLog("남은 버그가 없습니다.");
             return;
         }
 
-        _screen.AddBugs(_lines, _state.Bugs.Items, _session.Columns);
+        // 나중에 고쳐도 출력했을 때의 목록이 남도록 복사함
+        AddLog(string.Empty, new List<Bug>(_state.Bugs.Items));
     }
 
     // 수정 화면으로 바꾸고 키를 받기 시작한다(다른 버그에 이어서 고치면 그 결과를 함께 받음)
@@ -235,7 +240,7 @@ public class DebugProgram : IProgram, IFlowProgram
     // 수정이 끝난 결과를 보이고, 이어서 고칠 버그가 있으면 시작하고 없으면 Enter를 기다린다
     private void FinishFix(string result)
     {
-        _lines.Add(result);
+        AddLog(result);
         Bug next = _fixer.FindNext();
         if (next != null)
         {
@@ -276,8 +281,35 @@ public class DebugProgram : IProgram, IFlowProgram
         ShowLines();
     }
 
+    // 명령어나 결과를 쌓고, 화면에 보일 수 없을 만큼 오래된 것은 지운다
+    private void AddLog(string text, List<Bug> bugs = null)
+    {
+        _log.Add((text, bugs));
+        if (_log.Count > MaxLines)
+        {
+            _log.RemoveAt(0);
+        }
+    }
+
     private void ShowLines()
     {
+        // 최근 결과부터 지금 폭에 맞춰 줄로 만들고, 제한을 채우면 멈춤
+        _lines.Clear();
+        for (int i = _log.Count - 1; i >= 0 && _lines.Count < MaxLines; i--)
+        {
+            _entryLines.Clear();
+            if (_log[i].Bugs == null)
+            {
+                _entryLines.Add(_log[i].Text);
+            }
+            else
+            {
+                _screen.AddBugs(_entryLines, _log[i].Bugs, _session.Columns);
+            }
+
+            _lines.InsertRange(0, _entryLines);
+        }
+
         // 제한을 넘은 오래된 줄은 지움
         if (_lines.Count > MaxLines)
         {

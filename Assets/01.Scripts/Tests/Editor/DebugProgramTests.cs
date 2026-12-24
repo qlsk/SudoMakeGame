@@ -255,6 +255,34 @@ public class DebugProgramTests
         }
     }
 
+    // 이미 출력한 목록도 pane 크기가 달라지면 새 폭에 맞춰야 함
+    [TestCase(145, 71)]
+    [TestCase(145, 34)]
+    [TestCase(34, 145)]
+    public void InfoBugs_RedrawsWhenPaneIsResized(int before, int after)
+    {
+        _session.Columns = before;
+        Open();
+        Bug bug = _state.Bugs.Create();
+        _state.Bugs.Create();
+        _session.Submit("info bugs");
+        string shown = GetScreen();
+        _state.Bugs.Remove(bug);
+
+        _session.Columns = after;
+        _session.Tick(0.1f);
+        foreach (string line in _session.ScreenLines)
+        {
+            AssertFits(Regex.Replace(line, "</?(color|noparse)[^>]*>", string.Empty), after);
+        }
+
+        // 고친 버그도 출력했을 때 그대로 남고, 원래 폭으로 돌리면 처음과 같음
+        Assert.That(GetScreen(), Does.Contain("버그 2개").And.Contain(bug.Location));
+        _session.Columns = before;
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Is.EqualTo(shown));
+    }
+
     // 칸 태그로 나눈 조각이 다음 칸이나 화면 끝을 넘지 않는지 확인한다
     private static void AssertFits(string line, int columns)
     {
