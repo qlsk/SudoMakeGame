@@ -114,8 +114,14 @@ public class GameState
     public double CodeCriticalDamage => _balance.BaseCriticalDamage + GetSkillEffect(SkillType.OpenSourceLibrary);
     public double CodeCriticalAverage => 1d + CodeCriticalChance * (CodeCriticalDamage - 1d);
 
+    // 몰입이 가득한지 여부(페어 프로그래밍의 조건)
+    public bool IsFlowFull => Flow >= _balance.MaxFlow;
+
+    // 몰입이 가득한 동안 AI의 타수에 붙는 페어 프로그래밍 배율
+    public double PairMultiplier => IsFlowFull ? 1d + GetSkillEffect(SkillType.PairProgramming) : 1d;
+
     // AI가 대신 치는 초당 키 수와 그것으로 얻는 초당 코드(몰입 배율과 크리티컬은 받지 않음)
-    public double AutoKeysPerSecond => GetSkillEffect(SkillType.ArtificialIntelligence);
+    public double AutoKeysPerSecond => GetSkillEffect(SkillType.ArtificialIntelligence) * PairMultiplier;
     public double CodePerSecond => AutoKeysPerSecond * BaseCode;
 
     // 버그 보상에 곱하는 QA 배율(1레벨은 debug만 열고 2레벨부터 늘어남)

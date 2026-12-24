@@ -197,6 +197,28 @@ public class GameStateTests
     }
 
     [Test]
+    public void PairProgramming_SpeedsUpAutoTypingAtFullFlow()
+    {
+        _state.RaiseSkill(SkillType.ArtificialIntelligence, 5);
+        _state.RaiseSkill(SkillType.PairProgramming, 5);
+        for (int i = 0; i < 99; i++)
+        {
+            _state.RecordKeystroke();
+        }
+
+        // 몰입 99까지는 그대로, 100이면 5타 × 2
+        AssertClose(_state.AutoKeysPerSecond, 5d);
+        _state.RecordKeystroke();
+        AssertClose(_state.AutoKeysPerSecond, 10d);
+        _state.Tick(1d);
+        AssertClose(_state.GetAmount(ResourceType.Code), 10d);
+
+        // 쉬어서 몰입이 줄면 원래대로 돌아옴
+        _state.Tick(3d);
+        AssertClose(_state.AutoKeysPerSecond, 5d);
+    }
+
+    [Test]
     public void PaneCapacity_GrowsWithTmuxUpToFour()
     {
         Assert.That(_state.PaneCapacity, Is.EqualTo(1));
