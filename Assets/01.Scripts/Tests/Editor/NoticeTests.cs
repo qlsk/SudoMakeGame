@@ -75,9 +75,11 @@ public class NoticeTests
     public void DebugNotice_TellsNewPane()
     {
         Assert.That(ProgramInstaller.GetNotice(ProgramNames.Stats), Is.EqualTo("stats 프로그램이 생겼습니다."));
-        Assert.That(
-            ProgramInstaller.GetNotice(ProgramNames.Debug),
-            Is.EqualTo("debug 프로그램이 생겼습니다. pane +1 (Ctrl + T)"));
+
+        // 가장 좁은 pane(34열)에도 한 줄로 들어가야 함
+        string notice = ProgramInstaller.GetNotice(ProgramNames.Debug);
+        Assert.That(notice, Is.EqualTo("debug 해금, pane +1 (Ctrl + T)"));
+        Assert.That(TerminalColumns.Measure(notice), Is.LessThanOrEqualTo(34));
     }
 
     [TestCase(SkillType.Tmux)]

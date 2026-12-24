@@ -32,11 +32,10 @@ public class ProgramInstaller
         _fileSystem = fileSystem;
     }
 
-    // 프로그램이 생겼다고 알리는 공지를 만든다(debug는 함께 늘어난 pane도 알려 줌)
+    // 프로그램이 생겼다고 알리는 공지를 만든다(debug는 함께 늘어난 pane도 좁은 pane에 들어가게 짧게 알려 줌)
     public static string GetNotice(string name)
     {
-        string notice = $"{name} 프로그램이 생겼습니다.";
-        return name == ProgramNames.Debug ? $"{notice} pane +1 (Ctrl + T)" : notice;
+        return name == ProgramNames.Debug ? $"{name} 해금, pane +1 (Ctrl + T)" : $"{name} 프로그램이 생겼습니다.";
     }
 
     // 새로 해금된 프로그램과 안내가 있으면 파일 시스템에 반영한다
