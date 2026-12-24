@@ -53,6 +53,7 @@ public class SkillShop
 
         _state.TrySpend(GetCost(skill));
         _state.AddSkillLevel(skill.Type);
+        _state.RaiseEffect(GameEffect.Purchase);
         return true;
     }
 }

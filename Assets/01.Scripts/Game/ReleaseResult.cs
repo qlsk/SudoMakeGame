@@ -40,5 +40,6 @@ public class ReleaseResult
         state.Add(ResourceType.Fans, Fans);
         state.LiveStream.Start(Fans);
         state.RecordRelease();
+        state.RaiseEffect(GameEffect.Release);
     }
 }

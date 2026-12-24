@@ -116,5 +116,12 @@ public class BuildJob
         _state.RemoveBuild(this);
         _state.Add(ResourceType.Package, Result.Packages);
         _state.RecordBuild();
+
+        // 크리티컬이 터졌으면 완료와 함께 알림
+        _state.RaiseEffect(GameEffect.BuildComplete);
+        if (Result.IsCritical)
+        {
+            _state.RaiseEffect(GameEffect.Critical);
+        }
     }
 }

@@ -25,6 +25,9 @@ public class GameState
     // 재화의 양이 바뀌었을 때 알림(화면을 매 프레임 비교하지 않고 바뀔 때만 다시 그림)
     public event Action<ResourceType> ResourceChanged;
 
+    // 크리티컬, 빌드 완료, 배포, 구매처럼 연출이 필요한 일이 생겼을 때 알림
+    public event Action<GameEffect> EffectOccurred;
+
     // 종류로 밸런스 수치를 찾는 표
     private readonly BalanceData _balance;
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
@@ -272,6 +275,12 @@ public class GameState
         CheckpointReached?.Invoke();
     }
 
+    // 연출이 필요한 일이 생겼다고 알린다
+    public void RaiseEffect(GameEffect effect)
+    {
+        EffectOccurred?.Invoke(effect);
+    }
+
     // README.txt를 읽었다고 기록한다
     public void MarkReadmeRead()
     {
@@ -349,6 +358,11 @@ public class GameState
         if (isCritical && HasSkill(SkillType.HotReload))
         {
             CurrentBuild?.Advance(GetSkillEffect(SkillType.HotReload));
+        }
+
+        if (isCritical)
+        {
+            RaiseEffect(GameEffect.Critical);
         }
 
         // 버그는 QA를 배운 뒤부터 생김
