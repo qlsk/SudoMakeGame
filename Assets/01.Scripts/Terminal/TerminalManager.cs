@@ -174,6 +174,31 @@ public class TerminalManager : MonoBehaviour
     }
 
     // 활성 pane에 입력 중인 단어를 자동 완성한다(Tab)
+
+        // 암호를 맞혀 엔딩이 시작되면 엔딩만 화면 전체에 보임
+        if (IsEndingPlaying())
+        {
+            CloseOtherPanes();
+        }
+    }
+
+    // 활성 pane에서 엔딩이 나오는 중인지 확인한다(엔딩 중에는 pane이 하나뿐임)
+    private bool IsEndingPlaying()
+    {
+        return _focusedPane != null && _focusedPane.Session.CurrentProgram is EndingProgram;
+    }
+
+    // 활성 pane만 남기고 모두 닫는다
+    private void CloseOtherPanes()
+    {
+        // 닫을 때마다 _panes가 바뀌므로 복사해서 돎
+        foreach (TerminalPane pane in _panes.ToArray())
+        {
+            if (pane != _focusedPane)
+            {
+                RemovePane(pane);
+            }
+        }
     private void AutoComplete()
     {
         _focusedPane.AutoComplete();
