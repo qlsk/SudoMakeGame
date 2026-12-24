@@ -60,7 +60,7 @@ public class SkillText
             SkillType.FileSystem => $"ls -a 사용, 키당 코드 {Multiplier(skill)}",
             SkillType.AutoCompletion => $"code에서 {balance.AutoCompletionKeys}타마다 보너스 키당 코드",
             SkillType.HotReload => "코드 크리티컬이 나면 빌드 시간",
-            SkillType.QualityAssurance => $"debug 사용, pane +{balance.QualityAssurancePanes}, "
+            SkillType.QualityAssurance => $"debug 사용, pane +{balance.QualityAssurancePanes} (하나만 획득 가능), "
                 + (level == 0 ? "고치면 코드를 받는 버그 발생" : "버그 보상"),
             SkillType.IssueTracker => "버그를 고치면 다음 버그의 fix 자동 실행",
             SkillType.Multitasking => "debug에서 고치던 버그를 code, build에서 친 키로도 수정",
