@@ -43,7 +43,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## UI
 
-- 터미널 화면은 `Assets/02.Prefabs/TerminalCanvas.prefab`이다. 자식 구성: `Window` 아래 `TitleBar`(`Icon`, `Title`, `WindowButtons`의 `Minimize`/`Maximize`/`Close`), `Body`(`Output`, `InputLine`의 `Prompt`/`Input`).
+- 터미널 화면은 `Assets/02.Prefabs/TerminalCanvas.prefab`이다. 자식 구성: `Window` 아래 `Body`(`Output`, `InputLine`의 `Prompt`/`Input`).
 - 탭 바는 두지 않는다. 동시 작업은 tmux식 화면 분할(pane)로 하며, `Body` 안에 pane을 최대 4개까지 띄운다. 빌드는 pane 수와 상관없이 한 번에 하나만 한다. 화면 분할 규칙은 `Docs/GDD.md` 2장, 빌드 규칙은 3.3장에 있다.
 - 이 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
 - uGUI와 TextMeshPro를 사용한다. 폰트는 `Assets/12.Fonts`의 `CascadiaMono SDF`이고, 한글은 대체 폰트로 등록된 `D2Coding SDF`가 맡는다. 기본 TMP 글꼴은 쓰지 않는다.
