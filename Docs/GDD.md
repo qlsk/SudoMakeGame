@@ -679,7 +679,7 @@ $ sudo make game
 - zip 비밀번호는 개발 용어 하나와 두 자리 숫자입니다 (예: `pixel42`).
 - `.bash_history`는 개발자가 기획 메모를 압축하고 지운 기록입니다. `export ZIP_PASS=pixel42` 다음 줄에서 `zip -e -P "$ZIP_PASS"`로 압축하므로 두 줄을 이어 보면 zip 비밀번호를 알 수 있습니다. 앞 조각은 `echo 'PASS[0:3] = "k7x"' > /tmp/admin_pass` 줄에 있습니다.
 - `.secret.zip`을 `cat`으로 읽으면 깨진 글자만 보입니다.
-- `design_note.txt`에는 스토리 메모, 가운데 조각, 마지막 조각이 `logs/build.log`의 `BUILD_ID` 줄에 있다는 안내가 있습니다. 명령어 자체(`grep`)는 알려 주지 않습니다.
+- `design_note.txt`에는 스토리 메모, 가운데 조각, 마지막 조각이 `logs/build.log`의 `BUILD_ID` 줄에 있다는 안내, 암호를 다 모으면 `sudo make game`을 실행하라는 안내가 있습니다. 찾는 명령어(`grep`)는 알려 주지 않습니다.
 - `BUILD_ID` 줄은 `build.log`가 처음 만들어질 때 맨 첫 줄에 들어갑니다. 이 줄이 없는 예전 저장을 불러오면 맨 앞에 넣습니다.
 - 꺼낸 `design_note.txt`는 루트에 생기고 계속 남습니다.
 
@@ -690,7 +690,7 @@ $ sudo make game
 | `grep <검색어> <파일...>` | `upgrade` 정규표현식 | 검색어가 들어간 줄을 출력하고 검색어를 빨간색으로 표시. 대소문자를 구분하는 단순 문자열 검색이며, 검색어를 감싼 따옴표 한 쌍은 벗김. 파일이 여럿이면 줄 앞에 파일 이름을 붙이고, 찾은 줄이 없으면 아무것도 출력하지 않음 |
 | `sudo make game` | 처음부터 | 아래 6.5의 암호 입력과 엔딩. `sudo`에는 `make game`만 쓸 수 있고, 다른 명령어나 `make` 대상은 실제 리눅스처럼 오류를 출력 |
 
-- 배우기 전의 `unzip`, `grep`은 없는 명령어(`command not found`)로 처리하고 `help`와 자동 완성에도 나오지 않습니다. `sudo make game`은 처음부터 `help`에 나옵니다.
+- 배우기 전의 `unzip`, `grep`은 없는 명령어(`command not found`)로 처리하고 `help`와 자동 완성에도 나오지 않습니다. `sudo make game`은 처음부터 쓸 수 있지만 `help`에는 나오지 않고 `design_note.txt`에서 알려 줍니다.
 - `unzip`과 `sudo`의 입력 화면은 셸 출력 아래에 이어서 보이고, 끝나면 입력한 비밀번호를 뺀 줄만 셸에 남습니다.
 
 ### 6.5 엔딩
@@ -889,6 +889,7 @@ ls bin 으로 자주 확인하세요.
 `help`를 입력하면 나오는 명령어, 단축키, 파일 색 안내입니다.
 
 - `unzip`과 `grep`은 배운 뒤에 `[기본 명령어]`에 나옵니다. 파일 색 안내의 압축파일에도 푸는 방법을 적지 않습니다.
+- `sudo make game`은 목록에 넣지 않습니다. `design_note.txt`에서 알려 줍니다.
 - `[화면 분할]` 부분은 `upgrade` tmux나 QA를 배운 뒤에만 표시됩니다.
 
 ```txt
@@ -898,7 +899,6 @@ ls                현재 폴더의 파일 목록
 cd <폴더>         폴더 이동 (.. 는 상위 폴더)
 cat <파일>        파일 내용 읽기
 clear             화면 지우기
-sudo make game    관리자 권한으로 최종 게임 빌드
 
 [입력]
 Tab               명령어, 파일 이름 자동 완성
