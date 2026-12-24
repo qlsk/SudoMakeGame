@@ -15,6 +15,10 @@ public class BootProgram : IProgram
     // 저장된 진행 없이 처음 시작할 때 셸에 보일 안내
     private const string TutorialText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
 
+    // 이어서 할 수 없는 예전 저장이 있을 때 셸에 보일 안내
+    private const string OutdatedText =
+        "게임이 크게 바뀌어 예전 저장은 이어서 할 수 없습니다. 이 PC에 따로 보관하고 새 게임으로 시작합니다.";
+
     // 메뉴 번호
     private const string FirstMenu = "1";
     private const string SecondMenu = "2";
@@ -48,6 +52,9 @@ public class BootProgram : IProgram
     // 기다리는 요청과 끝나면 할 일
     private Task _task;
     private Action _onTaskCompleted;
+
+    // 회색으로 칠한 첫 명령어 안내
+    private static string Tutorial => ScreenFrame.Colorize(TutorialText, CostText.DimColor);
 
     // 로그인을 유지하고 있는 계정이 있는지 여부(메뉴가 달라짐)
     private bool HasLogin => _account.Id != null;
@@ -232,7 +239,8 @@ public class BootProgram : IProgram
     {
         if (store.HasOutdatedSave)
         {
-            return "게임이 크게 바뀌어 예전 저장은 이어서 할 수 없습니다. 이 PC에 따로 보관하고 새 게임으로 시작합니다.";
+            // 새 게임이므로 첫 명령어도 아래 줄에 함께 알려 줌
+            return $"{OutdatedText}\n{Tutorial}";
         }
 
         if (store == _cloudStore && _cloudStore.HasDiscardedPending)
@@ -241,7 +249,7 @@ public class BootProgram : IProgram
         }
 
         // 저장된 진행이 없으면 처음 시작하는 것이므로 첫 명령어를 회색으로 알려 줌
-        return data == null ? ScreenFrame.Colorize(TutorialText, CostText.DimColor) : string.Empty;
+        return data == null ? Tutorial : string.Empty;
     }
 
     // 입력을 막고 요청이 끝나기를 기다린다

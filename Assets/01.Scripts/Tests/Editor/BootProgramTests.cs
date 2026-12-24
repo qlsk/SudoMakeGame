@@ -74,6 +74,16 @@ public class BootProgramTests
     }
 
     [Test]
+    public void OutdatedSave_ShowsNoticeAndTutorial()
+    {
+        // 예전 저장이 있어도 새 게임이므로 help 안내가 함께 나옴
+        _folder.Write("save.json", "{\"version\":1}");
+        Submit("3");
+        Assert.That(_readyData, Is.Null);
+        Assert.That(_readyNotice, Does.StartWith("게임이 크게 바뀌어").And.EndWith($"\n{Tutorial}"));
+    }
+
+    [Test]
     public void SignUpThenLogin_StartsNewGame()
     {
         Submit("2");
