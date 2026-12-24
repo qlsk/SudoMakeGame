@@ -33,7 +33,6 @@ public static class SecretText
             "======================",
             string.Empty,
             "- 플레이어는 터미널 하나로 게임을 만든다.",
-            "- 사실 그 게임이 바로 이 SudoMakeGame이다.",
             "- 관리자 암호는 세 조각으로 나눠 숨긴다.",
             string.Empty,
             $"관리자 암호 가운데: {secret.FormatPiece(1)}",
