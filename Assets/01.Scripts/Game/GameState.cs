@@ -43,6 +43,9 @@ public class GameState
     // 마지막 자동 완성 뒤로 code에서 친 키 수
     private int _autoCompletionKeys;
 
+    // 리팩터링 배율이 붙는 남은 시간(초)
+    private double _refactoringSeconds;
+
     // 계산에 쓰는 밸런스 수치
     public BalanceData Balance => _balance;
 
@@ -99,8 +102,12 @@ public class GameState
     public double FlowMultiplier =>
         1d + Flow / _balance.MaxFlow * (_balance.MaxFlowBonus + GetSkillEffect(SkillType.DeepWork));
 
+    // 버그를 고친 뒤 잠깐 붙는 리팩터링 배율
+    public double RefactoringMultiplier =>
+        _refactoringSeconds > 0d ? 1d + GetSkillEffect(SkillType.Refactoring) : 1d;
+
     // 키 1번에 얻는 코드(크리티컬은 뺀 값)
-    public double CodePerKey => BaseCode * FlowMultiplier;
+    public double CodePerKey => BaseCode * FlowMultiplier * RefactoringMultiplier;
 
     // 코드 크리티컬의 확률과 데미지, 확률까지 반영한 평균 배율
     public double CodeCriticalChance => GetSkillEffect(SkillType.Intuition);
@@ -312,6 +319,15 @@ public class GameState
         return new CodeGain(amount, isCritical, bonus);
     }
 
+    // 버그를 고쳐 리팩터링 시간을 처음부터 다시 센다
+    public void StartRefactoring()
+    {
+        if (HasSkill(SkillType.Refactoring))
+        {
+            _refactoringSeconds = _balance.RefactoringSeconds;
+        }
+    }
+
     // 키 1번을 기록하고 몰입을 채운다(code, build, debug가 함께 씀)
     public void RecordKeystroke()
     {
@@ -320,7 +336,7 @@ public class GameState
         Flow = Math.Min(_balance.MaxFlow, Flow + _balance.FlowPerKey);
     }
 
-    // 흐른 시간만큼 자동 타이핑, 몰입 감소, 진행 중인 빌드를 적용한다
+    // 흐른 시간만큼 자동 타이핑, 몰입 감소, 잠깐 붙는 배율, 진행 중인 빌드를 적용한다
     public void Tick(double deltaTime)
     {
         if (deltaTime <= 0d)
@@ -335,10 +351,11 @@ public class GameState
         }
 
         DecayFlow(deltaTime);
+        _refactoringSeconds = Math.Max(0d, _refactoringSeconds - deltaTime);
         CurrentBuild?.Advance(deltaTime);
     }
 
-    // 저장할 진행을 담아 돌려준다(몰입은 타이핑하는 동안만 유지되므로 저장하지 않음)
+    // 저장할 진행을 담아 돌려준다(몰입과 잠깐 붙는 배율은 타이핑하는 동안만 유지되므로 저장하지 않음)
     public SaveData Capture()
     {
         SaveData data = new()
@@ -378,6 +395,7 @@ public class GameState
         Flow = 0d;
         _idleSeconds = 0d;
         _autoCompletionKeys = 0;
+        _refactoringSeconds = 0d;
 
         // 스킬을 되살림
         _skillLevels.Clear();

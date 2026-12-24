@@ -32,6 +32,9 @@ public class BugFixer
             * _state.CodeCriticalAverage
             * _state.BugRewardMultiplier;
         _state.Add(ResourceType.Code, reward);
+
+        // 리팩터링은 이번 보상이 아니라 다음 키부터 붙음
+        _state.StartRefactoring();
         return true;
     }
 }

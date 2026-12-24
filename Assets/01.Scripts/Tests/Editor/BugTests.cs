@@ -104,6 +104,33 @@ public class BugTests
     }
 
     [Test]
+    public void Refactoring_RaisesCodeForTwentySecondsAfterFix()
+    {
+        // 처음 고친 버그의 보상에는 붙지 않고 그 뒤의 키부터 붙음(5레벨 1.5배)
+        _state.RaiseSkill(SkillType.Refactoring, 5);
+        AssertClose(FixMinor(), 20d * 1.005d);
+        AssertClose(_state.CodePerKey, 1.005d * 1.5d);
+
+        // 10초 뒤에 이어서 고치면 보상도 늘고 20초를 다시 셈(몰입은 0까지 줄었다가 1)
+        _state.Tick(10d);
+        AssertClose(_state.Flow, 0d);
+        _state.Tick(5d);
+        AssertClose(FixMinor(), 20d * 1.005d * 1.5d);
+        _state.Tick(19d);
+        AssertClose(_state.RefactoringMultiplier, 1.5d);
+        _state.Tick(1.1d);
+        AssertClose(_state.RefactoringMultiplier, 1d);
+    }
+
+    [Test]
+    public void Refactoring_NeedsSkill()
+    {
+        FixMinor();
+        AssertClose(_state.RefactoringMultiplier, 1d);
+        AssertClose(_state.CodePerKey, 1.005d);
+    }
+
+    [Test]
     public void Bugs_DoNotAffectBuildOrRelease()
     {
         _state.Add(ResourceType.Code, 30d);
@@ -112,6 +139,15 @@ public class BugTests
         _state.Tick(5d);
         Assert.That(job.Result.Packages, Is.EqualTo(1));
         Assert.That(_state.Bugs.Items.Count, Is.EqualTo(1));
+    }
+
+    // 키 1번만 남은 경미한 버그를 고치고 보상을 돌려준다
+    private double FixMinor()
+    {
+        Bug bug = CreateBug(BugSeverity.Minor);
+        bug.FixProgress = 9d;
+        Assert.That(new BugFixer(_state).Type(bug, out double reward), Is.True);
+        return reward;
     }
 
     // 원하는 심각도가 나올 때까지 버그를 만든다
