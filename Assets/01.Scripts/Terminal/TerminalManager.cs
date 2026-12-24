@@ -35,6 +35,9 @@ public class TerminalManager : MonoBehaviour
     // 해금된 프로그램을 파일 시스템에 넣는 설치 담당
     private ProgramInstaller _programInstaller;
 
+    // 저장 상태를 알려 주는 저장 담당(씬이 닫힐 때 먼저 없어져도 구독을 해제할 수 있게 보관)
+    private SaveManager _saveManager;
+
     // 부팅 화면이 떠 있는지 여부
     private bool _isBooting = true;
 
@@ -43,6 +46,7 @@ public class TerminalManager : MonoBehaviour
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
         _state = GameManager.Instance.State;
         _fileSystem = GameManager.Instance.FileSystem;
+        _saveManager = SaveManager.Instance;
         _shell = new CommandShell(_state, CreateOptionProgram, () => SaveManager.Instance.LoginId);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
@@ -68,6 +72,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerPressed += FocusClickedPane;
         _inputHandler.PointerScrolled += ScrollPointedPane;
         _programInstaller.ProgramInstalled += NotifyProgramInstalled;
+        _saveManager.SaveStatusChanged += BroadcastNotice;
     }
 
     private void OnDisable()
@@ -91,6 +96,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerPressed -= FocusClickedPane;
         _inputHandler.PointerScrolled -= ScrollPointedPane;
         _programInstaller.ProgramInstalled -= NotifyProgramInstalled;
+        _saveManager.SaveStatusChanged -= BroadcastNotice;
     }
 
     private void Start()

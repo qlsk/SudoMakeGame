@@ -71,6 +71,15 @@ public class NoticeTests
         Assert.That(installed, Is.EqualTo(new[] { ProgramNames.Code }));
     }
 
+    [Test]
+    public void SaveStatus_TellsFailureAndRecovery()
+    {
+        Assert.That(
+            SaveStatusText.Get(new ServerException(ServerError.SavedElsewhere)),
+            Is.EqualTo("다른 곳에서 로그인해 저장을 멈췄습니다."));
+        Assert.That(SaveStatusText.Get(null), Is.EqualTo("다시 저장되었습니다."));
+    }
+
     // 두 문서를 읽고 code를 실행한다
     private void StartCode()
     {

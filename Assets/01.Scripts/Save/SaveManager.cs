@@ -1,23 +1,20 @@
 ﻿using System;
 using System.Threading.Tasks;
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 부팅 화면에서 고른 곳에 진행을 자동으로 저장하고, 저장하지 못하면 제목 표시줄로 알리는 클래스
+// 부팅 화면에서 고른 곳에 진행을 자동으로 저장하고, 저장하지 못하면 이유를 알리는 클래스
 [DefaultExecutionOrder(-90)]
 public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
 {
     // 끄기 전에 마지막 저장을 기다리는 최대 시간(초)
     private const float MaxQuitSeconds = 5f;
 
-    private const string WarningColor = "#F85149";
+    // 저장하지 못했거나 다시 저장됐을 때 공지할 문구를 알림
+    public event Action<string> SaveStatusChanged;
 
     // 접속할 Supabase 프로젝트
     [SerializeField] private SupabaseSettings _settings;
-
-    // 저장 상태를 보일 제목 표시줄
-    [SerializeField] private TMP_Text _titleText;
 
     private Account _account;
     private LocalSaveStore _localStore;
@@ -30,8 +27,8 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 초기화를 골랐으면 지금 진행 대신 저장할 새 진행(고르지 않았으면 null)
     private SaveData _resetData;
 
-    // 알릴 것이 없을 때의 제목
-    private string _title;
+    // 마지막으로 알린 저장 상태(알린 적이 없으면 null)
+    private string _saveStatus;
 
     // 끄기 전의 마지막 저장(끄는 중이 아니면 null)과 기다린 시간, 꺼도 되는지 여부
     private Task _finishing;
@@ -59,7 +56,6 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         }
 
         // 저장 파일과 로그인 정보는 플레이어별 폴더에 둠
-        _title = _titleText.text;
         SaveFolder folder = new(Application.persistentDataPath);
         SupabaseClient client = new(_settings, new UnityHttpSender());
         _account = new Account(client, folder);
@@ -109,7 +105,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         base.OnDestroy();
         if (_saver != null)
         {
-            _saver.ErrorChanged -= ShowError;
+            _saver.ErrorChanged -= NotifySaveStatus;
         }
     }
 
@@ -126,15 +122,8 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         StartNotice = notice;
         _store = store;
         LoginId = IsLocal ? null : _account.Id;
-        if (LoginId != null)
-        {
-            // 제목도 프롬프트처럼 아이디로 바꿈
-            _title = $"{LoginId}@sudo: ~";
-            _titleText.text = _title;
-        }
-
         _saver = new AutoSaver(store, Capture);
-        _saver.ErrorChanged += ShowError;
+        _saver.ErrorChanged += NotifySaveStatus;
         GameManager.Instance.State.CheckpointReached += _saver.Request;
     }
 
@@ -223,11 +212,14 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         return _canQuit;
     }
 
-    // 저장하지 못한 이유를 제목 옆에 보이고, 다시 저장되면 지운다
-    private void ShowError()
+    // 저장하지 못한 이유나 다시 저장된 것을 알린다(다시 시도해도 문구가 같으면 반복하지 않음)
+    private void NotifySaveStatus()
     {
-        _titleText.text = _saver.Error == null
-            ? _title
-            : $"{_title}  <color={WarningColor}>{SaveStatusText.Get(_saver.Error)}</color>";
+        string status = SaveStatusText.Get(_saver.Error);
+        if (status != _saveStatus)
+        {
+            _saveStatus = status;
+            SaveStatusChanged?.Invoke(status);
+        }
     }
 }
