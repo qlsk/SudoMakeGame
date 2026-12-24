@@ -56,11 +56,22 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         }
 
         // 저장 파일과 로그인 정보는 플레이어별 폴더에 둠
-        SaveFolder folder = new(Application.persistentDataPath);
+        SaveFolder folder = new(GetSavePath());
         SupabaseClient client = new(_settings, new UnityHttpSender());
         _account = new Account(client, folder);
         _localStore = new LocalSaveStore(folder);
         _cloudStore = new CloudSaveStore(client, _account, folder);
+    }
+
+    // 저장 폴더의 경로를 정한다
+    private static string GetSavePath()
+    {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // 웹의 기본 폴더는 게임을 새로 올려 주소가 바뀌면 달라지므로 이름을 고정함
+        return "/idbfs/qlsk-sudomakegame";
+#else
+        return Application.persistentDataPath;
+#endif
     }
 
     private void OnEnable()
@@ -150,11 +161,17 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 저장한 뒤 게임을 끈다(에디터는 wantsToQuit을 부르지 않으므로 저장을 직접 시작)
     public void Quit()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // 웹에서는 끄면 화면이 멈춘 채 남으므로 저장하고 시작 메뉴로 돌아감
+        _ = ReturnToMenuAsync(false);
+        return;
+#else
         // 저장이 바로 끝나지 않으면 Update가 기다렸다가 끔
         if (OnWantsToQuit())
         {
             ExitGame();
         }
+#endif
     }
 
     // 저장을 마친 게임을 끈다(에디터에서는 Application.Quit이 무시되므로 플레이 모드를 끔)
