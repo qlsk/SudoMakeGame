@@ -7,8 +7,8 @@ public class OptionSettings
     public const int DefaultMusicVolume = 50;
     public const int MaxVolume = 100;
 
-    // 볼륨을 맞추는 단위(예: 74 → 70)
-    private const int VolumeStep = 10;
+    // 볼륨을 맞추고 한 번에 조절하는 단위(예: 74 → 70)
+    public const int VolumeStep = 10;
 
     // 설정이 바뀌었을 때 알림(저장과 다른 pane의 화면 갱신)
     public event Action Changed;

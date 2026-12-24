@@ -2,6 +2,7 @@
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
 // option이 타건음, 볼륨, 배경음악을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.7)
 public class OptionProgramTests
@@ -27,99 +28,146 @@ public class OptionProgramTests
     }
 
     [Test]
-    public void Start_ShowsDefaultsAndMenu()
+    public void Start_ShowsDefaultsAndSelectsFirst()
     {
         Assert.That(_session.IsProgramRunning, Is.True);
-        Assert.That(GetLine("[1]"), Does.Contain("타건음").And.Contain("켜짐"));
-        Assert.That(GetLine("[2]"), Does.Contain("볼륨").And.Contain("70"));
-        Assert.That(GetLine("[3]"), Does.Contain("배경음악").And.Contain("50"));
-        Assert.That(GetLine("[4]"), Does.Contain("시작 메뉴로"));
-        Assert.That(GetLine("[5]"), Does.Contain("게임 종료"));
-        Assert.That(GetLine("[6]"), Does.Contain("진행도 초기화"));
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Assert.That(GetLine("타건음"), Does.Contain("켜짐").And.Contain("> "));
+        Assert.That(GetLine("볼륨"), Does.Contain("70"));
+        Assert.That(GetLine("배경음악"), Does.Contain("50"));
+        Assert.That(GetScreen(), Does.Contain("시작 메뉴로").And.Contain("게임 종료").And.Contain("진행도 초기화"));
+        Assert.That(GetLine("화면 흔들림"), Does.Contain("켜짐"));
+        Assert.That(GetSelectedLine(), Does.Contain("타건음"));
+    }
+
+    [Test]
+    public void Arrows_MoveInOrderAndStopAtEnds()
+    {
+        _session.HandleKey(Key.UpArrow);
+        string[] names = { "타건음", "볼륨", "배경음악", "시작 메뉴로", "게임 종료", "진행도 초기화", "화면 흔들림" };
+        foreach (string name in names)
+        {
+            Assert.That(GetSelectedLine(), Does.Contain(name));
+            _session.HandleKey(Key.DownArrow);
+        }
+
+        Assert.That(GetSelectedLine(), Does.Contain("화면 흔들림"));
+
+        // 누르고 있을 때의 반복도 같은 항목을 옮김
+        _session.RepeatSelection(-1);
+        Assert.That(GetSelectedLine(), Does.Contain("진행도 초기화"));
     }
 
     [Test]
     public void TypingSound_TogglesEachTime()
     {
-        _session.Submit("1");
+        _session.HandleKey(Key.Enter);
         Assert.That(_settings.IsTypingSoundOn, Is.False);
-        Assert.That(GetLine("[1]"), Does.Contain("꺼짐"));
+        Assert.That(GetLine("타건음"), Does.Contain("꺼짐"));
 
-        _session.Submit("1");
+        _session.HandleKey(Key.Enter);
         Assert.That(_settings.IsTypingSoundOn, Is.True);
-        Assert.That(GetLine("[1]"), Does.Contain("켜짐"));
+        Assert.That(GetLine("타건음"), Does.Contain("켜짐"));
     }
 
     [Test]
     public void ScreenShake_TogglesEachTime()
     {
-        Assert.That(GetLine("[7]"), Does.Contain("화면 흔들림").And.Contain("켜짐"));
-        _session.Submit("7");
+        Select(OptionItem.ScreenShake);
+        _session.HandleKey(Key.Enter);
         Assert.That(_settings.IsScreenShakeOn, Is.False);
-        Assert.That(GetLine("[7]"), Does.Contain("꺼짐"));
-        _session.Submit("7");
+        Assert.That(GetLine("화면 흔들림"), Does.Contain("꺼짐"));
+        _session.HandleKey(Key.Enter);
         Assert.That(_settings.IsScreenShakeOn, Is.True);
     }
 
-    [TestCase("74", 70)]
-    [TestCase("100", 100)]
-    [TestCase("0", 0)]
-    [TestCase("150", 100)]
-    [TestCase("-5", 0)]
-    public void Volume_AsksValueAndRoundsToTens(string input, int expected)
+    [Test]
+    public void Volume_ChangesByTenWithLeftAndRight()
     {
-        _session.Submit("2");
-        _session.Submit(input);
+        Select(OptionItem.Volume);
+        _session.HandleKey(Key.RightArrow);
+        Assert.That(_settings.Volume, Is.EqualTo(80));
+        Assert.That(GetLine("볼륨"), Does.Contain("80"));
+        _session.HandleKey(Key.LeftArrow);
+        _session.HandleKey(Key.LeftArrow);
+        Assert.That(_settings.Volume, Is.EqualTo(60));
+        Assert.That(_settings.MusicVolume, Is.EqualTo(50));
+    }
+
+    [Test]
+    public void MusicVolume_ChangesOnlyMusic()
+    {
+        Select(OptionItem.MusicVolume);
+        _session.HandleKey(Key.LeftArrow);
+        Assert.That(_settings.MusicVolume, Is.EqualTo(40));
+        Assert.That(GetLine("배경음악"), Does.Contain("40"));
+        Assert.That(_settings.Volume, Is.EqualTo(70));
+    }
+
+    [TestCase(Key.LeftArrow, 0)]
+    [TestCase(Key.RightArrow, 100)]
+    public void Volume_StopsAtLimits(Key key, int expected)
+    {
+        Select(OptionItem.Volume);
+        for (int i = 0; i < 12; i++)
+        {
+            _session.HandleKey(key);
+        }
+
         Assert.That(_settings.Volume, Is.EqualTo(expected));
-        Assert.That(GetLine("[2]"), Does.Contain(expected.ToString()));
-
-        // 다시 메뉴 번호를 받음
-        _session.Submit("1");
-        Assert.That(_settings.IsTypingSoundOn, Is.False);
     }
 
-    [TestCase("38", 30)]
-    [TestCase("0", 0)]
-    [TestCase("150", 100)]
-    public void MusicVolume_ChangesOnlyMusic(string input, int expected)
+    [TestCase(74, 70)]
+    [TestCase(150, 100)]
+    [TestCase(-5, 0)]
+    public void SavedVolume_RoundsToTens(int saved, int expected)
     {
-        _session.Submit("3");
-        Assert.That(_session.LineInputPrompt, Does.Contain("배경음악"));
-        _session.Submit(input);
-        Assert.That(_settings.MusicVolume, Is.EqualTo(expected));
-        Assert.That(GetLine("[3]"), Does.Contain(expected.ToString()));
-        Assert.That(_settings.Volume, Is.EqualTo(OptionSettings.DefaultVolume));
-
-        // 이어서 볼륨을 바꿔도 배경음악은 그대로
-        _session.Submit("2");
-        _session.Submit("20");
-        Assert.That(_settings.Volume, Is.EqualTo(20));
-        Assert.That(_settings.MusicVolume, Is.EqualTo(expected));
-    }
-
-    [TestCase("")]
-    [TestCase("loud")]
-    public void MusicVolume_StaysWhenInputIsNotNumber(string input)
-    {
-        _session.Submit("3");
-        _session.Submit(input);
-        Assert.That(_settings.MusicVolume, Is.EqualTo(OptionSettings.DefaultMusicVolume));
+        OptionSettings settings = new(volume: saved, musicVolume: saved);
+        Assert.That(settings.Volume, Is.EqualTo(expected));
+        Assert.That(settings.MusicVolume, Is.EqualTo(expected));
     }
 
     [Test]
-    public void Volume_IgnoresTextThatIsNotNumber()
+    public void LeftAndRight_DoNothingOutsideVolume()
     {
-        _session.Submit("2");
-        _session.Submit("loud");
-        Assert.That(_settings.Volume, Is.EqualTo(OptionSettings.DefaultVolume));
-        Assert.That(GetScreen(), Does.Contain("0부터 100 사이의 숫자"));
+        foreach (OptionItem item in new[] { OptionItem.TypingSound, OptionItem.Quit, OptionItem.ScreenShake })
+        {
+            Select(item);
+            _session.HandleKey(Key.LeftArrow);
+            _session.HandleKey(Key.RightArrow);
+        }
+
+        Assert.That(_settings.IsTypingSoundOn, Is.True);
+        Assert.That(_settings.IsScreenShakeOn, Is.True);
+        Assert.That(_settings.Volume, Is.EqualTo(70));
+        Assert.That(_settings.MusicVolume, Is.EqualTo(50));
+        Assert.That(_host.QuitCount, Is.EqualTo(0));
     }
 
     [Test]
-    public void WrongNumber_ShowsRange()
+    public void Volume_EnterShowsHowToChange()
     {
-        _session.Submit("9");
-        Assert.That(GetScreen(), Does.Contain("1부터 7 사이의 번호"));
+        Select(OptionItem.Volume);
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain("← / → 로 조절"));
+        Assert.That(_settings.Volume, Is.EqualTo(70));
+
+        // 다른 항목으로 옮기면 안내를 지움
+        _session.HandleKey(Key.DownArrow);
+        Assert.That(GetScreen(), Does.Not.Contain("조절"));
+    }
+
+    [Test]
+    public void Status_ShowsKeysThatFit()
+    {
+        Assert.That(_session.StatusText, Does.Contain("↑ / ↓").And.Contain("← / →").And.Contain("Enter"));
+
+        // 좁으면 고른 항목에 쓰는 키만
+        _session.Columns = 34;
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Is.EqualTo("Enter 선택"));
+        _session.HandleKey(Key.DownArrow);
+        Assert.That(_session.StatusText, Is.EqualTo("← / → 음량"));
     }
 
     [Test]
@@ -127,21 +175,26 @@ public class OptionProgramTests
     {
         // 계정으로 시작했으면 로그아웃이라고 보임
         _host.IsLocal = false;
-        _session.Submit("1");
-        Assert.That(GetLine("[4]"), Does.Contain("로그아웃"));
+        Select(OptionItem.Logout);
+        Assert.That(GetSelectedLine(), Does.Contain("로그아웃"));
 
         // 고르면 저장 중임을 보이고 더 입력받지 않음
-        _session.Submit("4");
+        _session.HandleKey(Key.Enter);
         Assert.That(_host.LogoutCount, Is.EqualTo(1));
         Assert.That(GetScreen(), Does.Contain("저장하는 중"));
-        _session.Submit("5");
+        _session.RepeatSelection(1);
+        _session.HandleKey(Key.DownArrow);
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetSelectedLine(), Does.Contain("로그아웃"));
+        Assert.That(_host.LogoutCount, Is.EqualTo(1));
         Assert.That(_host.QuitCount, Is.EqualTo(0));
     }
 
     [Test]
     public void Quit_IsHandedToHost()
     {
-        _session.Submit("5");
+        Select(OptionItem.Quit);
+        _session.HandleKey(Key.Enter);
         Assert.That(_host.QuitCount, Is.EqualTo(1));
         Assert.That(_host.LogoutCount, Is.EqualTo(0));
     }
@@ -149,9 +202,10 @@ public class OptionProgramTests
     [Test]
     public void Reset_NeedsYesAfterShowingWhatIsLost()
     {
-        _session.Submit("6");
+        AskReset();
         Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다").And.Contain("재화, 스킬, 버그"));
         Assert.That(_session.LineInputPrompt, Does.Contain("yes/no"));
+        Assert.That(_session.StatusText, Is.EqualTo("option"));
         Assert.That(_host.ResetCount, Is.EqualTo(0));
 
         _session.Submit("yes");
@@ -159,8 +213,28 @@ public class OptionProgramTests
         Assert.That(GetScreen(), Does.Contain("초기화하는 중"));
 
         // 기다리는 동안에는 더 받지 않음
-        _session.Submit("5");
-        Assert.That(_host.QuitCount, Is.EqualTo(0));
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Assert.That(_host.ResetCount, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Reset_IsNotAnsweredByEnterThatChoseIt()
+    {
+        // 게임에서는 같은 Enter가 키 입력 다음에 입력줄 제출로도 들어옴
+        Select(OptionItem.Reset);
+        _session.HandleKey(Key.Enter);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        _session.Submit(string.Empty);
+        _session.Tick(0.1f);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다"));
+
+        // 묻는 동안 누르고 있던 방향키가 메뉴를 움직이지 않음
+        _session.RepeatSelection(-1);
+        _session.Submit("no");
+        Assert.That(GetSelectedLine(), Does.Contain("진행도 초기화"));
     }
 
     [TestCase("no")]
@@ -168,13 +242,15 @@ public class OptionProgramTests
     [TestCase("6")]
     public void Reset_IsCanceledByOtherAnswer(string answer)
     {
-        _session.Submit("6");
+        AskReset();
         _session.Submit(answer);
         Assert.That(_host.ResetCount, Is.EqualTo(0));
-        Assert.That(GetScreen(), Does.Contain("취소").And.Contain("[1]"));
+        Assert.That(GetScreen(), Does.Contain("취소").And.Contain("타건음"));
 
-        // 다시 메뉴 번호를 받음
-        _session.Submit("1");
+        // 다시 방향키로 고름
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Select(OptionItem.TypingSound);
+        _session.HandleKey(Key.Enter);
         Assert.That(_settings.IsTypingSoundOn, Is.False);
     }
 
@@ -182,7 +258,8 @@ public class OptionProgramTests
     public void Reset_IsRefusedWhenSavingStopped()
     {
         _host.CanReset = false;
-        _session.Submit("6");
+        AskReset();
+        Assert.That(GetScreen(), Does.Contain("초기화할 수 없습니다"));
         _session.Submit("yes");
         Assert.That(_host.ResetCount, Is.EqualTo(0));
     }
@@ -191,7 +268,7 @@ public class OptionProgramTests
     public void Reset_FitsQuarterPane()
     {
         _session.Columns = 34;
-        _session.Submit("6");
+        AskReset();
         foreach (string line in _session.ScreenLines)
         {
             // 한글은 한 글자가 2칸
@@ -224,11 +301,39 @@ public class OptionProgramTests
     public void Settings_StayAfterReopening()
     {
         // 나갔다가 다시 열어도 바꾼 설정이 그대로
-        _session.Submit("1");
+        _session.HandleKey(Key.Enter);
         _session.InterruptProgram();
         Assert.That(_settings.IsTypingSoundOn, Is.False);
         _session.Submit("./option");
-        Assert.That(GetLine("[1]"), Does.Contain("꺼짐"));
+        Assert.That(GetLine("타건음"), Does.Contain("꺼짐"));
+    }
+
+    // 맨 위로 올라간 뒤 항목까지 내려간다
+    private void Select(OptionItem item)
+    {
+        for (int i = 0; i <= (int)OptionItem.ScreenShake; i++)
+        {
+            _session.HandleKey(Key.UpArrow);
+        }
+
+        for (int i = 0; i < (int)item; i++)
+        {
+            _session.HandleKey(Key.DownArrow);
+        }
+    }
+
+    // 진행도 초기화를 고르고 다음 프레임까지 진행한다
+    private void AskReset()
+    {
+        Select(OptionItem.Reset);
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+    }
+
+    // 선택 표시가 있는 줄을 돌려준다
+    private string GetSelectedLine()
+    {
+        return _session.ScreenLines.Single(line => Regex.Replace(line, "<[^>]*>", string.Empty).Contains("> "));
     }
 
     private string GetScreen()
