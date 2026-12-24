@@ -43,7 +43,7 @@ public static class ReadmeText
         "",
     };
 
-    // 화면 분할 안내(터미널 지식을 배운 뒤에만 표시)
+    // 화면 분할 안내(tmux를 배운 뒤에만 표시)
     private static readonly string[] PaneLines =
     {
         "[화면 분할]",

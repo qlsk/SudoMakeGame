@@ -42,12 +42,6 @@ public static class BugCatalog
         new("audio.c", "buffer overflow in audio_mix"),
     };
 
-    // 오픈 소스 기여자가 보낸 코드의 파일
-    private static readonly string[] ContributedFiles =
-    {
-        "contrib/mods.c", "contrib/i18n.c", "contrib/maps.c", "contrib/skins.c", "contrib/fonts.c",
-    };
-
     // 모든 설명(화면 폭 확인용)
     public static IEnumerable<string> Descriptions
     {
@@ -63,23 +57,14 @@ public static class BugCatalog
         }
     }
 
-    // 심각도에 맞는 버그를 하나 만든다(기여자의 버그는 항상 contrib/에 생김)
-    public static Bug Create(int id, BugSeverityBalance severity, bool isContributed, double hiddenChance, Random random)
+    // 심각도에 맞는 버그를 하나 만든다(hiddenChance의 확률로 숨은 파일에 생김)
+    public static Bug Create(int id, BugSeverityBalance severity, double hiddenChance, Random random)
     {
         Sample[] samples = GetSamples(severity.Severity);
         Sample sample = samples[random.Next(samples.Length)];
 
         // 설명은 그대로 두고 파일만 바꿈
-        string file = sample.File;
-        if (isContributed)
-        {
-            file = ContributedFiles[random.Next(ContributedFiles.Length)];
-        }
-        else if (random.NextDouble() < hiddenChance)
-        {
-            file = HiddenFile;
-        }
-
+        string file = random.NextDouble() < hiddenChance ? HiddenFile : sample.File;
         return new Bug(id, severity, $"{file}:{random.Next(1, MaxLine + 1)}", sample.Description);
     }
 

@@ -42,7 +42,7 @@ public class SecretFilesTests
     public void ListAll_ShowsHiddenFilesWithClues()
     {
         // 누적 팬 400이면 점 파일이 보이고 앞 조각과 zip 비밀번호를 읽을 수 있음
-        _state.Add(ResourceType.Fans, 400d);
+        _state.RaiseSkill(SkillType.FileSystem);
         _installer.Update();
         _session.Submit("ls");
         Assert.That(GetOutput(), Is.EqualTo("bin/  docs/"));
@@ -57,7 +57,7 @@ public class SecretFilesTests
     [Test]
     public void ListAll_RejectsOtherOptions()
     {
-        _state.Add(ResourceType.Fans, 400d);
+        _state.RaiseSkill(SkillType.FileSystem);
         _installer.Update();
         _session.Submit("ls -la");
         Assert.That(GetOutput(), Is.EqualTo("ls: invalid option -- 'l'"));

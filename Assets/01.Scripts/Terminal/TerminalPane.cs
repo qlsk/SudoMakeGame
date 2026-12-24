@@ -31,7 +31,7 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private RectTransform _statusLine;
     [SerializeField] private TMP_Text _statusText;
 
-    // 상태 줄 오른쪽의 종료 안내(AI pane과 부팅 화면에는 숨김)
+    // 상태 줄 오른쪽의 종료 안내(부팅 화면에는 숨김)
     [SerializeField] private GameObject _exitHint;
 
     // 프로그램 실행 중 상태 줄 아랫줄에 잠시 보이는 공지
@@ -119,13 +119,6 @@ public class TerminalPane : MonoBehaviour
 
         // 현재 상태로 화면을 갱신하고 크기를 알림
         OnProgramChanged();
-    }
-
-    // 조작할 수 없는 관찰 전용 pane으로 바꾼다
-    public void SetReadOnly()
-    {
-        SetExitHintVisible(false);
-        SetFocused(false);
     }
 
     // 상태 줄 오른쪽의 종료 안내를 보이거나 숨긴다(중단할 수 없는 화면에서는 숨김)

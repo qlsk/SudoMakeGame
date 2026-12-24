@@ -141,6 +141,23 @@ public class CloudSaveTests
         Assert.That((int)_server.Rows[UserId]["data"]["version"], Is.EqualTo(SaveData.CurrentVersion + 1));
     }
 
+    [Test]
+    public void OutdatedServerData_IsKeptOnPcAndStartsNew()
+    {
+        // 이어서 할 수 없는 예전 저장은 이 PC에 남기고 처음부터 시작함
+        Save(Login(_firstPath, out _), 1);
+        _server.Rows[UserId]["data"] = JObject.Parse("{\"version\":1,\"amounts\":{\"KnowHow\":5.0}}");
+        CloudSaveStore store = Login(_firstPath, out SaveData data);
+        Assert.That(data, Is.Null);
+        Assert.That(store.HasOutdatedSave, Is.True);
+        string backup = Directory.GetFiles(_firstPath, "save-old-*").Single();
+        Assert.That(File.ReadAllText(backup), Does.Contain("KnowHow"));
+
+        Save(store, 3);
+        Login(_firstPath, out data);
+        Assert.That(data.BuildCount, Is.EqualTo(3));
+    }
+
     private CloudSaveStore Login(string path, out SaveData data)
     {
         Account account = CreateAccount(path);

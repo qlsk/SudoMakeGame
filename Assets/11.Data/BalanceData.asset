@@ -15,1667 +15,391 @@ MonoBehaviour:
   _resources:
   - _type: 0
     _displayName: "\uCF54\uB4DC"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 0
-    _unlockCondition: 3
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 500
-    _limitUpgrade: 11
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
   - _type: 1
     _displayName: "\uD328\uD0A4\uC9C0"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 0
-    _unlockCondition: 4
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 13
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 5
-    _displayName: "\uC544\uC774\uB514\uC5B4"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 12
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 4
-    _displayName: "\uC5D0\uC14B"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 5
-    _limitUpgrade: 14
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 5
-  - _type: 12
-    _displayName: "\uBAA8\uB4C8"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 20
-    _limitUpgrade: 38
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 15
-    _displayName: "\uB370\uC774\uD130"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 21
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 42
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 11
-    _displayName: "\uD3C9\uD310"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 4
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 39
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 50
-  - _type: 10
-    _displayName: "\uB178\uD558\uC6B0"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 4
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 13
-    _displayName: "\uC704\uC2DC\uB9AC\uC2A4\uD2B8"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 18
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 40
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 14
-    _displayName: "\uD14C\uC2A4\uD2B8 \uCF00\uC774\uC2A4"
-    _shortName: "\uD14C\uC2A4\uD2B8"
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 19
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 20
-    _limitUpgrade: 41
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 16
-    _displayName: "\uC5F0\uAD6C"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 43
-    _limitMultiplierPerLevel: 2
-    _limitBonusPerLevel: 0
-  - _type: 17
-    _displayName: "\uC5D4\uC9C4"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 24
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 5
-    _limitUpgrade: 44
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 5
   - _type: 2
     _displayName: "\uB3C8"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 0
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
   - _type: 3
     _displayName: "\uD32C"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 0
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 18
-    _displayName: "\uAE30\uC220 \uBD80\uCC44"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 0
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  - _type: 7
-    _displayName: "\uCF54\uB529\uB825"
-    _shortName: 
-    _decimals: 2
-    _statsSection: 1
-    _unlockCondition: 3
-    _unlockKnowledge: 0
-    _startAmount: 1
-    _minimumAfterSpending: 0.1
-    _hasLimit: 1
-    _baseLimit: 1.5
-    _limitUpgrade: 15
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0.25
-  - _type: 8
-    _displayName: "\uAE30\uD68D\uB825"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 1
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 20
-    _limitUpgrade: 16
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 20
-  - _type: 9
-    _displayName: "\uD64D\uBCF4\uB825"
-    _shortName: 
-    _decimals: 1
-    _statsSection: 1
-    _unlockCondition: 2
-    _unlockKnowledge: 9
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 50
-    _limitUpgrade: 17
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 50
-  - _type: 19
-    _displayName: "\uCE74\uD398\uC778"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 2
-    _unlockCondition: 2
-    _unlockKnowledge: 26
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 1
-    _baseLimit: 100
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
-  _productions:
-  - _upgrade: 0
-    _output: 8
-    _outputPerLevel: 0.005
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0.01
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 2
-    _output: 7
-    _outputPerLevel: 0.001
-    _outputScaling: 0
-    _drain: 0
-    _drainPerLevel: 0.1
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 19
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0.05
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 3
-    _output: 4
-    _outputPerLevel: 0.001
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0.01
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 5
-    _output: 0
-    _outputPerLevel: 0.5
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 6
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0.02
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 1
-    _output: 9
-    _outputPerLevel: 0.01
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 2
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 22
-    _output: 12
-    _outputPerLevel: 0.002
-    _outputScaling: 0
-    _drain: 0
-    _drainPerLevel: 0.2
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 23
-    _output: 14
-    _outputPerLevel: 0.002
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 3
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 24
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 1
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 25
-    _output: 2
-    _outputPerLevel: 0.02
-    _outputScaling: 1
-    _drain: 4
-    _drainPerLevel: 0.0002
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 1
-  - _upgrade: 26
-    _output: 13
-    _outputPerLevel: 0.0002
-    _outputScaling: 2
-    _drain: 2
-    _drainPerLevel: 2
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 28
-    _output: 18
-    _outputPerLevel: -0.001
-    _outputScaling: 0
-    _drain: 0
-    _drainPerLevel: 0.2
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 31
-    _output: 15
-    _outputPerLevel: 0.00002
-    _outputScaling: 1
-    _drain: 2
-    _drainPerLevel: 20
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 0
-  - _upgrade: 32
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 15
-    _drainPerLevel: 0.0005
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 1
-  - _upgrade: 33
-    _output: 16
-    _outputPerLevel: 0.002
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 200
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 1
-  - _upgrade: 34
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 20
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 36
-    _output: 17
-    _outputPerLevel: 0.0003
-    _outputScaling: 0
-    _drain: 12
-    _drainPerLevel: 0.001
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 1
-  - _upgrade: 37
-    _output: 2
-    _outputPerLevel: 20
-    _outputScaling: 3
-    _drain: 18
-    _drainPerLevel: -0.0005
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 8
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 20
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  - _upgrade: 20
-    _output: 19
-    _outputPerLevel: 0.05
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 0.015
-    _drainsOnlyWhileProducing: 1
-    _stopsWithoutDrain: 1
-  - _upgrade: 45
-    _output: 0
-    _outputPerLevel: 0
-    _outputScaling: 0
-    _drain: 2
-    _drainPerLevel: 1
-    _drainsOnlyWhileProducing: 0
-    _stopsWithoutDrain: 0
-  _knowledge:
+  _skills:
   - _type: 0
-    _displayName: "\uD130\uBBF8\uB110 \uC9C0\uC2DD"
-    _effectText: "pane {panes}\uAC1C"
-    _unlockText: 
-    _prerequisites: 
-    _costs:
-    - _type: 0
-      _amount: 50
-    - _type: 2
-      _amount: 10
-    _effect: 1
-  - _type: 1
-    _displayName: "\uCF54\uB529 \uB2A5\uB825"
-    _effectText: "\uD0A4\uB2F9 \uCF54\uB4DC \u00D7{value}"
-    _unlockText: 
-    _prerequisites: 
-    _costs:
-    - _type: 0
-      _amount: 150
-    - _type: 2
-      _amount: 50
-    _effect: 2
-  - _type: 2
-    _displayName: "\uAC8C\uC784 \uB514\uC790\uC778"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 
-    _costs:
-    - _type: 0
-      _amount: 300
-    _effect: 0
-  - _type: 3
-    _displayName: "\uC790\uB8CC\uAD6C\uC870"
-    _effectText: "\uBE4C\uB4DC \uD544\uC694 \uCF54\uB4DC -{reduction}"
-    _unlockText: 
-    _prerequisites: 
-    _costs:
-    - _type: 0
-      _amount: 800
-    - _type: 10
-      _amount: 5
-    _effect: 0.85
-  - _type: 4
-    _displayName: "\uC54C\uACE0\uB9AC\uC998"
-    _effectText: "\uD0A4\uB2F9 \uCF54\uB4DC \u00D7{value}"
-    _unlockText: 
-    _prerequisites: 03000000
-    _costs:
-    - _type: 0
-      _amount: 3000
-    - _type: 10
-      _amount: 16
-    - _type: 7
-      _amount: 0.3
-    _effect: 1.5
-  - _type: 5
-    _displayName: "\uB514\uC790\uC778\uD328\uD134"
-    _effectText: "\uC544\uC774\uB514\uC5B4\uC758 \uD488\uC9C8 \uD6A8\uACFC {value}\uBC30"
-    _unlockText: 
-    _prerequisites: 03000000
-    _costs:
-    - _type: 10
-      _amount: 12
-    - _type: 5
-      _amount: 30
-    - _type: 8
-      _amount: 8
-    _effect: 2
-  - _type: 6
-    _displayName: "\uCEF4\uD4E8\uD130 \uAD6C\uC870"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 03000000
-    _costs:
-    - _type: 2
-      _amount: 600
-    - _type: 10
-      _amount: 14
-    _effect: 0
-  - _type: 7
-    _displayName: "\uC6B4\uC601\uCCB4\uC81C"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 06000000
-    _costs:
-    - _type: 0
-      _amount: 200000
-    - _type: 2
-      _amount: 200000
-    - _type: 10
-      _amount: 130
-    _effect: 0
-  - _type: 8
-    _displayName: "\uB124\uD2B8\uC6CC\uD06C"
-    _effectText: "\uBC30\uD3EC \uD310\uB9E4\uC561 +{increase}"
-    _unlockText: 
-    _prerequisites: 07000000
-    _costs:
-    - _type: 10
-      _amount: 220
-    - _type: 15
-      _amount: 40
-    _effect: 1.3
-  - _type: 9
-    _displayName: "\uB9C8\uCF00\uD305"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 02000000
-    _costs:
-    - _type: 2
-      _amount: 2000
-    - _type: 10
-      _amount: 25
-    - _type: 11
-      _amount: 8
-    _effect: 0
-  - _type: 10
-    _displayName: "QA \uC9C0\uC2DD"
-    _effectText: 
-    _unlockText: "debug"
-    _prerequisites: 02000000
-    _costs:
-    - _type: 0
-      _amount: 10000
-    - _type: 10
-      _amount: 30
-    - _type: 11
-      _amount: 8
-    _effect: 0
-  - _type: 11
-    _displayName: "Git"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 05000000
-    _costs:
-    - _type: 0
-      _amount: 3500
-    - _type: 10
-      _amount: 22
-    - _type: 1
-      _amount: 15
-    _effect: 0
-  - _type: 12
-    _displayName: "\uBA38\uC2E0\uB7EC\uB2DD \uC9C0\uC2DD"
-    _effectText: 
-    _unlockText: "learn AI"
-    _prerequisites: 0300000004000000010000000700000015000000
-    _costs:
-    - _type: 0
-      _amount: 1500000
-    - _type: 10
-      _amount: 600
-    - _type: 15
-      _amount: 180
-    - _type: 16
-      _amount: 40
-    _effect: 0
-  - _type: 13
-    _displayName: "AI"
-    _effectText: 
-    _unlockText: "ai"
-    _prerequisites: 0c000000
-    _costs:
-    - _type: 10
-      _amount: 800
-    - _type: 15
-      _amount: 250
-    - _type: 16
-      _amount: 80
-    - _type: 17
-      _amount: 4
-    _effect: 0
-  - _type: 14
-    _displayName: "\uB525 \uC6CC\uD06C"
-    _effectText: "\uBAB0\uC785 \uBC84\uD504"
-    _unlockText: 
-    _prerequisites: 01000000
-    _costs:
-    - _type: 0
-      _amount: 400
-    - _type: 10
-      _amount: 3
-    _effect: 0
-  - _type: 26
-    _displayName: "\uCEE4\uD53C \uC9C0\uC2DD"
-    _effectText: "\uCE74\uD398\uC778 \uBC84\uD504"
-    _unlockText: 
-    _prerequisites: 01000000
-    _costs:
-    - _type: 0
-      _amount: 600
-    - _type: 10
-      _amount: 4
-    _effect: 0
-  - _type: 15
-    _displayName: "\uADF8\uB798\uD53D\uC2A4"
-    _effectText: "\uC5D0\uC14B\uC758 \uD488\uC9C8 \uD6A8\uACFC {value}\uBC30"
-    _unlockText: 
-    _prerequisites: 06000000
-    _costs:
-    - _type: 10
-      _amount: 18
-    - _type: 4
-      _amount: 4
-    _effect: 1.5
-  - _type: 16
-    _displayName: "\uB9AC\uD329\uD130\uB9C1"
-    _effectText: "\uD0A4\uB2F9 \uCF54\uB4DC \u00D7{value}, \uAE30\uC220 \uBD80\uCC44 \uC2DC\uC791"
-    _unlockText: 
-    _prerequisites: 05000000
-    _costs:
-    - _type: 0
-      _amount: 25000
-    - _type: 10
-      _amount: 50
-    - _type: 11
-      _amount: 15
-    _effect: 1.25
-  - _type: 17
-    _displayName: "\uCEE4\uBBA4\uB2C8\uD2F0 \uC6B4\uC601"
-    _effectText: "\uD32C \uD68D\uB4DD \u00D7{value}"
-    _unlockText: 
-    _prerequisites: 09000000
-    _costs:
-    - _type: 10
-      _amount: 90
-    - _type: 11
-      _amount: 40
-    - _type: 9
-      _amount: 20
-    _effect: 1.2
-  - _type: 18
-    _displayName: "\uC2A4\uD1A0\uC5B4 \uC785\uC810"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 09000000
-    _costs:
-    - _type: 2
-      _amount: 60000
-    - _type: 10
-      _amount: 150
-    - _type: 9
-      _amount: 30
-    _effect: 0
-  - _type: 25
-    _displayName: "\uC774\uC288 \uD2B8\uB798\uCEE4"
-    _effectText: 
-    _unlockText: "debug wontfix"
-    _prerequisites: 0a000000
-    _costs:
-    - _type: 10
-      _amount: 40
-    - _type: 11
-      _amount: 10
-    _effect: 0
-  - _type: 19
-    _displayName: "\uD14C\uC2A4\uD2B8 \uC8FC\uB3C4 \uAC1C\uBC1C"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 0a000000
-    _costs:
-    - _type: 10
-      _amount: 400
-    - _type: 12
-      _amount: 10
-    - _type: 11
-      _amount: 30
-    _effect: 0
-  - _type: 20
-    _displayName: "CI/CD"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 0b0000000a00000010000000
-    _costs:
-    - _type: 10
-      _amount: 800
-    - _type: 12
-      _amount: 18
-    - _type: 14
-      _amount: 15
-    _effect: 0
-  - _type: 21
-    _displayName: "\uB370\uC774\uD130\uBCA0\uC774\uC2A4"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 03000000
-    _costs:
-    - _type: 0
-      _amount: 50000
-    - _type: 10
-      _amount: 80
-    _effect: 0
-  - _type: 22
-    _displayName: "\uB370\uC774\uD130 \uBD84\uC11D"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 1500000009000000
-    _costs:
-    - _type: 10
-      _amount: 260
-    - _type: 15
-      _amount: 60
-    _effect: 0
-  - _type: 23
-    _displayName: "\uC5F0\uAD6C\uAC1C\uBC1C"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 04000000
-    _costs:
-    - _type: 2
-      _amount: 2000000
-    - _type: 10
-      _amount: 320
-    - _type: 15
-      _amount: 50
-    _effect: 0
-  - _type: 24
-    _displayName: "\uAC8C\uC784 \uC5D4\uC9C4"
-    _effectText: 
-    _unlockText: 
-    _prerequisites: 100000000f00000017000000
-    _costs:
-    - _type: 10
-      _amount: 450
-    - _type: 15
-      _amount: 90
-    - _type: 16
-      _amount: 20
-    _effect: 0
-  _upgrades:
-  - _type: 0
-    _displayName: "\uAE30\uD68D"
-    _section: 0
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 2
-      _amount: 40
-    - _type: 0
-      _amount: 30
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 1
-    _displayName: "\uD64D\uBCF4"
-    _section: 0
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 9
-    _costs:
-    - _type: 2
-      _amount: 5000
-    - _type: 11
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 2
-    _displayName: "\uCF54\uB529 \uC5F0\uC2B5"
-    _section: 0
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 0
-      _amount: 60
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 18
-    _displayName: "\uC0AC\uB0B4 \uC2A4\uD130\uB514"
-    _section: 0
-    _gainText: "\uBE4C\uB4DC \uB178\uD558\uC6B0 +{percent}"
-    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 10
-      _amount: 2
-    - _type: 5
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.2
-    _penaltyPerLevel: 0.05
-  - _type: 19
-    _displayName: "1\uC778 \uC791\uC5C5\uC2E4"
-    _section: 0
-    _gainText: "\uBAB0\uC785 \uCD5C\uB300 \uBC30\uC728 +{amount}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 14
-    _costs:
-    - _type: 2
-      _amount: 300
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.05
-    _penaltyPerLevel: 0
-  - _type: 3
-    _displayName: "\uC678\uC8FC"
-    _section: 1
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 60
-    - _type: 0
-      _amount: 50
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 5
-    _displayName: "\uC624\uD508 \uC18C\uC2A4 \uAE30\uC5EC\uC790"
-    _section: 1
-    _gainText: 
-    _penaltyText: "\uBC84\uADF8 +{perHour}"
-    _unlockCondition: 2
-    _unlockKnowledge: 11
-    _costs:
-    - _type: 0
-      _amount: 400
-    - _type: 5
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0.0005
-  - _type: 22
-    _displayName: "\uBAA8\uB4C8\uD654"
-    _section: 1
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 0
-      _amount: 5000
-    - _type: 11
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 31
-    _displayName: "\uB85C\uADF8 \uC218\uC9D1"
-    _section: 1
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 21
-    _costs:
-    - _type: 2
-      _amount: 200000
-    - _type: 0
-      _amount: 50000
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 23
-    _displayName: "\uD14C\uC2A4\uD2B8 \uC790\uB3D9\uD654"
-    _section: 1
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 19
-    _costs:
-    - _type: 2
-      _amount: 10000
-    - _type: 12
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 32
-    _displayName: "A/B \uD14C\uC2A4\uD2B8"
-    _section: 2
-    _gainText: "\uBC30\uD3EC \uD310\uB9E4\uC561 +{percent}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 22
-    _costs:
-    - _type: 0
-      _amount: 100000
-    - _type: 15
-      _amount: 30
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0
-  - _type: 24
-    _displayName: "\uCEE4\uBBA4\uB2C8\uD2F0 \uB9E4\uB2C8\uC800"
-    _section: 2
-    _gainText: "\uC624\uB974\uB294 \uD3C9\uD310 +{percent}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 17
-    _costs:
-    - _type: 2
-      _amount: 20000
-    - _type: 11
-      _amount: 15
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.2
-    _penaltyPerLevel: 0
-  - _type: 25
-    _displayName: "\uAD7F\uC988 \uC2A4\uD1A0\uC5B4"
-    _section: 2
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 17
-    _costs:
-    - _type: 11
-      _amount: 20
-    - _type: 9
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 26
-    _displayName: "\uD2B8\uB808\uC77C\uB7EC \uC81C\uC791"
-    _section: 2
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 18
-    _costs:
-    - _type: 2
-      _amount: 10000
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 27
-    _displayName: "\uC138\uC77C \uC774\uBCA4\uD2B8"
-    _section: 2
-    _gainText: "\uC704\uC2DC\uB9AC\uC2A4\uD2B8 \uC218\uC775 +{percent}"
-    _penaltyText: "\uBC30\uD3EC\uB9C8\uB2E4 \uD3C9\uD310 -{amount}"
-    _unlockCondition: 2
-    _unlockKnowledge: 18
-    _costs:
-    - _type: 13
-      _amount: 30
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.5
-    _penaltyPerLevel: 1
-  - _type: 33
-    _displayName: "\uC5F0\uAD6C\uC18C"
-    _section: 3
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _costs:
-    - _type: 2
-      _amount: 1000000
-    - _type: 15
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 34
-    _displayName: "\uD2B9\uD5C8"
-    _section: 3
-    _gainText: "\uBC30\uD3EC \uD310\uB9E4\uC561 +{percent}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _costs:
-    - _type: 16
-      _amount: 15
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0
-  - _type: 35
-    _displayName: "\uCEF4\uD30C\uC77C\uB7EC \uCD5C\uC801\uD654"
-    _section: 3
-    _gainText: "\uD544\uC694 \uCF54\uB4DC -{reduction}"
-    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _costs:
-    - _type: 0
-      _amount: 100000
-    - _type: 16
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.05
-    _penaltyPerLevel: 0.05
-  - _type: 36
-    _displayName: "\uC5D4\uC9C4 \uAC1C\uBC1C"
-    _section: 3
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 24
-    _costs:
-    - _type: 16
-      _amount: 10
-    - _type: 15
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 37
-    _displayName: "\uC5D4\uC9C4 \uB77C\uC774\uC120\uC2A4"
-    _section: 3
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 24
-    _costs:
-    - _type: 17
-      _amount: 1
-    - _type: 16
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 4
-    _displayName: "QA"
-    _section: 4
-    _gainText: "\uACBD\uBBF8 \uBC84\uADF8 -{perHour}"
-    _penaltyText: "\uBE4C\uB4DC \uC2DC\uAC04 +{percent}"
-    _unlockCondition: 2
-    _unlockKnowledge: 10
-    _costs:
-    - _type: 0
-      _amount: 7000
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.015
-    _penaltyPerLevel: 0.05
-  - _type: 28
-    _displayName: "\uCF54\uB4DC \uB9AC\uBDF0"
-    _section: 4
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 0
-      _amount: 7000
-    - _type: 12
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 29
-    _displayName: "\uD06C\uB7F0\uCE58 \uBAA8\uB4DC"
-    _section: 4
-    _gainText: "\uD0A4\uB2F9 \uCF54\uB4DC +{percent}"
-    _penaltyText: "\uD0C0\uC774\uD551 \uBD80\uCC44 +{percent}"
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 12
-      _amount: 5
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.25
-  - _type: 30
-    _displayName: "\uBE4C\uB4DC \uCE90\uC2DC"
-    _section: 4
-    _gainText: "\uBE4C\uB4DC \uC2DC\uAC04 -{reduction}"
-    _penaltyText: "\uBE4C\uB4DC\uB9C8\uB2E4 \uBD80\uCC44 +{amount}"
-    _unlockCondition: 2
-    _unlockKnowledge: 20
-    _costs:
-    - _type: 12
-      _amount: 10
-    - _type: 14
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.5
-  - _type: 45
-    _displayName: "\uB9B4\uB9AC\uC2A4 \uB178\uD2B8"
-    _section: 4
-    _gainText: "wontfix \uD32C \uAC10\uC18C -{reduction}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 25
-    _costs:
-    - _type: 0
-      _amount: 7000
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.2
-    _penaltyPerLevel: 0
-  - _type: 46
-    _displayName: "\uBC84\uADF8 \uBD84\uB958"
-    _section: 4
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 25
-    _costs:
-    - _type: 0
-      _amount: 10000
-    - _type: 11
-      _amount: 15
-    _costGrowth: 1.3
-    _maxLevel: 2
-    _effectPerLevel: 1
-    _penaltyPerLevel: 0
-  - _type: 6
-    _displayName: "CPU"
-    _section: 5
-    _gainText: "\uBE4C\uB4DC \uC2DC\uAC04 -{reduction}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 6
-    _costs:
-    - _type: 2
-      _amount: 400
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.15
-    _penaltyPerLevel: 0
-  - _type: 7
-    _displayName: "RAM"
-    _section: 5
-    _gainText: "pane +{amount}"
-    _penaltyText: "\uCE74\uD398\uC778 \uC18C\uBAA8 +{percent}"
-    _unlockCondition: 2
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 300
-    - _type: 1
-      _amount: 10
-    _costGrowth: 2
-    _maxLevel: 4
-    _effectPerLevel: 1
-    _penaltyPerLevel: 0.05
-  - _type: 8
-    _displayName: "GPU"
-    _section: 5
-    _gainText: "\uC5F0\uC0B0\uB825 +{amount}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 7
-    _costs:
-    - _type: 2
-      _amount: 500000
-    - _type: 15
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 10
-    _penaltyPerLevel: 0
-  - _type: 9
-    _displayName: "\uC778\uCCB4\uACF5\uD559 \uC758\uC790"
-    _section: 5
-    _gainText: "\uCE74\uD398\uC778 \uC18C\uBAA8 -{reduction}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 26
-    _costs:
-    - _type: 1
-      _amount: 10
-    - _type: 4
-      _amount: 1
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0
-  - _type: 20
-    _displayName: "\uC5D0\uC2A4\uD504\uB808\uC18C \uBA38\uC2E0"
-    _section: 5
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 26
-    _costs:
-    - _type: 2
-      _amount: 300
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 21
-    _displayName: "\uB178\uC774\uC988 \uCE94\uC2AC\uB9C1 \uD5E4\uB4DC\uD3F0"
-    _section: 5
-    _gainText: "\uBAB0\uC785 \uAC10\uC18C \uC18D\uB3C4 -{reduction}"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 14
-    _costs:
-    - _type: 5
-      _amount: 15
-    - _type: 1
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.2
-    _penaltyPerLevel: 0
-  - _type: 47
-    _displayName: "마우스"
-    _section: 5
-    _gainText: "클릭 pane 전환, 휠 스크롤"
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
+    _displayName: "\uAE30\uCD08 \uD504\uB85C\uADF8\uB798\uBC0D"
+    _hasPrerequisite: 0
+    _prerequisite: 0
+    _requiredLevel: 0
+    _requiredFans: 0
+    _cost:
+      _type: 0
       _amount: 100
-    - _type: 1
-      _amount: 3
+    _costGrowth: 2.4
+    _maxLevel: 10
+    _effectPerLevel: 2
+  - _type: 1
+    _displayName: "\uC2EC\uD654 \uD504\uB85C\uADF8\uB798\uBC0D"
+    _hasPrerequisite: 1
+    _prerequisite: 0
+    _requiredLevel: 3
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 2500
+    _costGrowth: 6.3
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 2
+    _displayName: "\uC9C1\uAC10"
+    _hasPrerequisite: 1
+    _prerequisite: 1
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 15000
+    _costGrowth: 9
+    _maxLevel: 5
+    _effectPerLevel: 0.1
+  - _type: 3
+    _displayName: "\uC624\uD508 \uC18C\uC2A4 \uB77C\uC774\uBE0C\uB7EC\uB9AC"
+    _hasPrerequisite: 1
+    _prerequisite: 2
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 200
+    _costGrowth: 4.8
+    _maxLevel: 5
+    _effectPerLevel: 1
+  - _type: 4
+    _displayName: "\uB525 \uC6CC\uD06C"
+    _hasPrerequisite: 1
+    _prerequisite: 0
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 1200
+    _costGrowth: 10
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 5
+    _displayName: "\uBE4C\uB4DC \uC2A4\uD06C\uB9BD\uD2B8"
+    _hasPrerequisite: 1
+    _prerequisite: 0
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 13
+    _costGrowth: 2.7
+    _maxLevel: 10
+    _effectPerLevel: 0.4
+  - _type: 6
+    _displayName: "\uBA40\uD2F0 \uD50C\uB7AB\uD3FC"
+    _hasPrerequisite: 1
+    _prerequisite: 5
+    _requiredLevel: 3
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 130
+    _costGrowth: 5.3
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 7
+    _displayName: "\uCEF4\uD30C\uC77C\uB7EC \uCD5C\uC801\uD654"
+    _hasPrerequisite: 1
+    _prerequisite: 6
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 500
+    _costGrowth: 5.3
+    _maxLevel: 5
+    _effectPerLevel: 0.06
+  - _type: 8
+    _displayName: "\uACE8\uB4DC \uB9C8\uC2A4\uD130"
+    _hasPrerequisite: 1
+    _prerequisite: 7
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 800
+    _costGrowth: 5.3
+    _maxLevel: 5
+    _effectPerLevel: 1
+  - _type: 9
+    _displayName: CPU
+    _hasPrerequisite: 1
+    _prerequisite: 5
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 7000
+    _costGrowth: 13
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 10
+    _displayName: "\uC2A4\uD1A0\uC5B4 \uC785\uC810"
+    _hasPrerequisite: 1
+    _prerequisite: 5
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 600
+    _costGrowth: 4.4
+    _maxLevel: 10
+    _effectPerLevel: 0.2
+  - _type: 11
+    _displayName: "\uB9C8\uCF00\uD305"
+    _hasPrerequisite: 1
+    _prerequisite: 10
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 3000
+    _costGrowth: 4
+    _maxLevel: 10
+    _effectPerLevel: 0.2
+  - _type: 12
+    _displayName: tmux
+    _hasPrerequisite: 1
+    _prerequisite: 0
+    _requiredLevel: 2
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 300
+    _costGrowth: 20
+    _maxLevel: 3
+    _effectPerLevel: 1
+  - _type: 13
+    _displayName: "\uB9C8\uC6B0\uC2A4"
+    _hasPrerequisite: 1
+    _prerequisite: 12
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 500
     _costGrowth: 1
     _maxLevel: 1
     _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 10
-    _displayName: "\uBAA8\uB378 \uACBD\uB7C9\uD654"
-    _section: 5
-    _gainText: "AI \uC720\uC9C0\uBE44 -{reduction}"
-    _penaltyText: "\uD560\uB8E8\uC2DC\uB124\uC774\uC158 +{percent}p"
-    _unlockCondition: 2
-    _unlockKnowledge: 13
-    _costs:
-    - _type: 15
-      _amount: 90
-    - _type: 17
-      _amount: 1
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0.1
-    _penaltyPerLevel: 0.01
-  - _type: 11
-    _displayName: "HDD"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 100
-    - _type: 1
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 12
-    _displayName: "\uD654\uC774\uD2B8\uBCF4\uB4DC"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 0
-      _amount: 200
-    - _type: 5
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 13
-    _displayName: "NAS"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 2
-      _amount: 150
-    - _type: 0
-      _amount: 100
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
   - _type: 14
-    _displayName: "\uD074\uB77C\uC6B0\uB4DC \uC2A4\uD1A0\uB9AC\uC9C0"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 0
-      _amount: 200
-    - _type: 5
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
+    _displayName: "\uD30C\uC77C \uC2DC\uC2A4\uD15C"
+    _hasPrerequisite: 1
+    _prerequisite: 0
+    _requiredLevel: 5
+    _requiredFans: 5000
+    _cost:
+      _type: 0
+      _amount: 30000
+    _costGrowth: 1
+    _maxLevel: 1
+    _effectPerLevel: 5
   - _type: 15
-    _displayName: "\uAE30\uACC4\uC2DD \uD0A4\uBCF4\uB4DC"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 0
-    _unlockKnowledge: 0
-    _costs:
-    - _type: 0
-      _amount: 150
-    - _type: 4
-      _amount: 2
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
+    _displayName: "\uC790\uB3D9 \uC644\uC131"
+    _hasPrerequisite: 1
+    _prerequisite: 14
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 30000
+    _costGrowth: 3
+    _maxLevel: 5
+    _effectPerLevel: 5
   - _type: 16
-    _displayName: "\uD68C\uC758\uC2E4 \uD655\uC7A5"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 2
-    _costs:
-    - _type: 5
-      _amount: 15
-    - _type: 1
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
+    _displayName: "\uD56B \uB9AC\uB85C\uB4DC"
+    _hasPrerequisite: 1
+    _prerequisite: 14
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 2000
+    _costGrowth: 3.5
+    _maxLevel: 5
+    _effectPerLevel: 0.1
   - _type: 17
-    _displayName: "\uAD11\uACE0 \uCC44\uB110"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 9
-    _costs:
-    - _type: 11
-      _amount: 15
-    - _type: 9
-      _amount: 5
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 38
-    _displayName: "\uC0AC\uC124 \uD328\uD0A4\uC9C0 \uC800\uC7A5\uC18C"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 16
-    _costs:
-    - _type: 0
-      _amount: 10000
-    - _type: 12
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 39
-    _displayName: "\uD32C \uD3EC\uB7FC"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 17
-    _costs:
-    - _type: 11
-      _amount: 40
-    - _type: 9
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 40
-    _displayName: "\uC0AC\uC804 \uC608\uC57D \uD398\uC774\uC9C0"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 18
-    _costs:
-    - _type: 13
-      _amount: 40
-    - _type: 11
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 41
-    _displayName: "\uD14C\uC2A4\uD2B8 \uC11C\uBC84"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 19
-    _costs:
-    - _type: 12
-      _amount: 10
-    - _type: 14
-      _amount: 10
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 42
-    _displayName: "\uB370\uC774\uD130 \uC6E8\uC5B4\uD558\uC6B0\uC2A4"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 21
-    _costs:
-    - _type: 0
+    _displayName: QA
+    _hasPrerequisite: 1
+    _prerequisite: 14
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 70000
+    _costGrowth: 6.8
+    _maxLevel: 5
+    _effectPerLevel: 0.45
+  - _type: 18
+    _displayName: "\uB9AC\uD329\uD130\uB9C1"
+    _hasPrerequisite: 1
+    _prerequisite: 17
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
       _amount: 100000
-    - _type: 15
-      _amount: 40
-    _costGrowth: 1.3
-    _maxLevel: 0
+    _costGrowth: 4.5
+    _maxLevel: 5
+    _effectPerLevel: 0.1
+  - _type: 19
+    _displayName: AI
+    _hasPrerequisite: 1
+    _prerequisite: 14
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 80000
+    _costGrowth: 10
+    _maxLevel: 5
+    _effectPerLevel: 1
+  - _type: 20
+    _displayName: "\uD398\uC5B4 \uD504\uB85C\uADF8\uB798\uBC0D"
+    _hasPrerequisite: 1
+    _prerequisite: 19
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 200000
+    _costGrowth: 5
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 21
+    _displayName: "\uC555\uCD95"
+    _hasPrerequisite: 1
+    _prerequisite: 14
+    _requiredLevel: 1
+    _requiredFans: 300000
+    _cost:
+      _type: 0
+      _amount: 2500000
+    _costGrowth: 1
+    _maxLevel: 1
+    _effectPerLevel: 8
+  - _type: 22
+    _displayName: "\uBAB0\uC785 \uD3ED\uBC1C"
+    _hasPrerequisite: 1
+    _prerequisite: 21
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 800000
+    _costGrowth: 1.8
+    _maxLevel: 5
+    _effectPerLevel: 2
+  - _type: 23
+    _displayName: "\uBB34\uC544\uC9C0\uACBD"
+    _hasPrerequisite: 1
+    _prerequisite: 22
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 800000
+    _costGrowth: 1.8
+    _maxLevel: 5
+    _effectPerLevel: 0.2
+  - _type: 24
+    _displayName: "\uB77C\uC774\uBE0C \uBC29\uC1A1"
+    _hasPrerequisite: 1
+    _prerequisite: 21
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 2
+      _amount: 10000000
+    _costGrowth: 2.5
+    _maxLevel: 5
+    _effectPerLevel: 0.002
+  - _type: 25
+    _displayName: CI
+    _hasPrerequisite: 1
+    _prerequisite: 21
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 1
+      _amount: 10000
+    _costGrowth: 1
+    _maxLevel: 1
     _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 43
-    _displayName: "\uC5F0\uAD6C\uB3D9"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 23
-    _costs:
-    - _type: 16
-      _amount: 25
-    - _type: 15
-      _amount: 30
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  - _type: 44
-    _displayName: "\uC5D4\uC9C4 \uC800\uC7A5\uC18C"
-    _section: 6
-    _gainText: 
-    _penaltyText: 
-    _unlockCondition: 2
-    _unlockKnowledge: 24
-    _costs:
-    - _type: 17
-      _amount: 3
-    - _type: 16
-      _amount: 20
-    _costGrowth: 1.3
-    _maxLevel: 0
-    _effectPerLevel: 0
-    _penaltyPerLevel: 0
-  _ideaPerPlanningPower: 0.001
-  _marketingPowerPerBonus: 100
-  _caffeinePerKey: 0.1
-  _caffeineMultiplier: 1.5
+  - _type: 26
+    _displayName: "\uC815\uADDC\uD45C\uD604\uC2DD"
+    _hasPrerequisite: 1
+    _prerequisite: 21
+    _requiredLevel: 1
+    _requiredFans: 20000000
+    _cost:
+      _type: 0
+      _amount: 150000000
+    _costGrowth: 1
+    _maxLevel: 1
+    _effectPerLevel: 10
+  _baseCodePerKey: 1
+  _baseCriticalDamage: 2
+  _autoCompletionKeys: 30
+  _flowBurstKeys: 100
+  _refactoringSeconds: 20
   _maxFlow: 100
   _flowPerKey: 1
   _flowIdleSeconds: 3
   _flowDecayPerSecond: 5
-  _maxFlowBonus: 0.2
-  _debtPerCodeLimit: 8
-  _agentDebtMultiplier: 2
-  _codeIncreasePerDebt: 0.01
+  _maxFlowBonus: 0.5
   _basePanes: 1
-  _maxPanes: 6
+  _maxPanes: 4
   _scales:
   - _scale: 0
     _requiredCode: 30
     _buildSeconds: 5
     _basePackages: 1
-    _knowHow: 0.2
-    _reputationPerQuality: 0.2
     _requiredFans: 0
-    _requiresQualityAssurance: 0
   - _scale: 1
     _requiredCode: 300
-    _buildSeconds: 60
+    _buildSeconds: 20
     _basePackages: 10
-    _knowHow: 5
-    _reputationPerQuality: 3
     _requiredFans: 15
-    _requiresQualityAssurance: 0
   - _scale: 2
-    _requiredCode: 20000
-    _buildSeconds: 7200
-    _basePackages: 120
-    _knowHow: 30
-    _reputationPerQuality: 15
-    _requiredFans: 400
-    _requiresQualityAssurance: 0
+    _requiredCode: 10000
+    _buildSeconds: 60
+    _basePackages: 100
+    _requiredFans: 2500
   - _scale: 3
     _requiredCode: 500000
-    _buildSeconds: 28800
-    _basePackages: 1200
-    _knowHow: 100
-    _reputationPerQuality: 50
-    _requiredFans: 50000
-    _requiresQualityAssurance: 1
-  _maxIdeasPerBuild: 10
-  _qualityPerIdea: 0.05
-  _maxAssetsPerBuild: 5
-  _qualityPerAsset: 0.1
-  _codeReductionPerAsset: 0.1
-  _maxModulesPerBuild: 10
-  _timeReductionPerModule: 0.04
-  _debtReductionPerModule: 2
-  _packageBonusPerEngine: 0.03
-  _minQuality: 0.2
+    _buildSeconds: 120
+    _basePackages: 600
+    _requiredFans: 100000
+  _buildSecondsPerKey: 0.25
+  _buildInputDelay: 1
   _moneyPerPackage: 15
   _fansPerPackage: 4
   _fanRevenueDivisor: 20
-  _reputationPerBonus: 100
+  _liveStreamSeconds: 30
   _bugSeverities:
   - _severity: 0
     _ratio: 0.7
-    _qualityPenalty: 0.01
-    _buildTimePenalty: 0
-    _packageMultiplier: 1
     _fixAmount: 10
-    _fixCodeKeys: 0
-    _fixRewards: []
-    _wontfixFanPenalty: 0.02
+    _rewardKeys: 20
   - _severity: 1
     _ratio: 0.25
-    _qualityPenalty: 0.03
-    _buildTimePenalty: 0.05
-    _packageMultiplier: 1
     _fixAmount: 30
-    _fixCodeKeys: 10
-    _fixRewards:
-    - _type: 10
-      _amount: 1
-    _wontfixFanPenalty: 0.05
+    _rewardKeys: 90
   - _severity: 2
     _ratio: 0.05
-    _qualityPenalty: 0
-    _buildTimePenalty: 0
-    _packageMultiplier: 0.5
     _fixAmount: 80
-    _fixCodeKeys: 0
-    _fixRewards:
-    - _type: 7
-      _amount: 0.05
-    - _type: 10
-      _amount: 3
-    _wontfixFanPenalty: 0.15
+    _rewardKeys: 320
   _bugChancePerKey: 0.02
   _maxBugs: 100
   _hiddenBugFileChance: 0.02
-  _wontfixIdeaReward: 1
-  _testCasesPerBug: 1
-  _testCasesPerHallucination: 5
-  _milestones:
-  - _type: 0
-    _requiredFans: 400
-    _effect: 5
-  - _type: 1
-    _requiredFans: 50000
-    _effect: 8
-  - _type: 2
-    _requiredFans: 20000000
-    _effect: 0.05
   _passwordMinLength: 8
   _passwordMaxLength: 12
-  _agentCosts:
-  - _type: 2
-    _amount: 2000000
-  - _type: 16
-    _amount: 10
-  _agentCostGrowth: 1.3
-  _agentUpkeep: 500
-  _baseComputePower: 10
-  _computePowerPerAgent: 10
-  _maxAgentSpeed: 2
-  _agentCodePerSecond: 20
-  _agentReleaseSeconds: 600
-  _agentFixPerSecond: 1
-  _hallucinationChance: 0.15
-  _hallucinationQualityMultiplier: 0.3

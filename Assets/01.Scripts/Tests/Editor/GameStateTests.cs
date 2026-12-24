@@ -1,7 +1,8 @@
-﻿using NUnit.Framework;
+﻿using System;
+using NUnit.Framework;
 using UnityEditor;
 
-// GameState의 계산이 GDD의 규칙과 예시 값에 맞는지 확인하는 테스트(실제 밸런스 에셋을 씀)
+// 재화, 스킬 효과, 몰입, 크리티컬, 자동 타이핑이 GDD 8.2의 공식과 맞는지 확인하는 테스트
 public class GameStateTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -12,294 +13,177 @@ public class GameStateTests
     [SetUp]
     public void SetUp()
     {
-        // 테스트마다 처음 상태에서 시작
-        _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
+        // 결과가 매번 같도록 난수를 고정
+        _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath), new Random(1));
     }
 
     [Test]
-    public void WriteCode_AtStart_GainsOneCodeOnly()
+    public void Spend_NeedsEnoughAndNeverGoesNegative()
     {
-        AssertClose(_state.CodePerKey, 1d);
-        AssertClose(_state.WriteCode(), 1d);
+        _state.Add(ResourceType.Money, 0.5d);
+        Assert.That(_state.TrySpend(new ResourceAmount(ResourceType.Money, 0.6d)), Is.False);
+        AssertClose(_state.GetAmount(ResourceType.Money), 0.5d);
 
-        // 리팩터링과 딥 워크를 배우기 전에는 기술 부채와 몰입이 쌓이지 않음
-        AssertAmount(ResourceType.TechnicalDebt, 0d);
-        AssertClose(_state.Flow, 0d);
+        // 소수 오차로 0.1이 남거나 모자라 보이지 않음
+        Assert.That(_state.TrySpend(new ResourceAmount(ResourceType.Money, 0.4d)), Is.True);
+        Assert.That(_state.TrySpend(new ResourceAmount(ResourceType.Money, 0.1d)), Is.True);
+        Assert.That(_state.GetAmount(ResourceType.Money), Is.GreaterThanOrEqualTo(0d));
+        Assert.Throws<ArgumentOutOfRangeException>(() => _state.Add(ResourceType.Money, -1d));
     }
 
     [Test]
-    public void WriteCode_AtLimit_DiscardsOverflow()
+    public void Code_HasNoLimitAndRefundIsNotCounted()
     {
-        _state.Add(ResourceType.Code, 500d);
+        _state.Add(ResourceType.Code, 1e12);
+        AssertClose(_state.GetAmount(ResourceType.Code), 1e12);
 
-        // 버려진 양은 현재 코드와 누적 코드에 들어가지 않음
-        AssertClose(_state.WriteCode(), 0d);
-        AssertAmount(ResourceType.Code, 500d);
-        AssertClose(_state.TotalCode, 500d);
+        // 돌려받은 코드는 새로 얻은 것이 아니므로 누적 코드에 더하지 않음
+        ResourceAmount cost = new(ResourceType.Code, 1000d);
+        _state.TrySpend(cost);
+        _state.Refund(cost);
+        AssertClose(_state.TotalCode, 1e12);
+        AssertClose(_state.GetAmount(ResourceType.Code), 1e12);
     }
 
     [Test]
-    public void WriteCode_WithKnowledge_MultipliesCodeAndAddsDebt()
+    public void ResourceChanged_FiresOnlyWhenAmountChanges()
     {
-        _state.AddKnowledge(KnowledgeType.CodingSkill);
-        _state.AddKnowledge(KnowledgeType.Algorithm);
-        _state.AddKnowledge(KnowledgeType.Refactoring);
-        AssertClose(_state.CodePerKey, 3.75d);
-
-        // 코드 한계치(500)만큼 얻을 때마다 기술 부채 8
-        _state.WriteCode();
-        AssertAmount(ResourceType.TechnicalDebt, 3.75d / 500d * 8d);
+        int changes = 0;
+        _state.ResourceChanged += _ => changes++;
+        _state.Add(ResourceType.Money, 0d);
+        Assert.That(changes, Is.EqualTo(0));
+        _state.Add(ResourceType.Money, 1d);
+        Assert.That(changes, Is.EqualTo(1));
     }
 
     [Test]
-    public void ProductionMultiplier_StacksMilestones()
+    public void BaseCode_MultipliesAmountRateAndMilestones()
     {
-        // 누적 팬이 기준에 닿는 순간부터 배율이 붙음
-        _state.Add(ResourceType.Fans, 399d);
-        AssertClose(_state.ProductionMultiplier, 1d);
-        _state.Add(ResourceType.Fans, 1d);
-        AssertClose(_state.ProductionMultiplier, 5d);
+        AssertClose(_state.BaseCode, 1d);
 
-        _state.Add(ResourceType.Fans, 49599d);
-        AssertClose(_state.ProductionMultiplier, 5d);
-        _state.Add(ResourceType.Fans, 1d);
-        AssertClose(_state.ProductionMultiplier, 40d);
+        // 기초 10, 심화 5: (1 + 20) × 2 = 42
+        _state.RaiseSkill(SkillType.BasicProgramming, 10);
+        AssertClose(_state.BaseCode, 21d);
+        _state.RaiseSkill(SkillType.AdvancedProgramming, 5);
+        AssertClose(_state.BaseCode, 42d);
+
+        // 이정표는 ×5, ×8, ×10을 모두 곱함
+        _state.RaiseSkill(SkillType.FileSystem);
+        AssertClose(_state.BaseCode, 210d);
+        _state.RaiseSkill(SkillType.Compression);
+        AssertClose(_state.BaseCode, 1680d);
+        _state.RaiseSkill(SkillType.RegularExpression);
+        AssertClose(_state.BaseCode, 16800d);
     }
 
     [Test]
-    public void Planning_DrainsMoneyOnlyUntilLimit()
+    public void Flow_FillsWithKeysAndDecaysAfterThreeSeconds()
     {
-        _state.Add(ResourceType.Money, 1000d);
-        AddLevels(UpgradeType.Planning, 3);
-
-        // 3레벨이면 시간당 54이므로 10분에 9
-        TickSeconds(600);
-        AssertAmount(ResourceType.PlanningPower, 9d);
-        AssertAmount(ResourceType.Money, 982d);
-
-        // 한계치 20을 채운 뒤에는 돈이 더 줄지 않음(총 40)
-        TickSeconds(6000);
-        AssertAmount(ResourceType.PlanningPower, 20d);
-        AssertAmount(ResourceType.Money, 960d);
-    }
-
-    [Test]
-    public void Outsourcing_ProducesAssetsPerHour()
-    {
-        _state.Add(ResourceType.Money, 1000d);
-        AddLevels(UpgradeType.Outsourcing, 1);
-
-        TickSeconds(3600);
-        AssertAmount(ResourceType.Asset, 3.6d);
-    }
-
-    [Test]
-    public void ResearchLab_StopsWithoutMoney()
-    {
-        AddLevels(UpgradeType.ResearchLab, 1);
-        _state.Tick(10d);
-        AssertAmount(ResourceType.Research, 0d);
-
-        // 연구 1에 돈 100,000
-        _state.Add(ResourceType.Money, 100000d);
-        TickSeconds(1000);
-        AssertAmount(ResourceType.Research, 1d);
-        AssertAmount(ResourceType.Money, 0d);
-    }
-
-    [Test]
-    public void OpenSource_UsesKnowledgeMultiplier()
-    {
-        _state.AddKnowledge(KnowledgeType.CodingSkill);
-        AddLevels(UpgradeType.OpenSource, 1);
-
-        _state.Tick(10d);
-        AssertAmount(ResourceType.Code, 10d);
-    }
-
-    [Test]
-    public void CodeReview_DrainsCodeOnlyWhileDebtRemains()
-    {
-        _state.Add(ResourceType.TechnicalDebt, 0.005d);
-        _state.Add(ResourceType.Code, 100d);
-        AddLevels(UpgradeType.CodeReview, 1);
-
-        // 부채 0.005를 갚는 5초 동안만 코드가 초당 0.2씩 줄어듦
-        TickSeconds(100);
-        AssertAmount(ResourceType.TechnicalDebt, 0d);
-        AssertAmount(ResourceType.Code, 99d);
-    }
-
-    [Test]
-    public void MerchandiseStore_StopsWithoutAssets()
-    {
-        _state.Add(ResourceType.Fans, 10000d);
-        AddLevels(UpgradeType.MerchandiseStore, 1);
-        _state.Tick(1d);
-        AssertAmount(ResourceType.Money, 0d);
-
-        // 초당 √10,000 × 0.02
-        _state.Add(ResourceType.Asset, 1d);
-        _state.Tick(1d);
-        AssertAmount(ResourceType.Money, 2d);
-    }
-
-    [Test]
-    public void EngineLicense_EarnsMoneyAndAddsDebt()
-    {
-        _state.Add(ResourceType.Engine, 2d);
-        AddLevels(UpgradeType.EngineLicense, 1);
-
-        _state.Tick(1d);
-        AssertAmount(ResourceType.Money, 40d);
-        AssertAmount(ResourceType.TechnicalDebt, 0.0005d);
-    }
-
-    [Test]
-    public void TrailerProduction_NeedsMarketingPower()
-    {
-        _state.Add(ResourceType.Money, 1000d);
-        AddLevels(UpgradeType.TrailerProduction, 1);
-
-        // 홍보력이 0이면 만들지도 않고 돈도 쓰지 않음
-        _state.Tick(1d);
-        AssertAmount(ResourceType.Wishlist, 0d);
-        AssertAmount(ResourceType.Money, 1000d);
-
-        // 홍보력 50이면 시간당 36
-        _state.Add(ResourceType.MarketingPower, 50d);
-        _state.Tick(1d);
-        AssertAmount(ResourceType.Wishlist, 36d / 3600d);
-    }
-
-    [Test]
-    public void Flow_FillsWhileTypingAndDecaysAfterThreeSeconds()
-    {
-        _state.AddKnowledge(KnowledgeType.DeepWork);
-        for (int i = 0; i < 150; i++)
+        // 처음부터 키마다 1씩 차고 100에서 멈춤
+        for (int i = 0; i < 120; i++)
         {
             _state.RecordKeystroke();
         }
 
         AssertClose(_state.Flow, 100d);
-        AssertClose(_state.FlowMultiplier, 1.2d);
+        AssertClose(_state.FlowMultiplier, 1.5d);
+        _state.RaiseSkill(SkillType.DeepWork, 5);
+        AssertClose(_state.FlowMultiplier, 2.5d);
 
-        // 3초까지는 그대로이고 그 뒤로 초당 5씩 줄어듦
+        // 3초까지는 그대로, 그 뒤로 초당 5씩 줄고 0에서 멈춤
         _state.Tick(3d);
         AssertClose(_state.Flow, 100d);
         _state.Tick(2d);
         AssertClose(_state.Flow, 90d);
+        _state.Tick(100d);
+        AssertClose(_state.Flow, 0d);
+        AssertClose(_state.FlowMultiplier, 1d);
+
+        // 다시 치면 쉰 시간을 처음부터 셈
+        _state.RecordKeystroke();
+        _state.Tick(2d);
+        AssertClose(_state.Flow, 1d);
     }
 
     [Test]
-    public void PrivateStudio_RaisesFlowMultiplier()
+    public void WriteCode_GainsCodeBeforeFillingFlow()
     {
-        _state.AddKnowledge(KnowledgeType.DeepWork);
-        AddLevels(UpgradeType.PrivateStudio, 1);
-        for (int i = 0; i < 100; i++)
+        // 첫 키는 몰입 0으로 계산하고, 두 번째 키부터 몰입 1이 반영됨
+        AssertClose(_state.WriteCode().Amount, 1d);
+        AssertClose(_state.WriteCode().Amount, 1.005d);
+        AssertClose(_state.GetAmount(ResourceType.Code), 2.005d);
+        AssertClose(_state.TotalCode, 2.005d);
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void CodeCritical_FollowsChanceAndDamage()
+    {
+        // 직감을 배우기 전에는 터지지 않음
+        Assert.That(CountCriticals(1000), Is.EqualTo(0));
+
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        AssertClose(_state.CodeCriticalChance, 0.5d);
+        AssertClose(_state.CodeCriticalDamage, 2d);
+        AssertClose(_state.CodeCriticalAverage, 1.5d);
+        _state.RaiseSkill(SkillType.OpenSourceLibrary, 5);
+        AssertClose(_state.CodeCriticalDamage, 7d);
+        AssertClose(_state.CodeCriticalAverage, 4d);
+        Assert.That(CountCriticals(2000), Is.InRange(900, 1100));
+    }
+
+    [Test]
+    public void AutoTyping_UsesBaseCodeWithoutFlowOrBugs()
+    {
+        // 배우기 전에는 저절로 쌓이지 않음
+        _state.Tick(10d);
+        AssertClose(_state.GetAmount(ResourceType.Code), 0d);
+
+        // AI 5레벨: 초당 5타 × 기본 코드 3. 몰입 배율은 받지 않음
+        _state.RaiseSkill(SkillType.QualityAssurance);
+        _state.RaiseSkill(SkillType.BasicProgramming);
+        _state.RaiseSkill(SkillType.ArtificialIntelligence, 5);
+        for (int i = 0; i < 50; i++)
         {
             _state.RecordKeystroke();
         }
 
-        AssertClose(_state.FlowMultiplier, 1.25d);
+        AssertClose(_state.CodePerSecond, 15d);
+        for (int i = 0; i < 100; i++)
+        {
+            _state.Tick(10d);
+        }
+
+        AssertClose(_state.GetAmount(ResourceType.Code), 15000d);
+        Assert.That(_state.Bugs.Items, Is.Empty);
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(50));
     }
 
     [Test]
-    public void EspressoMachine_FillsCaffeineUntilLimit()
-    {
-        _state.Add(ResourceType.Money, 1000d);
-        AddLevels(UpgradeType.EspressoMachine, 1);
-        TickSeconds(1000);
-        AssertAmount(ResourceType.Caffeine, 50d);
-        AssertAmount(ResourceType.Money, 985d);
-
-        // 최대 100을 채운 뒤에는 돈이 더 줄지 않음(총 30)
-        TickSeconds(5000);
-        AssertAmount(ResourceType.Caffeine, 100d);
-        AssertAmount(ResourceType.Money, 970d);
-    }
-
-    [Test]
-    public void EspressoMachine_StopsWithoutMoney()
-    {
-        AddLevels(UpgradeType.EspressoMachine, 1);
-        TickSeconds(100);
-        AssertAmount(ResourceType.Caffeine, 0d);
-    }
-
-    [Test]
-    public void Caffeine_BoostsCodeUntilUsedUp()
-    {
-        AssertClose(_state.CodePerKey, 1d);
-
-        // 키 1번에 0.1씩 줄고, 다 쓰면 원래 속도로 돌아감
-        _state.Add(ResourceType.Caffeine, 0.1d);
-        AssertClose(_state.WriteCode(), 1.5d);
-        AssertAmount(ResourceType.Caffeine, 0d);
-        AssertClose(_state.WriteCode(), 1d);
-    }
-
-    [TestCase(ResourceType.Code, UpgradeType.Hdd, 11, 1024000d)]
-    [TestCase(ResourceType.PlayData, UpgradeType.DataWarehouse, 2, 400d)]
-    [TestCase(ResourceType.Reputation, UpgradeType.FanForum, 1, 150d)]
-    public void GetLimit_GrowsWithUpgradeLevel(ResourceType resource, UpgradeType upgrade, int level, double expected)
-    {
-        AddLevels(upgrade, level);
-        AssertClose(_state.GetLimit(resource), expected);
-    }
-
-    [Test]
-    public void LimitReached_FiresOnceAndIgnoresDebt()
-    {
-        int warnings = 0;
-        _state.LimitReached += _ => warnings++;
-
-        // 기술 부채는 최대 50에서 멈추지만 경고하지 않음
-        _state.Add(ResourceType.TechnicalDebt, 60d);
-        AssertAmount(ResourceType.TechnicalDebt, 50d);
-        Assert.That(warnings, Is.EqualTo(0));
-
-        // 한계에 닿은 채 더 얻어도 경고는 한 번
-        _state.Add(ResourceType.Module, 30d);
-        _state.Add(ResourceType.Module, 30d);
-        Assert.That(warnings, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void PaneCapacity_GrowsFromOneToSix()
+    public void PaneCapacity_GrowsWithTmuxUpToFour()
     {
         Assert.That(_state.PaneCapacity, Is.EqualTo(1));
-        _state.AddKnowledge(KnowledgeType.Terminal);
+        _state.RaiseSkill(SkillType.Tmux);
         Assert.That(_state.PaneCapacity, Is.EqualTo(2));
-        AddLevels(UpgradeType.Ram, 4);
-        Assert.That(_state.PaneCapacity, Is.EqualTo(6));
+        _state.RaiseSkill(SkillType.Tmux, 3);
+        Assert.That(_state.PaneCapacity, Is.EqualTo(4));
     }
 
-    // 업그레이드 레벨을 여러 번 올린다
-    private void AddLevels(UpgradeType type, int count)
+    // code에서 친 키 중 크리티컬이 터진 수를 세고, 얻은 코드가 데미지만큼인지 확인한다
+    private int CountCriticals(int keys)
     {
-        for (int i = 0; i < count; i++)
+        int count = 0;
+        for (int i = 0; i < keys; i++)
         {
-            _state.AddUpgradeLevel(type);
+            double normal = _state.CodePerKey;
+            CodeGain gain = _state.WriteCode();
+            AssertClose(gain.Amount, gain.IsCritical ? normal * _state.CodeCriticalDamage : normal);
+            count += gain.IsCritical ? 1 : 0;
         }
+
+        return count;
     }
 
-    // 1초 단위로 시간을 흐르게 한다
-    private void TickSeconds(int seconds)
-    {
-        for (int i = 0; i < seconds; i++)
-        {
-            _state.Tick(1d);
-        }
-    }
-
-    // 재화의 현재 양이 소수 오차 안에서 같은지 확인한다
-    private void AssertAmount(ResourceType type, double expected)
-    {
-        AssertClose(_state.GetAmount(type), expected);
-    }
-
-    // 두 값이 소수 오차 안에서 같은지 확인한다
     private static void AssertClose(double actual, double expected)
     {
         Assert.That(actual, Is.EqualTo(expected).Within(Tolerance));

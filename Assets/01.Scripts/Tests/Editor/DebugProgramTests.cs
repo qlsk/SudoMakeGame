@@ -17,9 +17,9 @@ public class DebugProgramTests
     [SetUp]
     public void SetUp()
     {
-        // QA 지식을 배워 debug가 열린 상태에서 시작
+        // QA를 배워 debug가 열린 상태에서 시작
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath), new Random(1));
-        _state.AddKnowledge(KnowledgeType.QualityAssurance);
+        _state.RaiseSkill(SkillType.QualityAssurance);
         VirtualFileSystem fileSystem = new();
         new ProgramInstaller(_state, fileSystem).Update();
         _session = new TerminalSession(new CommandShell(_state), fileSystem) { Columns = 145 };
@@ -32,7 +32,7 @@ public class DebugProgramTests
         _session.Submit("info bugs");
         Assert.That(GetScreen(), Does.Contain("남은 버그가 없습니다"));
 
-        Bug bug = _state.Bugs.Create(false);
+        Bug bug = _state.Bugs.Create();
         _session.Submit("info bugs");
         string screen = GetScreen();
         Assert.That(screen, Does.Contain($"#{bug.Id}").And.Contain(bug.Location).And.Contain(bug.Description));
@@ -50,7 +50,7 @@ public class DebugProgramTests
 
         PressKeys(15);
         Assert.That(bug.State, Is.EqualTo(BugState.Fixed));
-        Assert.That(GetScreen(), Does.Contain("수정 완료").And.Contain("코드 +10").And.Contain("노하우 +1"));
+        Assert.That(GetScreen(), Does.Contain("수정 완료  코드 +103.5"));
 
         // 계속 누르던 글자 키로는 돌아가지 않음
         PressKeys(3);
@@ -76,43 +76,26 @@ public class DebugProgramTests
     }
 
     [Test]
-    public void Fix_StopsWhenBugIsShipped()
+    public void Fix_StopsWhenBugIsFixedElsewhere()
     {
         Bug bug = CreateBug(BugSeverity.Normal);
         Open();
         _session.Submit($"fix {bug.Id}");
         PressKeys(29);
-        _state.Bugs.Ship(new[] { bug });
+        _state.Bugs.Remove(bug);
 
         // 알아채기 전에 눌러도 보상은 없음
         PressKeys(1);
-        Assert.That(GetScreen(), Does.Contain("이미 출시됨"));
-        Assert.That(_state.GetAmount(ResourceType.KnowHow), Is.EqualTo(0d));
+        Assert.That(GetScreen(), Does.Contain("이미 고쳐짐"));
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(0d));
         _session.HandleKey(Key.Enter);
         Assert.That(_session.IsLineInputEnabled, Is.True);
-    }
-
-    [Test]
-    public void Wontfix_ExplainsWhatIsMissing()
-    {
-        Bug minor = CreateBug(BugSeverity.Minor);
-        Bug normal = CreateBug(BugSeverity.Normal);
-        Open();
-        Assert.That(GetScreen(), Does.Not.Contain("wontfix"));
-        _session.Submit($"wontfix {minor.Id}");
-        Assert.That(GetScreen(), Does.Contain("이슈 트래커 필요"));
-
-        _state.AddKnowledge(KnowledgeType.IssueTracker);
-        _session.Submit($"wontfix {normal.Id}");
-        Assert.That(GetScreen(), Does.Contain("버그 분류 필요"));
-        _session.Submit($"wontfix {minor.Id}");
-        Assert.That(GetScreen(), Does.Contain("아이디어 +1  다음 배포 팬 -2%"));
-        Assert.That(_state.Bugs.Items, Is.EqualTo(new[] { normal }));
     }
 
     [TestCase("fix", "사용법: fix <id>")]
     [TestCase("fix abc", "사용법: fix <id>")]
     [TestCase("fix 99", "#99 버그가 없습니다")]
+    [TestCase("wontfix 1", "알 수 없는 명령어입니다: wontfix 1")]
     [TestCase("run", "알 수 없는 명령어입니다: run")]
     public void InvalidCommand_ShowsGuide(string line, string expected)
     {
@@ -130,11 +113,13 @@ public class DebugProgramTests
     {
         _session.Columns = columns;
         Open();
+        BugListSaveData bugs = new();
         foreach (string description in BugCatalog.Descriptions)
         {
-            Bug bug = new(9999, _state.Balance.BugSeverities[0], "contrib/fonts.c:999", description);
-            _state.Bugs.Return(new[] { bug });
+            bugs.Items.Add(new BugSaveData { Id = 9999, Location = "sudomakegame.c:999", Description = description });
         }
+
+        _state.Bugs.Restore(bugs);
 
         _session.Submit("info bugs");
         foreach (string line in _session.ScreenLines)
@@ -165,13 +150,13 @@ public class DebugProgramTests
     {
         while (true)
         {
-            Bug bug = _state.Bugs.Create(false);
+            Bug bug = _state.Bugs.Create();
             if (bug.Severity == severity)
             {
                 return bug;
             }
 
-            _state.Bugs.Remove(bug, BugState.Fixed);
+            _state.Bugs.Remove(bug);
         }
     }
 

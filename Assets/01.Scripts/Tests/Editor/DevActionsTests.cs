@@ -21,30 +21,23 @@ public class DevActionsTests
     }
 
     [Test]
-    public void SetAmount_StaysBetweenMinimumAndLimit()
+    public void SetAmount_SetsExactValueAndStopsAtZero()
     {
         foreach (ResourceBalance resource in _state.Balance.Resources)
         {
-            // 한계치가 없는 재화는 넣은 값 그대로
             _actions.SetAmount(resource, 1e9);
-            double expected = Math.Min(1e9, _state.GetLimit(resource.Type));
-            Assert.That(_state.GetAmount(resource.Type), Is.EqualTo(expected).Within(Tolerance));
-
-            _actions.SetAmount(resource, 0d);
-            Assert.That(
-                _state.GetAmount(resource.Type), Is.EqualTo(resource.MinimumAfterSpending).Within(Tolerance));
+            Assert.That(_state.GetAmount(resource.Type), Is.EqualTo(1e9).Within(Tolerance));
+            _actions.SetAmount(resource, -5d);
+            Assert.That(_state.GetAmount(resource.Type), Is.EqualTo(0d));
         }
     }
 
     [Test]
-    public void RaiseTotalCode_PassesLimitAndKeepsOwnedCode()
+    public void RaiseTotalCode_KeepsOwnedCode()
     {
         _state.Add(ResourceType.Code, 10d);
-        double target = _state.GetLimit(ResourceType.Code) * 3.5;
-
-        _actions.RaiseTotalCode(target);
-
-        Assert.That(_state.TotalCode, Is.EqualTo(target).Within(Tolerance));
+        _actions.RaiseTotalCode(1750d);
+        Assert.That(_state.TotalCode, Is.EqualTo(1750d).Within(Tolerance));
         Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(10d).Within(Tolerance));
     }
 
@@ -52,10 +45,8 @@ public class DevActionsTests
     [TestCase(ProgramNames.Stats)]
     [TestCase(ProgramNames.Build)]
     [TestCase(ProgramNames.Release)]
-    [TestCase(ProgramNames.Learn)]
     [TestCase(ProgramNames.Upgrade)]
     [TestCase(ProgramNames.Debug)]
-    [TestCase(ProgramNames.Ai)]
     public void UnlockProgram_MeetsUnlockRule(string program)
     {
         UnlockRules rules = new(_state);
@@ -67,46 +58,27 @@ public class DevActionsTests
     }
 
     [Test]
-    public void Learn_AlsoLearnsPrerequisites()
+    public void Learn_AlsoRaisesPrerequisites()
     {
-        _actions.Learn(KnowledgeType.ArtificialIntelligence);
+        _actions.Learn(_state.GetSkill(SkillType.QualityAssurance));
 
-        // 배운 지식은 모두 선행 지식도 배운 상태여야 함
+        // 배운 스킬은 모두 앞 스킬이 필요한 레벨에 닿은 상태여야 함
         UnlockRules rules = new(_state);
-        Assert.That(_state.HasKnowledge(KnowledgeType.ArtificialIntelligence), Is.True);
+        Assert.That(_state.HasSkill(SkillType.QualityAssurance), Is.True);
+        Assert.That(_state.GetSkillLevel(SkillType.BasicProgramming), Is.EqualTo(5));
         Assert.That(
-            _state.Balance.Knowledge.Where(item => _state.HasKnowledge(item.Type)).All(rules.IsKnowledgeUnlocked),
-            Is.True);
+            _state.Balance.Skills.Where(skill => _state.HasSkill(skill.Type)).All(rules.IsSkillUnlocked), Is.True);
     }
 
     [Test]
     public void AddLevels_StopsAtMaxLevel()
     {
-        UpgradeBalance upgrade = _state.Balance.Upgrades.First(item => item.MaxLevel > 0);
+        _actions.AddLevels(_state.GetSkill(SkillType.Tmux), 10);
+        Assert.That(_state.GetSkillLevel(SkillType.Tmux), Is.EqualTo(3));
 
-        _actions.AddLevels(upgrade, upgrade.MaxLevel + 5);
-
-        Assert.That(_state.GetUpgradeLevel(upgrade.Type), Is.EqualTo(upgrade.MaxLevel));
-    }
-
-    [Test]
-    public void AddAgent_KeepsOwnedResourcesUntilMaxCount()
-    {
-        _actions.RaisePaneCapacity();
-        Assert.That(_state.PaneCapacity, Is.EqualTo(_state.Balance.MaxPanes));
-
-        // 비용보다 적게 가진 재화와 많이 가진 재화 모두 그대로 남아야 함
-        _state.Add(ResourceType.Money, 1e9);
-        _state.Add(ResourceType.Research, 3d);
-        for (int i = 0; i < _state.Balance.MaxPanes; i++)
-        {
-            Assert.That(_actions.AddAgent(), Is.True);
-        }
-
-        Assert.That(_actions.AddAgent(), Is.False);
-        Assert.That(_state.Agents.Count, Is.EqualTo(_state.Balance.MaxPanes));
-        Assert.That(_state.GetAmount(ResourceType.Money), Is.EqualTo(1e9).Within(Tolerance));
-        Assert.That(_state.GetAmount(ResourceType.Research), Is.EqualTo(3d).Within(Tolerance));
+        _actions.MaxAllSkills();
+        Assert.That(
+            _state.Balance.Skills.All(skill => _state.GetSkillLevel(skill.Type) == skill.MaxLevel), Is.True);
     }
 
     [Test]
@@ -125,27 +97,22 @@ public class DevActionsTests
     }
 
     [Test]
-    public void SkipTime_AdvancesProduction()
+    public void SkipTime_AdvancesAutoTyping()
     {
-        _actions.SetAmount(_state.Balance.Resources.First(item => item.Type == ResourceType.PlanningPower), 1d);
-        double expected = _state.GetRate(ResourceType.Idea) * 60d;
-
+        // 초당 1타 × 키당 1코드
+        _state.RaiseSkill(SkillType.ArtificialIntelligence);
         _actions.SkipTime(60d, Array.Empty<TerminalSession>());
-
-        Assert.That(expected, Is.GreaterThan(0d));
-        Assert.That(_state.GetAmount(ResourceType.Idea), Is.EqualTo(expected).Within(1e-3));
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(60d).Within(Tolerance));
     }
 
     [Test]
     public void SkipTime_RedrawsOpenProgramsAtMostOnce()
     {
-        // 열어 두면 0.2초마다 화면을 다시 그리는 프로그램들(ai는 달라진 내용이 있을 때만)
+        // 열어 두면 0.2초마다 화면을 다시 그리는 프로그램들
         IProgram[] programs =
         {
             new StatsProgram(_state),
-            new LearnProgram(_state),
             new UpgradeProgram(_state),
-            new AiProgram(_state, () => true),
         };
         foreach (IProgram program in programs)
         {

@@ -24,6 +24,11 @@ public class CloudSaveStore : ISaveStore
     // 다른 PC에서 새로 진행해서, 이 PC에 남아 있던 못 올린 진행을 버렸는지 여부
     public bool HasDiscardedPending { get; private set; }
 
+    public bool HasOutdatedSave { get; private set; }
+
+    // 이어서 할 수 없는 예전 저장을 보관하는 파일(계정마다 하나)
+    private string OutdatedFileName => $"save-old-{_userId}.json";
+
     // 서버에 올리지 못한 진행을 남기는 파일(계정마다 하나)
     private string PendingFileName => $"pending-{_userId}.json";
 
@@ -37,6 +42,7 @@ public class CloudSaveStore : ISaveStore
     public async Task<SaveData> LoadAsync()
     {
         _userId = _account.UserId;
+        HasOutdatedSave = false;
         string sessionId = Guid.NewGuid().ToString();
         for (int i = 0; i < MaxClaims; i++)
         {
@@ -56,7 +62,7 @@ public class CloudSaveStore : ISaveStore
             _folder.Delete(PendingFileName);
             HasDiscardedPending = pending != null && !usesPending;
             JToken data = claimed["data"];
-            return data == null || data.Type == JTokenType.Null ? null : SaveJson.Deserialize(data.ToString());
+            return data == null || data.Type == JTokenType.Null ? null : Read(data.ToString());
         }
 
         throw new ServerException(ServerError.Unknown, "접속 번호를 적지 못했습니다.");
@@ -87,6 +93,19 @@ public class CloudSaveStore : ISaveStore
     public void SaveToDisk(SaveData data)
     {
         WritePending(JToken.Parse(SaveJson.Serialize(data)));
+    }
+
+    // 서버에서 받은 진행을 되돌린다(이어서 할 수 없는 예전 저장이면 PC에 남기고 null)
+    private SaveData Read(string json)
+    {
+        HasOutdatedSave = SaveJson.IsOutdated(json);
+        if (!HasOutdatedSave)
+        {
+            return SaveJson.Deserialize(json);
+        }
+
+        _folder.Write(OutdatedFileName, json);
+        return null;
     }
 
     // 서버의 행에 이 게임의 번호를 적고 진행을 받는다(그 사이 다른 곳에서 먼저 적었으면 null)

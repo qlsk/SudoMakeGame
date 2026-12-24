@@ -8,7 +8,9 @@ public class CodeProgram : IProgram
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
 
-    private const string FullNotice = "코드가 가득 찼습니다.";
+    // 크리티컬로 얻은 코드를 상태 줄에 보이는 시간(초)과 색
+    private const float CriticalSeconds = 1.5f;
+    private const string CriticalColor = "#E3B341";
 
     // 화면에 보이는 소스 코드
     private readonly SourceWriter _source = new();
@@ -22,9 +24,13 @@ public class CodeProgram : IProgram
 
     private TerminalSession _session;
 
-    // 상태 줄에 표시 중인 코드와 한계치(소수점은 버림)
+    // 상태 줄에 표시 중인 코드(소수점은 버림)와 키당 코드
     private double _shownCode;
-    private double _shownLimit;
+    private double _shownCodePerKey;
+
+    // 상태 줄에 보일 마지막 크리티컬(없으면 빈 문자열)과 지우기까지 남은 시간
+    private string _critical = string.Empty;
+    private float _criticalSeconds;
 
     public CodeProgram(GameState state)
     {
@@ -37,24 +43,23 @@ public class CodeProgram : IProgram
         _session = session;
         Render();
         ShowStatus();
-
-        // 다른 pane이나 업그레이드로 코드가 바뀌어도 그때만 상태 줄을 다시 그림
-        _state.ResourceChanged += OnResourceChanged;
     }
 
     public void HandleKey(Key key)
     {
-        // 코드가 가득 차 있으면 타이핑을 받지 않고 알림
-        if (_state.IsCodeFull)
-        {
-            _session.ShowNotice(FullNotice);
-            return;
-        }
-
         // 코드를 얻고 화면에 소스를 이어 씀
-        _state.WriteCode();
+        CodeGain gain = _state.WriteCode();
         _source.Write(CharactersPerKey);
         Render();
+
+        // 연달아 터지면 마지막 것만 보임
+        if (gain.IsCritical)
+        {
+            _critical = $"CRITICAL! +{TerminalFormat.Compact(gain.Amount)}";
+            _criticalSeconds = CriticalSeconds;
+        }
+
+        ShowStatus();
     }
 
     public void HandleLine(string line)
@@ -64,17 +69,36 @@ public class CodeProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 상태 줄은 코드가 바뀔 때 알림을 받아 갱신하고, 화면은 pane 크기가 달라졌을 때만 다시 그림
+        // 화면은 pane 크기가 달라졌을 때만 다시 그림
         if (!_screen.HasSameSize(_session.Columns, _session.Rows))
         {
             Render();
+        }
+
+        // 시간이 지난 크리티컬 표시를 지움
+        bool isChanged = false;
+        if (_criticalSeconds > 0f)
+        {
+            _criticalSeconds -= deltaTime;
+            if (_criticalSeconds <= 0f)
+            {
+                _critical = string.Empty;
+                isChanged = true;
+            }
+        }
+
+        // 다른 pane이나 AI가 코드를 바꾸거나 몰입이 줄어 값이 달라졌을 때만 상태 줄을 다시 그림
+        if (isChanged
+            || Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
+            || _state.CodePerKey != _shownCodePerKey)
+        {
+            ShowStatus();
         }
     }
 
     public void Interrupt()
     {
-        // 끝난 화면이 알림을 계속 받지 않게 함
-        _state.ResourceChanged -= OnResourceChanged;
+        // 정리할 것이 없음
     }
 
     // 지금까지 써진 소스로 화면을 그린다
@@ -84,22 +108,16 @@ public class CodeProgram : IProgram
         _session.SetScreen(_lines);
     }
 
-    // 코드의 양이나 한계치가 바뀌었고 보이는 값(소수점 버림)이 달라졌을 때만 상태 줄을 다시 그린다
-    private void OnResourceChanged(ResourceType type)
-    {
-        if (type == ResourceType.Code
-            && (Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
-                || Math.Floor(_state.GetLimit(ResourceType.Code)) != _shownLimit))
-        {
-            ShowStatus();
-        }
-    }
-
-    // 현재 코드와 한계치를 상태 줄에 표시한다
+    // 현재 코드와 키당 코드, 크리티컬을 상태 줄에 표시한다
     private void ShowStatus()
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
-        _shownLimit = Math.Floor(_state.GetLimit(ResourceType.Code));
-        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)} / {TerminalFormat.Number(_shownLimit)}");
+        _shownCodePerKey = _state.CodePerKey;
+
+        // 좁은 pane에서도 종료 안내와 겹치지 않게 크리티컬이 터진 동안에는 키당 코드 자리에 보임
+        string detail = _critical.Length > 0
+            ? ScreenFrame.Colorize(_critical, CriticalColor)
+            : $"키당 {TerminalFormat.Compact(_shownCodePerKey)}";
+        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)}  {detail}");
     }
 }

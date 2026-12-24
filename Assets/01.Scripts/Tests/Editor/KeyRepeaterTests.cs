@@ -42,13 +42,12 @@ public class KeyRepeaterTests
         // 셸에서는 아무 일도 없음
         session.RepeatSelection(1);
 
-        foreach (IProgram program in new IProgram[] { new LearnProgram(state), new UpgradeProgram(state) })
-        {
-            session.StartProgram(program);
-            string before = string.Join("\n", session.ScreenLines);
-            session.RepeatSelection(1);
-            Assert.That(string.Join("\n", session.ScreenLines), Is.Not.EqualTo(before));
-        }
+        // 고를 스킬이 여러 개인 upgrade에서는 다음 스킬로 이동
+        state.RaiseSkill(SkillType.BasicProgramming);
+        session.StartProgram(new UpgradeProgram(state));
+        string before = string.Join("\n", session.ScreenLines);
+        session.RepeatSelection(1);
+        Assert.That(string.Join("\n", session.ScreenLines), Is.Not.EqualTo(before));
 
         // code에서는 누르고 있어도 코드가 쌓이지 않음
         session.StartProgram(new CodeProgram(state));

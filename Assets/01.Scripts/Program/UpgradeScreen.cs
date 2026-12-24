@@ -1,35 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
 
-// 해금된 업그레이드를 종류별 상자로 나눈 상점 표로 upgrade 화면의 줄을 만드는 클래스
+// 스킬을 tree 명령어처럼 그린 트리와 고른 스킬의 상세 내용으로 upgrade 화면의 줄을 만드는 클래스
 public class UpgradeScreen
 {
-    // 이득, 패널티, 비용을 한 줄에 놓는 표의 폭(테두리 포함)
-    private const int FrameColumns = 140;
+    // 아직 열리지 않은 스킬의 이름
+    private const string LockedName = "???";
 
-    // 표에서 이름, 레벨, 이득, 패널티, 비용이 시작하는 칸
-    private const int NameColumn = 4;
-    private const int LevelColumn = 27;
-    private const int GainColumn = 35;
-    private const int PenaltyColumn = 73;
-    private const int CostColumn = 97;
+    // 줄 앞의 선택 표시(폭을 맞춰야 하므로 고르지 않은 줄은 빈칸)
+    private const string SelectedMark = "> ";
+    private const string EmptyMark = "  ";
 
-    // 표가 들어가지 않는 pane에서 이름, 레벨, 비용이 시작하는 칸과 이득이 시작하는 칸
-    private const int CompactNameColumn = 2;
-    private const int CompactLevelColumn = 23;
-    private const int CompactCostColumn = 32;
-    private const int CompactDetailColumn = 4;
+    // 상세 내용에서 값이 시작하는 칸
+    private const int DetailColumn = 6;
 
-    // 표가 들어가지 않아도 비용을 이름 옆에 놓을 수 있는 최소 폭
-    private const int SideCostColumns = 64;
+    // 이보다 좁으면 트리의 가지를 두 칸으로 줄여 긴 이름도 한 줄에 넣음
+    private const int WideBranchColumns = 50;
 
     private const string TitleColor = "#E3B341";
-    private const string GainColor = "#3FB950";
-    private const string PenaltyColor = "#F85149";
-    private const string DimColor = CostText.DimColor;
-    private const string SelectedMark = ">";
+    private const string LockedColor = "#484F58";
+    private const string ShortageColor = "#8B949E";
+    private const string MaxColor = "#3FB950";
     private const string MaxText = "MAX";
-    private const string AmountSeparator = "   ";
 
     // 맨 위에 그리는 upgrade 글자
     private static readonly string[] Art =
@@ -41,238 +33,179 @@ public class UpgradeScreen
         "     |_|   |___/",
     };
 
-    // 상자의 제목(UpgradeSection 순서)
-    private static readonly string[] SectionTitles = { "능력치", "생산", "판매", "연구", "개발 방식", "장비", "한계치" };
-
-    private readonly ScreenFrame _frame = new("upgrade", Art, TitleColor, FrameColumns, FrameColumns);
+    private readonly ScreenFrame _frame = new(ProgramNames.Upgrade, Art, TitleColor);
     private readonly GameState _state;
     private readonly UnlockRules _rules;
-    private readonly UpgradeShop _shop;
-    private readonly UpgradeText _text;
-    private readonly CostText _costText;
+    private readonly SkillShop _shop;
+    private readonly SkillText _text;
 
-    // 화면에 보이는 순서대로 담은 해금된 업그레이드
-    private readonly List<UpgradeBalance> _items = new();
+    // 트리에 보이는 스킬(위에서부터)과 스킬마다 이름 앞에 그릴 가지
+    private readonly List<SkillBalance> _items = new();
+    private readonly List<string> _branches = new();
 
-    // 표의 줄을 만들 때 재사용하는 목록
-    private readonly List<string> _table = new();
+    // 고른 스킬의 상세 내용을 만들 때 재사용하는 목록
+    private readonly List<string> _detail = new();
 
-    // 표에서 항목마다 첫 줄의 위치(제목이 있으면 제목 줄)
-    private readonly List<int> _itemStarts = new();
-
-    // 표에서 고른 항목이 차지하는 첫 줄과 다음 항목의 첫 줄, 화면에 보이는 첫 줄
-    private int _selectedStart;
-    private int _selectedEnd;
+    // 트리에서 화면에 보이는 첫 줄
     private int _firstVisible;
 
-    // 지금 만들고 있는 화면과 폭
-    private List<string> _lines;
-    private int _columns;
+    // 마지막으로 만든 트리에서 고를 수 있는 스킬(보이는 순서)
+    public IReadOnlyList<SkillBalance> Items => _items;
 
-    // 마지막으로 만든 표에서 고를 수 있는 업그레이드(보이는 순서)
-    public IReadOnlyList<UpgradeBalance> Items => _items;
-
-    // 지금 고른 업그레이드(새 항목이 열려 표가 바뀌어도 유지, 열린 항목이 없으면 null)
-    public UpgradeBalance Selected { get; private set; }
+    // 지금 고른 스킬(새 스킬이 열려 줄이 늘어도 유지)
+    public SkillBalance Selected { get; private set; }
 
     public UpgradeScreen(GameState state)
     {
         _state = state;
         _rules = new UnlockRules(state);
-        _shop = new UpgradeShop(state);
-        _text = new UpgradeText(state);
-        _costText = new CostText(state);
+        _shop = new SkillShop(state);
+        _text = new SkillText(state);
     }
 
-    // 화면 크기에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 맨 아래에 보임)
+    // 화면 크기에 맞는 줄을 만들어 목록에 담는다(안내가 있으면 상세 내용 아래에 보임)
     public void Build(int columns, int rows, string message, List<string> lines)
     {
-        // 표를 먼저 따로 만들어 고른 항목의 위치를 구함
-        _columns = columns;
-        CollectItems();
-        AddTable();
-
-        // 재화 값은 stats에서 보므로 이름만 넣음
-        _frame.Begin(lines, columns, rows);
-        _frame.AddPinnedHeader();
-
-        // 표가 다 들어가지 않으면 고른 항목이 보이는 부분만 넣음(안내 자리는 항상 비워 둠)
-        int messageRows = Math.Max(1, (TerminalColumns.Measure(message) + columns - 1) / columns);
-        int visible = Math.Clamp(rows - lines.Count - messageRows, 1, _table.Count);
-        _firstVisible = Math.Max(_firstVisible, _selectedEnd - visible);
-        _firstVisible = Math.Min(_firstVisible, _selectedStart);
-        _firstVisible = Math.Clamp(_firstVisible, 0, _table.Count - visible);
-
-        // 맨 위에서 항목의 중간이 잘리지 않게 다음 항목의 첫 줄부터 보임
-        foreach (int start in _itemStarts)
-        {
-            if (start >= _firstVisible)
-            {
-                _firstVisible = start;
-                break;
-            }
-        }
-
-        lines.AddRange(_table.GetRange(_firstVisible, Math.Min(visible, _table.Count - _firstVisible)));
+        CollectItems(columns >= WideBranchColumns);
+        BuildDetail(columns);
         if (message.Length > 0)
         {
-            lines.Add(message);
+            _detail.Add(message);
         }
+
+        // 이름을 넣고, 구분선 두 줄과 상세 내용을 뺀 나머지 높이에 트리를 넣음
+        _frame.Begin(lines, columns, rows);
+        _frame.AddPinnedHeader();
+        _frame.AddRule();
+        AddTree(lines, rows - lines.Count - 1 - _detail.Count);
+        _frame.AddRule();
+        lines.AddRange(_detail);
     }
 
-    // 고른 업그레이드를 위(-1)나 아래(1)로 옮긴다(처음과 끝에서 멈춤)
+    // 고른 스킬을 위(-1)나 아래(1)로 옮긴다(가지와 상관없이 보이는 순서대로, 처음과 끝에서 멈춤)
     public void MoveSelection(int direction)
     {
-        if (_items.Count == 0)
-        {
-            return;
-        }
-
-        int index = Math.Max(0, _items.IndexOf(Selected));
+        int index = _items.IndexOf(Selected);
         Selected = _items[Math.Clamp(index + direction, 0, _items.Count - 1)];
     }
 
-    // 해금된 업그레이드를 상자 순서대로 모으고, 고른 것이 없으면 첫 번째를 고른다(열린 항목이 없으면 null)
-    private void CollectItems()
+    // 여는 조건을 표시한다(예: 기초 프로그래밍 Lv.5에 열림)
+    public string GetUnlockText(SkillBalance skill)
+    {
+        return $"{_state.GetSkill(skill.Prerequisite).DisplayName} Lv.{skill.RequiredLevel}에 열림";
+    }
+
+    // 보일 스킬을 트리 순서대로 모으고, 고른 것이 없으면 첫 번째를 고른다
+    private void CollectItems(bool isWide)
     {
         _items.Clear();
-        for (int i = 0; i < SectionTitles.Length; i++)
+        _branches.Clear();
+        foreach (SkillBalance skill in _state.Balance.Skills)
         {
-            foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+            if (!skill.HasPrerequisite)
             {
-                if (upgrade.Section == (UpgradeSection)i && _rules.IsUpgradeUnlocked(upgrade))
-                {
-                    _items.Add(upgrade);
-                }
+                AddItem(skill, string.Empty, string.Empty, isWide);
             }
         }
 
-        if (!_items.Contains(Selected))
-        {
-            Selected = _items.Count > 0 ? _items[0] : null;
-        }
+        Selected ??= _items[0];
     }
 
-    // 업그레이드를 종류별 상자로 나눈 표를 만든다
-    private void AddTable()
+    // 스킬 하나와 그 아래의 보이는 스킬을 모은다(indent는 아래 스킬들의 가지 앞에 붙음)
+    private void AddItem(SkillBalance skill, string branch, string indent, bool isWide)
     {
-        _lines = _table;
-        _frame.Begin(_table, _columns, 0);
-        _itemStarts.Clear();
-        _selectedStart = 0;
-        _selectedEnd = 0;
-        for (int i = 0; i < _items.Count; i++)
-        {
-            // 종류가 바뀌면 제목을 넣음(위 상자의 아래 테두리를 겸함)
-            int start = _table.Count;
-            _itemStarts.Add(start);
-            if (i == 0 || _items[i].Section != _items[i - 1].Section)
-            {
-                _frame.AddBorder(SectionTitles[(int)_items[i].Section]);
-            }
+        _items.Add(skill);
+        _branches.Add(branch);
 
-            AddUpgrade(_items[i]);
-            if (_items[i] == Selected)
+        List<SkillBalance> children = new();
+        foreach (SkillBalance child in _state.Balance.Skills)
+        {
+            if (child.HasPrerequisite && child.Prerequisite == skill.Type && _rules.IsSkillVisible(child))
             {
-                _selectedStart = start;
-                _selectedEnd = _table.Count;
+                children.Add(child);
             }
         }
 
-        // 마지막 상자를 닫고, 마지막 항목을 골랐으면 닫는 테두리까지 보이게 함
-        _frame.AddBorder();
-        if (_items.Count > 0 && _items[^1] == Selected)
+        // 마지막 가지는 아래로 이어지는 선을 그리지 않음
+        for (int i = 0; i < children.Count; i++)
         {
-            _selectedEnd = _table.Count;
+            bool isLast = i == children.Count - 1;
+            string childBranch = isWide ? (isLast ? "└── " : "├── ") : (isLast ? "└ " : "├ ");
+            string childIndent = isWide ? (isLast ? "    " : "│   ") : (isLast ? "  " : "│ ");
+            AddItem(children[i], indent + childBranch, indent + childIndent, isWide);
         }
     }
 
-    // 업그레이드 하나의 선택 표시, 이름, 레벨, 이득, 패널티, 비용을 넣는다
-    private void AddUpgrade(UpgradeBalance upgrade)
+    // 트리에서 고른 스킬이 보이는 부분만 높이에 맞게 넣는다
+    private void AddTree(List<string> lines, int room)
     {
-        // 최대 레벨이면 비용 대신 MAX를 표시
-        bool isMaxLevel = _shop.IsMaxLevel(upgrade);
-        List<ResourceAmount> costs = _shop.GetCosts(upgrade);
-        List<ColoredText> costParts = isMaxLevel
-            ? new List<ColoredText> { new(MaxText, GainColor) }
-            : _costText.CreateCosts(costs);
-
-        // 살 수 없는 항목은 흐리게 표시
-        bool isDim = !isMaxLevel && !_state.CanAfford(costs);
-        string mark = upgrade == Selected ? _frame.Accent(SelectedMark) : string.Empty;
-        string name = Dim(upgrade.DisplayName, isDim);
-        string level = Dim($"Lv.{_state.GetUpgradeLevel(upgrade.Type)}", isDim);
-        ColoredText gain = new(_text.GetGain(upgrade), isDim ? DimColor : GainColor);
-        ColoredText penalty = new(_text.GetPenalty(upgrade), isDim ? DimColor : PenaltyColor);
-        if (_frame.IsCompact)
+        int visible = Math.Clamp(room, 1, _items.Count);
+        int selected = _items.IndexOf(Selected);
+        _firstVisible = Math.Clamp(_firstVisible, selected - visible + 1, selected);
+        _firstVisible = Math.Clamp(_firstVisible, 0, _items.Count - visible);
+        for (int i = _firstVisible; i < _firstVisible + visible; i++)
         {
-            AddCompact($"{mark}{At(CompactNameColumn)}{name}{At(CompactLevelColumn)}{level}", gain, penalty, costParts);
-        }
-        else
-        {
-            AddWide($"{mark}{At(NameColumn)}{name}{At(LevelColumn)}{level}", gain, penalty, costParts);
+            string mark = i == selected ? _frame.Accent(SelectedMark) : EmptyMark;
+            lines.Add($"{mark}{ScreenFrame.Colorize(_branches[i], LockedColor)}{FormatName(_items[i])}");
         }
     }
 
-    // 표의 한 줄로 넣는다(비용이 길면 다음 줄의 비용 칸에서 이어 감)
-    private void AddWide(string title, ColoredText gain, ColoredText penalty, List<ColoredText> costs)
+    // 스킬의 이름과 레벨을 상태에 맞는 색으로 표시한다
+    private string FormatName(SkillBalance skill)
     {
-        string head = $"{title}{At(GainColumn)}{gain}{At(PenaltyColumn)}{(penalty.Text.Length > 0 ? penalty : "-")}";
-        int costColumns = FrameColumns - 1 - CostColumn;
-        foreach (string row in TerminalLayout.Wrap(costs, costColumns, CostText.Separator))
+        if (!_rules.IsSkillUnlocked(skill))
         {
-            _frame.AddFramed($"{head}{At(CostColumn)}{row}");
-            head = string.Empty;
+            return ScreenFrame.Colorize(LockedName, LockedColor);
         }
+
+        string text = $"{skill.DisplayName} [{_state.GetSkillLevel(skill.Type)}/{skill.MaxLevel}]";
+        if (_shop.IsMaxLevel(skill))
+        {
+            return ScreenFrame.Colorize(text, MaxColor);
+        }
+
+        return _shop.CanBuy(skill) ? text : ScreenFrame.Colorize(text, ShortageColor);
     }
 
-    // 좁은 화면에 이름과 비용, 이득과 패널티를 여러 줄로 넣는다
-    private void AddCompact(string title, ColoredText gain, ColoredText penalty, List<ColoredText> costs)
+    // 고른 스킬의 레벨, 효과, 비용을 만든다(잠긴 스킬은 여는 조건만)
+    private void BuildDetail(int columns)
     {
-        // 폭이 되면 비용을 이름 옆에, 안 되면 다음 줄에 놓음
-        int costColumn = CompactDetailColumn;
-        string head = title;
-        if (_columns >= SideCostColumns)
+        _detail.Clear();
+        if (!_rules.IsSkillUnlocked(Selected))
         {
-            costColumn = CompactCostColumn;
-        }
-        else
-        {
-            _lines.Add(title);
-            head = string.Empty;
+            _detail.Add(GetUnlockText(Selected));
+            return;
         }
 
-        foreach (string row in TerminalLayout.Wrap(costs, _columns - costColumn, CostText.Separator))
+        _detail.Add($"{_frame.Accent(Selected.DisplayName)}"
+            + $"  Lv.{_state.GetSkillLevel(Selected.Type)} / {Selected.MaxLevel}");
+        AddDetail("효과", _text.GetEffect(Selected), string.Empty, columns);
+        if (_shop.IsMaxLevel(Selected))
         {
-            _lines.Add($"{head}{At(costColumn)}{row}");
-            head = string.Empty;
+            _detail.Add(ScreenFrame.Colorize(MaxText, MaxColor));
+            return;
         }
 
-        // 이득과 패널티를 이어서 놓음
-        List<ColoredText> effects = new() { gain };
-        if (penalty.Text.Length > 0)
+        // 이정표 스킬은 쓰지 않고 넘기기만 하면 되는 누적 팬도 보임
+        if (Selected.RequiredFans > 0d)
         {
-            effects.Add(penalty);
+            string fans = $"누적 팬 {TerminalFormat.Compact(Selected.RequiredFans, roundUp: true)}"
+                + $" (보유 {TerminalFormat.Number(_state.GetAmount(ResourceType.Fans))})";
+            string color = _shop.HasEnoughFans(Selected) ? string.Empty : CostText.ShortageColor;
+            AddDetail("조건", fans, color, columns);
         }
 
-        foreach (string row in TerminalLayout.Wrap(effects, _columns - CompactDetailColumn, AmountSeparator))
-        {
-            _lines.Add($"{At(CompactDetailColumn)}{row}");
-        }
+        _detail.Add($"비용{TerminalColumns.At(DetailColumn)}{CostText.Format(_state, _shop.GetCost(Selected))}");
     }
 
-    private static string At(int column)
+    // 항목 이름과 내용을 넣는다(폭을 넘으면 띄어쓰기에서 줄을 바꿔 내용 칸에 맞춤)
+    private void AddDetail(string label, string text, string color, int columns)
     {
-        return TerminalColumns.At(column);
-    }
-
-    private static string Dim(string text, bool isDim)
-    {
-        return isDim ? Colorize(text, DimColor) : text;
-    }
-
-    private static string Colorize(string text, string color)
-    {
-        return new ColoredText(text, color).ToString();
+        List<ColoredText> words = TerminalLayout.SplitWords(text, color);
+        foreach (string row in TerminalLayout.Wrap(words, columns - DetailColumn, " "))
+        {
+            _detail.Add($"{label}{TerminalColumns.At(DetailColumn)}{row}");
+            label = string.Empty;
+        }
     }
 }

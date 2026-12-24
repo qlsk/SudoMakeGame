@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 
-// option이 타건음과 볼륨을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.10)
+// option이 타건음과 볼륨을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.7)
 public class OptionProgramTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -20,7 +20,7 @@ public class OptionProgramTests
         _settings = new OptionSettings();
         _host = new FakeHost();
         VirtualFileSystem fileSystem = new();
-        CommandShell shell = new(state, null, () => new OptionProgram(_settings, _host));
+        CommandShell shell = new(state, () => new OptionProgram(_settings, _host));
         _session = new TerminalSession(shell, fileSystem);
         new ProgramInstaller(state, fileSystem).Update();
         _session.Submit("./bin/option");
@@ -110,7 +110,7 @@ public class OptionProgramTests
     public void Reset_NeedsYesAfterShowingWhatIsLost()
     {
         _session.Submit("5");
-        Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다").And.Contain("배운 지식"));
+        Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다").And.Contain("재화, 스킬, 버그"));
         Assert.That(_session.LineInputPrompt, Does.Contain("yes/no"));
         Assert.That(_host.ResetCount, Is.EqualTo(0));
 
@@ -166,7 +166,7 @@ public class OptionProgramTests
         BalanceData balance = AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath);
         GameState old = new(balance);
         old.MarkReadmeRead();
-        old.AddKnowledge(KnowledgeType.Terminal);
+        old.RaiseSkill(SkillType.Tmux);
         old.Add(ResourceType.Money, 100d);
         old.RecordBuild();
 
@@ -174,7 +174,7 @@ public class OptionProgramTests
         GameState state = new(balance);
         state.Restore(SaveJson.Deserialize(SaveJson.Serialize(GameManager.CreateNewSave(balance))));
         Assert.That(state.BuildCount, Is.EqualTo(0));
-        Assert.That(state.HasKnowledge(KnowledgeType.Terminal), Is.False);
+        Assert.That(state.HasSkill(SkillType.Tmux), Is.False);
         Assert.That(state.GetAmount(ResourceType.Money), Is.EqualTo(0d));
         Assert.That(new UnlockRules(state).IsProgramUnlocked(ProgramNames.Code), Is.False);
         Assert.That(state.Secret.Password, Is.Not.EqualTo(old.Secret.Password));

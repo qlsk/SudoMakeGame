@@ -2,7 +2,7 @@
 using NUnit.Framework;
 using UnityEditor;
 
-// unzip이 이정표로 열리고 zip 비밀번호로 기획 메모를 꺼내는지 확인하는 테스트(GDD 6.2)
+// unzip이 압축 스킬로 열리고 zip 비밀번호로 기획 메모를 꺼내는지 확인하는 테스트(GDD 6.2)
 public class UnzipTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -18,7 +18,7 @@ public class UnzipTests
         // ls -a를 산 상태에서 암호를 고정
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         _state.Secret.Restore("k7xq2mf94b", "pixel42", false);
-        _state.Add(ResourceType.Fans, 400d);
+        _state.RaiseSkill(SkillType.FileSystem);
         _fileSystem = new VirtualFileSystem();
         _fileSystem.InstallSecrets(_state.Secret);
         _installer = new ProgramInstaller(_state, _fileSystem);
@@ -37,7 +37,7 @@ public class UnzipTests
         Assert.That(_session.Complete("unz", new()), Is.Empty);
 
         // 사면 help와 자동 완성에 나옴
-        _state.Add(ResourceType.Fans, 50000d);
+        _state.RaiseSkill(SkillType.Compression);
         _session.Submit("help");
         Assert.That(GetOutput(), Does.Contain("unzip <파일>").And.Contain("압축 파일 풀기"));
         Assert.That(_session.Complete("unz", new()), Is.EqualTo("ip "));
@@ -47,7 +47,7 @@ public class UnzipTests
     public void Unzip_RightPasswordExtractsNote()
     {
         // 비밀번호는 숨겨서 받고, 맞으면 기획 메모가 생김
-        _state.Add(ResourceType.Fans, 50000d);
+        _state.RaiseSkill(SkillType.Compression);
         _session.Submit("unzip .secret.zip");
         Assert.That(_session.IsLineInputSecret, Is.True);
         Assert.That(_session.LineInputPrompt, Is.EqualTo("[.secret.zip] design_note.txt password:"));
@@ -66,7 +66,7 @@ public class UnzipTests
     [Test]
     public void Unzip_WrongPasswordSkips()
     {
-        _state.Add(ResourceType.Fans, 50000d);
+        _state.RaiseSkill(SkillType.Compression);
         _session.Submit("unzip .secret.zip");
         _session.Submit("pixel43");
         Assert.That(_session.IsProgramRunning, Is.False);
@@ -78,7 +78,7 @@ public class UnzipTests
     [Test]
     public void Unzip_InterruptExtractsNothing()
     {
-        _state.Add(ResourceType.Fans, 50000d);
+        _state.RaiseSkill(SkillType.Compression);
         _session.Submit("unzip .secret.zip");
         _session.InterruptProgram();
         Assert.That(_session.IsProgramRunning, Is.False);
@@ -91,7 +91,7 @@ public class UnzipTests
     [TestCase("unzip docs/README.txt", "Archive:  docs/README.txt\n  End-of-central-directory signature not found.")]
     public void Unzip_ExplainsWrongTarget(string command, string expected)
     {
-        _state.Add(ResourceType.Fans, 50000d);
+        _state.RaiseSkill(SkillType.Compression);
         _session.Submit(command);
         Assert.That(_session.IsProgramRunning, Is.False);
         Assert.That(GetOutput(), Is.EqualTo(expected));

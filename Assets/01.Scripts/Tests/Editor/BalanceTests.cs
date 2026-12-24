@@ -23,87 +23,74 @@ public class BalanceTests
     public void EveryType_HasExactlyOneBalance()
     {
         AssertCoversAll(_balance.Resources.Select(item => item.Type));
-        AssertCoversAll(_balance.Knowledge.Select(item => item.Type));
-        AssertCoversAll(_balance.Upgrades.Select(item => item.Type));
+        AssertCoversAll(_balance.Skills.Select(item => item.Type));
         AssertCoversAll(_balance.Scales.Select(item => item.Scale));
         AssertCoversAll(_balance.BugSeverities.Select(item => item.Severity));
-        AssertCoversAll(_balance.Milestones.Select(item => item.Type));
     }
 
     [Test]
     public void EveryType_HasUniqueName()
     {
         AssertUniqueNames(_balance.Resources.Select(item => item.DisplayName));
-        AssertUniqueNames(_balance.Knowledge.Select(item => item.DisplayName));
-        AssertUniqueNames(_balance.Upgrades.Select(item => item.DisplayName));
+        AssertUniqueNames(_balance.Skills.Select(item => item.DisplayName));
     }
 
     [Test]
-    public void EveryKnowledge_HasEffectText()
+    public void EveryResource_HasUnlockRule()
     {
-        foreach (KnowledgeBalance knowledge in _balance.Knowledge)
-        {
-            string effect = KnowledgeText.GetEffect(knowledge, _balance);
-            Assert.That(effect, Is.Not.Empty.And.Not.Contain("{"), knowledge.Type.ToString());
-        }
-    }
-
-    [Test]
-    public void EveryUpgrade_HasGainAndPenaltyText()
-    {
-        // 패널티는 없는 항목이 있어 비어 있어도 되고, 값으로 바뀌지 않은 {표시}가 남으면 안 됨
-        UpgradeText text = new(_state);
-        foreach (UpgradeBalance upgrade in _balance.Upgrades)
-        {
-            string name = upgrade.Type.ToString();
-            Assert.That(text.GetGain(upgrade), Is.Not.Empty.And.Not.Contain("{"), name);
-            Assert.That(text.GetPenalty(upgrade), Does.Not.Contain("{"), name);
-        }
-    }
-
-    [Test]
-    public void EveryUpgrade_AppearsOnceInShop()
-    {
-        // 레벨이 0이면 해금된 모든 업그레이드를 고를 수 있음
-        UnlockEverything();
-        UpgradeScreen screen = new(_state);
-        screen.Build(145, 40, string.Empty, new List<string>());
-        AssertCoversAll(screen.Items.Select(upgrade => upgrade.Type));
-    }
-
-    [Test]
-    public void EveryResource_CanBeUnlocked()
-    {
-        UnlockEverything();
         UnlockRules rules = new(_state);
-        foreach (ResourceType type in Enum.GetValues(typeof(ResourceType)))
+        foreach (ResourceBalance resource in _balance.Resources)
         {
-            Assert.That(rules.IsResourceUnlocked(type), Is.True, type.ToString());
+            Assert.DoesNotThrow(() => rules.IsResourceUnlocked(resource.Type), resource.Type.ToString());
         }
     }
 
-    // 모든 지식까지 해금한 상태로 만든다
-    private void UnlockEverything()
+    [Test]
+    public void EverySkill_IsReachableFromFirstSkill()
     {
-        _state.MarkReadmeRead();
-        _state.RecordBuild();
-        _state.RecordRelease();
-        foreach (KnowledgeBalance knowledge in _balance.Knowledge)
+        // 앞 스킬이 없는 스킬은 하나뿐이고, 나머지는 앞 스킬이 목록에서 먼저 나오며 필요한 레벨까지 올릴 수 있음
+        Assert.That(_balance.Skills.Count(skill => !skill.HasPrerequisite), Is.EqualTo(1));
+        HashSet<SkillType> seen = new();
+        foreach (SkillBalance skill in _balance.Skills)
         {
-            _state.AddKnowledge(knowledge.Type);
+            if (skill.HasPrerequisite)
+            {
+                Assert.That(seen, Has.Member(skill.Prerequisite), skill.Type.ToString());
+                int maxLevel = _state.GetSkill(skill.Prerequisite).MaxLevel;
+                Assert.That(skill.RequiredLevel, Is.InRange(1, maxLevel), skill.Type.ToString());
+            }
+
+            seen.Add(skill.Type);
         }
     }
 
-    // enum의 모든 값이 빠지거나 겹치지 않고 한 번씩 있는지 확인한다
-    private static void AssertCoversAll<T>(IEnumerable<T> actual) where T : Enum
+    [Test]
+    public void EverySkill_HasEffectTextAtEveryLevel()
     {
-        Assert.That(actual, Is.EquivalentTo(Enum.GetValues(typeof(T)).Cast<T>()), typeof(T).Name);
+        SkillText text = new(_state);
+        foreach (SkillBalance skill in _balance.Skills)
+        {
+            for (int level = 0; level <= skill.MaxLevel; level++)
+            {
+                _state.RaiseSkill(skill.Type, level);
+                Assert.That(text.GetEffect(skill), Is.Not.Empty.And.Not.Contain("{"), skill.Type.ToString());
+            }
+        }
     }
 
-    // 이름이 비어 있지 않고 서로 다른지 확인한다
+    [Test]
+    public void BugSeverityRatios_SumToOne()
+    {
+        Assert.That(_balance.BugSeverities.Sum(item => item.Ratio), Is.EqualTo(1d).Within(1e-9));
+    }
+
+    private static void AssertCoversAll<T>(IEnumerable<T> types) where T : struct, Enum
+    {
+        Assert.That(types, Is.EquivalentTo(Enum.GetValues(typeof(T))));
+    }
+
     private static void AssertUniqueNames(IEnumerable<string> names)
     {
-        Assert.That(names, Has.None.Null.And.None.Empty);
-        Assert.That(names, Is.Unique);
+        Assert.That(names, Is.Unique.And.All.Not.Empty);
     }
 }

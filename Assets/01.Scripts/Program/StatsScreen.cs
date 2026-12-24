@@ -8,36 +8,23 @@ public class StatsScreen
     // 테두리를 포함한 표의 폭(좌우로 나눈 pane에 들어가는 크기)
     private const int FrameColumns = 70;
 
-    // 표에서 막대, 값, 오른쪽 정보가 시작하는 칸
-    private const int BarColumn = 13;
-    private const int ValueColumn = 33;
-    private const int InfoColumn = 55;
+    // 값과 오른쪽 정보가 시작하는 칸
+    private const int ValueColumn = 15;
+    private const int InfoColumn = 44;
 
-    // 맨 위 줄에서 누적 팬이 시작하는 칸
-    private const int TotalFansColumn = 42;
+    // 기록 상자에서 빌드와 배포 횟수가 시작하는 칸
+    private const int BuildCountColumn = 28;
+    private const int ReleaseCountColumn = 48;
+
+    // 장비 상자에서 한 장비가 차지하는 칸
+    private const int DeviceColumns = 34;
 
     // 표가 들어가지 않는 좁은 pane에서 값과 오른쪽 정보가 시작하는 칸
     private const int CompactValueColumn = 11;
     private const int CompactInfoColumn = 20;
 
     private const int BarLength = 16;
-
-    // 초당 이 값보다 적게 바뀌면 시간당으로 표시
-    private const double MinRatePerSecond = 0.1;
-
-    // 증감량에 쓰는 형식(늘면 +, 줄면 -)
-    private const string RateFormat = "+0.0;-0.0";
-    private const double SecondsPerHour = 3600d;
-
-    // 시간당 이 값보다 적게 바뀌면 변화가 없는 것으로 보고 비움(0.0으로 보이는 크기)
-    private const double MinRatePerHour = 0.05;
-
-    // 소수 오차로 단위가 달라지지 않게 하는 허용치
-    private const double DisplayTolerance = 1e-6;
-
     private const string GoodColor = "#3FB950";
-    private const string BadColor = "#F85149";
-    private const string LimitText = "MAX";
 
     // 맨 위에 그리는 stats 글자와 대표 색
     private const string TitleColor = "#39C5CF";
@@ -49,7 +36,7 @@ public class StatsScreen
         "/__/\\__\\__,_|\\__/__/",
     };
 
-    private readonly ScreenFrame _frame = new("stats", Art, TitleColor, FrameColumns, FrameColumns);
+    private readonly ScreenFrame _frame = new(ProgramNames.Stats, Art, TitleColor, FrameColumns, FrameColumns);
     private readonly GameState _state;
     private readonly UnlockRules _rules;
 
@@ -63,10 +50,9 @@ public class StatsScreen
     public void Build(int columns, int rows, List<string> lines)
     {
         _frame.Begin(lines, columns, rows);
-
-        AddSummary();
-        AddRows("재화", StatsSection.Resource);
-        AddRows("능력치", StatsSection.Ability);
+        AddRecords();
+        AddResources();
+        AddTyping();
         AddEquipment();
 
         // 마지막 상자를 닫고 맨 위에 이름을 넣음
@@ -74,192 +60,154 @@ public class StatsScreen
         _frame.InsertFittingHeader();
     }
 
-    // 누적 값을 넣는다
-    private void AddSummary()
+    // 지금까지 친 키와 빌드, 배포 횟수를 넣는다(좁으면 항목마다 한 줄씩)
+    private void AddRecords()
     {
-        string code = $"누적 코드 {TerminalFormat.Number(_state.TotalCode, 0)}";
-        string fans = _rules.IsResourceUnlocked(ResourceType.Fans)
-            ? $"누적 팬 {TerminalFormat.Number(_state.GetAmount(ResourceType.Fans), 0)}"
-            : string.Empty;
+        string keystrokes = $"총 타이핑 {TerminalFormat.Number(_state.TotalKeystrokes)}";
+        string builds = $"빌드 {TerminalFormat.Number(_state.BuildCount)}회";
+        string releases = $"배포 {TerminalFormat.Number(_state.ReleaseCount)}회";
 
-        // 좁으면 항목마다 한 줄씩, 넓으면 한 줄에 모두 표시
         _frame.AddBorder("기록");
         if (_frame.IsCompact)
         {
-            _frame.AddFramed(code);
-            if (fans.Length > 0)
-            {
-                _frame.AddFramed(fans);
-            }
-
+            _frame.AddFramed(keystrokes);
+            _frame.AddFramed($"{builds}{At(CompactInfoColumn)}{releases}");
             return;
         }
 
-        _frame.AddFramed($"{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
+        _frame.AddFramed($"{keystrokes}{At(BuildCountColumn)}{builds}{At(ReleaseCountColumn)}{releases}");
     }
 
-    // 해금된 재화만 데이터에 적힌 순서대로 상자 하나에 넣는다(보일 것이 없으면 상자도 넣지 않음)
-    private void AddRows(string title, StatsSection section)
+    // 해금된 재화의 양을 넣는다
+    private void AddResources()
     {
-        bool hasTitle = false;
+        _frame.AddBorder("재화");
         foreach (ResourceBalance resource in _state.Balance.Resources)
         {
-            if (resource.StatsSection != section || !_rules.IsResourceUnlocked(resource.Type))
+            if (_rules.IsResourceUnlocked(resource.Type))
             {
-                continue;
+                AddValue(
+                    resource.DisplayName,
+                    TerminalFormat.Number(_state.GetAmount(resource.Type)),
+                    GetResourceInfo(resource.Type));
             }
-
-            // 첫 항목 앞에만 제목을 넣음(위 상자의 아래 테두리를 겸함)
-            if (!hasTitle)
-            {
-                _frame.AddBorder(title);
-                hasTitle = true;
-            }
-
-            double amount = _state.GetAmount(resource.Type);
-            double limit = _state.GetLimit(resource.Type);
-            AddValue(resource.ShortName, amount, limit, resource.Decimals, BuildInfo(resource.Type));
         }
     }
 
-    // 장비와 버프를 상자 하나에 모아 넣는다
+    // 키당 코드와 타이핑을 돕는 스킬의 수치를 넣는다
+    private void AddTyping()
+    {
+        // 버그는 QA를 배운 뒤에만 보임
+        string bugs = _state.HasSkill(SkillType.QualityAssurance) ? $"버그 {_state.Bugs.Items.Count}개" : string.Empty;
+        _frame.AddBorder("타이핑");
+        AddValue("키당 코드", TerminalFormat.Compact(_state.CodePerKey), bugs);
+        if (_state.HasSkill(SkillType.Intuition))
+        {
+            AddValue(
+                "크리티컬",
+                Format("{0:0.#}%", _state.CodeCriticalChance * 100d),
+                Format("데미지 ×{0:0.00}", _state.CodeCriticalDamage));
+        }
+
+        if (_state.HasSkill(SkillType.ArtificialIntelligence))
+        {
+            AddValue("자동 타수", Format("{0:0.0}타/초", _state.AutoKeysPerSecond), string.Empty);
+        }
+
+        AddFlow();
+    }
+
+    // 몰입을 막대와 배율로 넣는다(좁으면 막대는 생략)
+    private void AddFlow()
+    {
+        string multiplier = Format("코드 ×{0:0.00}", _state.FlowMultiplier);
+        string flow = TerminalFormat.Number(_state.Flow);
+        if (_frame.IsCompact)
+        {
+            AddValue("몰입", flow, multiplier);
+            return;
+        }
+
+        string bar = _frame.BuildBar(_state.Flow / _state.Balance.MaxFlow, BarLength);
+        AddValue("몰입", $"{bar} {flow} / {TerminalFormat.Number(_state.Balance.MaxFlow)}", multiplier);
+    }
+
+    // 산 장비를 상자 하나에 모아 넣는다(없으면 상자도 넣지 않음)
     private void AddEquipment()
     {
-        bool hasCpu = _state.HasKnowledge(KnowledgeType.ComputerArchitecture);
-        bool hasRam = _state.HasKnowledge(KnowledgeType.Terminal);
-        bool hasGpu = _state.HasKnowledge(KnowledgeType.OperatingSystem);
-        bool hasAi = _state.HasKnowledge(KnowledgeType.ArtificialIntelligence);
-        bool hasCaffeine = _rules.IsResourceUnlocked(ResourceType.Caffeine);
-        bool hasFlow = _state.HasKnowledge(KnowledgeType.DeepWork);
-        if (!hasCpu && !hasRam && !hasGpu && !hasAi && !hasCaffeine && !hasFlow)
+        List<string> devices = new();
+        if (_state.HasSkill(SkillType.Cpu))
+        {
+            string reduction = Format("빌드 시간 -{0:0}%", (1d - _state.BuildTimeMultiplier) * 100d);
+            devices.Add(FormatDevice("CPU", SkillType.Cpu, reduction));
+        }
+
+        if (_state.HasSkill(SkillType.Tmux))
+        {
+            devices.Add(FormatDevice("tmux", SkillType.Tmux, $"pane {_state.PaneCapacity}개"));
+        }
+
+        if (devices.Count == 0)
         {
             return;
         }
 
+        // 좁으면 장비마다 한 줄씩, 넓으면 나란히 놓음
         _frame.AddBorder("장비");
-        if (hasCpu)
-        {
-            double reduction = Math.Round((1d - _state.CpuBuildTimeMultiplier) * 100d);
-            AddDevice("CPU", FormatLevel(UpgradeType.Cpu), $"빌드 시간 -{reduction}%");
-        }
-
-        if (hasRam)
-        {
-            AddDevice("RAM", FormatLevel(UpgradeType.Ram), $"pane {_state.PaneCapacity}개");
-        }
-
-        if (hasGpu)
-        {
-            AddDevice("GPU", FormatLevel(UpgradeType.Gpu), $"연산력 {TerminalFormat.Number(_state.ComputePower, 0)}");
-        }
-
-        if (hasAi)
-        {
-            AddDevice("AI", string.Empty, $"Agent {_state.Agents.Count}개");
-        }
-
-        if (hasCaffeine)
-        {
-            ResourceBalance caffeine = _state.GetResource(ResourceType.Caffeine);
-            double amount = _state.GetAmount(caffeine.Type);
-            double limit = _state.GetLimit(caffeine.Type);
-            AddValue(caffeine.ShortName, amount, limit, caffeine.Decimals, FormatBuff(_state.CaffeineMultiplier));
-        }
-
-        if (hasFlow)
-        {
-            AddValue("몰입", _state.Flow, _state.Balance.MaxFlow, 0, FormatBuff(_state.FlowMultiplier));
-        }
-    }
-
-    // 이름, 막대, 값, 오른쪽 정보가 있는 줄을 넣는다(한계치가 없으면 막대도 없음)
-    private void AddValue(string label, double amount, double limit, int decimals, string info)
-    {
-        string value = TerminalFormat.Number(amount, decimals);
         if (_frame.IsCompact)
         {
-            AddCompact(label, value, info);
+            devices.ForEach(_frame.AddFramed);
             return;
         }
 
-        string bar = string.Empty;
-        if (!double.IsPositiveInfinity(limit))
+        string row = string.Empty;
+        for (int i = 0; i < devices.Count; i++)
         {
-            bar = _frame.BuildBar(amount / limit, BarLength);
-            value = $"{value} / {TerminalFormat.Number(limit, decimals > 1 ? decimals : 0)}";
+            row += i == 0 ? devices[i] : $"{At(i * DeviceColumns + 2)}{devices[i]}";
         }
 
-        _frame.AddFramed(
-            $"{label}{TerminalColumns.At(BarColumn)}{bar}"
-            + $"{TerminalColumns.At(ValueColumn)}{value}{TerminalColumns.At(InfoColumn)}{info}");
+        _frame.AddFramed(row);
     }
 
-    // 이름, 레벨, 효과가 있는 줄을 넣는다(좁으면 레벨은 생략)
-    private void AddDevice(string label, string level, string effect)
+    // 재화 옆에 보일 정보를 만든다(코드는 자동으로 얻는 초당 코드, 팬은 판매액 배율)
+    private string GetResourceInfo(ResourceType type)
     {
-        if (_frame.IsCompact)
+        return type switch
         {
-            _frame.AddFramed($"{label}{TerminalColumns.At(CompactValueColumn)}{effect}");
-            return;
-        }
-
-        _frame.AddFramed($"{label}{TerminalColumns.At(BarColumn)}{level}{TerminalColumns.At(ValueColumn)}{effect}");
+            ResourceType.Code when _state.CodePerSecond > 0d =>
+                ScreenFrame.Colorize($"{TerminalFormat.Compact(_state.CodePerSecond, "+0.##")}/초", GoodColor),
+            ResourceType.Fans => $"판매액 ×{FormatMultiplier(_state.FanRevenueMultiplier)}",
+            _ => string.Empty,
+        };
     }
 
-    // 좁은 화면의 한 줄을 넣는다
-    private void AddCompact(string label, string value, string info)
+    // 이름, 값, 오른쪽 정보가 있는 줄을 넣는다
+    private void AddValue(string label, string value, string info)
     {
-        _frame.AddFramed(
-            $"{label}{TerminalColumns.At(CompactValueColumn)}{value}{TerminalColumns.At(CompactInfoColumn)}{info}");
+        int valueColumn = _frame.IsCompact ? CompactValueColumn : ValueColumn;
+        int infoColumn = _frame.IsCompact ? CompactInfoColumn : InfoColumn;
+        _frame.AddFramed($"{label}{At(valueColumn)}{value}{At(infoColumn)}{info}");
     }
 
-    // 값의 오른쪽에 보일 정보를 만든다(보너스가 있는 재화는 보너스, 나머지는 증감량)
-    private string BuildInfo(ResourceType type)
+    // 장비의 이름, 레벨, 효과를 이어 붙인다
+    private string FormatDevice(string name, SkillType type, string effect)
     {
-        double amount = _state.GetAmount(type);
-        switch (type)
-        {
-            case ResourceType.Reputation:
-                return $"팬 획득 +{TerminalFormat.Number(amount / _state.Balance.ReputationPerBonus * 100d, 0)}%";
-            case ResourceType.Engine:
-                return $"생산 개수 +{TerminalFormat.Number(amount * _state.Balance.PackageBonusPerEngine * 100d, 0)}%";
-        }
-
-        // 기술 부채는 쌓일수록 나쁘므로 색을 반대로 씀
-        bool isBad = type == ResourceType.TechnicalDebt;
-        if (amount >= _state.GetLimit(type))
-        {
-            return Colorize(LimitText, !isBad);
-        }
-
-        double rate = _state.GetRate(type);
-        bool isVisible = Math.Abs(rate) * SecondsPerHour >= MinRatePerHour;
-        return isVisible ? Colorize(FormatRate(rate), rate > 0d != isBad) : string.Empty;
+        return $"{name} Lv.{_state.GetSkillLevel(type)}  {effect}";
     }
 
-    private string FormatLevel(UpgradeType type)
+    // 배율을 소수 둘째 자리까지 버려서 표시한다
+    private static string FormatMultiplier(double multiplier)
     {
-        return $"Lv.{_state.GetUpgradeLevel(type)}";
+        return TerminalFormat.Number(multiplier, 2);
     }
 
-    // 버프 배율을 만든다(버프가 없으면 비움)
-    private static string FormatBuff(double multiplier)
+    private static string Format(string format, double value)
     {
-        return multiplier > 1d
-            ? string.Format(CultureInfo.InvariantCulture, "코딩 ×{0:0.##}", multiplier)
-            : string.Empty;
+        return string.Format(CultureInfo.InvariantCulture, format, value);
     }
 
-    // 증감량을 만든다(너무 작으면 시간당으로 바꿈)
-    private static string FormatRate(double rate)
+    private static string At(int column)
     {
-        return Math.Abs(rate) >= MinRatePerSecond - DisplayTolerance
-            ? $"{TerminalFormat.Compact(rate, RateFormat)}/초"
-            : $"{TerminalFormat.Compact(rate * SecondsPerHour, RateFormat)}/시간";
-    }
-
-    private static string Colorize(string text, bool isGood)
-    {
-        return $"<color={(isGood ? GoodColor : BadColor)}>{text}</color>";
+        return TerminalColumns.At(column);
     }
 }

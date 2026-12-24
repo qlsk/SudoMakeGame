@@ -10,7 +10,7 @@ public class ReleaseProgram : IProgram
     private const string StatusText = "release  Enter 배포";
 
     private readonly GameState _state;
-    private readonly ReleaseScreen _screen;
+    private readonly ReleaseScreen _screen = new();
 
     // 화면 줄을 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
@@ -27,7 +27,6 @@ public class ReleaseProgram : IProgram
     public ReleaseProgram(GameState state)
     {
         _state = state;
-        _screen = new ReleaseScreen(state);
     }
 
     public void Start(TerminalSession session)

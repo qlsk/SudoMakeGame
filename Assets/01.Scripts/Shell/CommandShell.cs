@@ -35,12 +35,10 @@ public class CommandShell
     // 등록된 명령어 목록(등록 순서, 잠긴 명령어 포함)
     public IReadOnlyList<ICommand> Commands => _commandList;
 
-    // hasPaneRoom은 pane을 하나 더 띄울 수 있는지 알려 준다(넣지 않으면 항상 가능)
     // createOption은 option을 만든다(넣지 않으면 option을 실행할 수 없음)
     // getLoginId는 로그인한 아이디를 돌려준다(넣지 않으면 로컬)
     public CommandShell(
         GameState state,
-        Func<bool> hasPaneRoom = null,
         Func<IProgram> createOption = null,
         Func<string> getLoginId = null)
     {
@@ -54,9 +52,9 @@ public class CommandShell
         Register(new CatCommand(state));
         Register(new ClearCommand());
 
-        // 암호 탐색 명령어는 이정표를 달성해야 쓸 수 있음
-        Register(new UnzipCommand(state), () => state.HasMilestone(MilestoneType.Compression));
-        Register(new GrepCommand(), () => state.HasMilestone(MilestoneType.RegularExpression));
+        // 암호 탐색 명령어는 이정표 스킬을 배워야 쓸 수 있음
+        Register(new UnzipCommand(state), () => state.HasSkill(SkillType.Compression));
+        Register(new GrepCommand(), () => state.HasSkill(SkillType.RegularExpression));
 
         // 최종 명령어는 처음부터 쓸 수 있고 암호를 맞혀야 엔딩
         Register(new SudoCommand(state));
@@ -66,10 +64,8 @@ public class CommandShell
         _programs.Add(ProgramNames.Stats, () => new StatsProgram(state));
         _programs.Add(ProgramNames.Build, () => new BuildProgram(state));
         _programs.Add(ProgramNames.Release, () => new ReleaseProgram(state));
-        _programs.Add(ProgramNames.Learn, () => new LearnProgram(state));
         _programs.Add(ProgramNames.Upgrade, () => new UpgradeProgram(state));
         _programs.Add(ProgramNames.Debug, () => new DebugProgram(state));
-        _programs.Add(ProgramNames.Ai, () => new AiProgram(state, hasPaneRoom ?? (() => true)));
         if (createOption != null)
         {
             _programs.Add(ProgramNames.Option, createOption);

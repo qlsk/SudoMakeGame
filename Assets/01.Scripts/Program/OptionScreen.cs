@@ -71,8 +71,7 @@ public class OptionScreen
         lines.Add("모든 진행을 지웁니다.");
         lines.Add("되돌릴 수 없습니다.");
         _frame.AddBorder(LostTitle, CostText.ShortageColor);
-        _frame.AddFramed("재화, 능력치, 업그레이드");
-        _frame.AddFramed("배운 지식, AI Agent");
+        _frame.AddFramed("재화, 스킬, 버그");
         _frame.AddFramed("build.log, 찾은 암호 단서");
         _frame.AddBorder(KeptTitle, OnColor);
         _frame.AddFramed("소리 설정, 계정");

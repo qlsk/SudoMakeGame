@@ -2,21 +2,14 @@
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 규모와 재료를 번호로 골라 게임을 빌드하는 프로그램
+// 규모를 번호로 골라 게임을 빌드하는 프로그램
 public class BuildProgram : IProgram
 {
     // 화면에 남기는 최대 로그 줄 수
     private const int MaxLogLines = 60;
 
     private const string IdleStatus = "build";
-
-    // 재료를 묻는 순서
-    private static readonly ResourceType[] MaterialOrder =
-    {
-        ResourceType.Idea,
-        ResourceType.Asset,
-        ResourceType.Module,
-    };
+    private const string ScalePrompt = "규모 번호:";
 
     private readonly GameState _state;
     private readonly UnlockRules _rules;
@@ -28,20 +21,10 @@ public class BuildProgram : IProgram
     private readonly List<string> _logLines = new();
     private readonly List<string> _newLogLines = new();
 
-    // 재료별로 고른 개수(MaterialOrder 순서)
-    private readonly int[] _materials = new int[MaterialOrder.Length];
+    // 규모 목록 아래에 보이는 결과나 안내(코드가 바뀌어 목록을 다시 그려도 남김)
+    private readonly List<string> _notes = new();
 
     private TerminalSession _session;
-
-    // 고른 규모(고르기 전에는 null)와 지금 묻는 재료의 순서
-    private GameScaleBalance _scale;
-    private int _materialIndex;
-
-    // 재료를 묻는 화면 아래에 보이는 안내(없으면 빈 문자열)
-    private string _materialMessage = string.Empty;
-
-    // 규모 목록 아래에 보이는 결과나 안내(코드가 바뀌어 목록을 다시 그려도 남김)
-    private readonly List<string> _scaleNotes = new();
 
     // 규모 목록에 표시 중인 보유 코드(소수점 버림)
     private double _shownCode;
@@ -91,39 +74,25 @@ public class BuildProgram : IProgram
 
     public void HandleLine(string line)
     {
-        // 규모를 고르기 전이면 규모 번호, 고른 뒤에는 재료 개수
-        if (_scale == null)
-        {
-            SelectScale(line);
-        }
-        else
-        {
-            SelectMaterial(line);
-        }
+        _notes.Clear();
+        SelectScale(line);
     }
 
     public void Tick(float deltaTime)
     {
         if (_job == null)
         {
-            // 고르는 화면은 pane 크기가 달라졌을 때만 다시 그림
+            // 규모 목록은 pane 크기가 달라졌을 때만 다시 그림
             if (!HasSameSize())
             {
-                RenderChoice();
+                RenderScales();
             }
 
             return;
         }
 
         // 빌드 시간은 GameState가 흐르게 하고, 여기서는 진행한 만큼 로그와 상태 줄만 갱신
-        WriteCompileLog();
-        if (_job.IsCompleted)
-        {
-            FinishBuild();
-            return;
-        }
-
-        ShowProgress();
+        UpdateBuild();
     }
 
     public void Interrupt()
@@ -134,18 +103,21 @@ public class BuildProgram : IProgram
             return;
         }
 
-        // 진행 중인 빌드를 멈추고 재료를 돌려받음
-        _job.Cancel();
-        _session.FileSystem.AppendBuildLog(new[] { "make: *** interrupted" });
-        _session.AppendOutput("빌드를 중단했습니다. 코드와 재료를 돌려받았습니다.");
+        // 진행 중인 빌드를 멈추고 코드를 돌려받음(화면에 반영하기 전에 끝난 빌드는 그대로 둠)
+        if (!_job.IsCompleted)
+        {
+            _job.Cancel();
+            _session.FileSystem.AppendBuildLog(new[] { "make: *** interrupted" });
+            _session.AppendOutput("빌드를 중단했습니다. 코드를 돌려받았습니다.");
+        }
+
         _job = null;
     }
 
-    // 규모 목록을 보이고 번호를 입력받는다(아래에 보일 결과나 안내를 먼저 _lines에 넣어 둠)
+    // 규모 목록을 보이고 번호를 입력받는다(아래에 보일 결과나 안내는 먼저 _notes에 넣어 둠)
     private void ShowScales()
     {
         // 해금된 규모만 모음
-        _scale = null;
         _scales.Clear();
         foreach (GameScaleBalance scale in _state.Balance.Scales)
         {
@@ -155,11 +127,8 @@ public class BuildProgram : IProgram
             }
         }
 
-        // 아래에 보일 결과나 안내를 남겨 두고 목록을 그림
-        _scaleNotes.Clear();
-        _scaleNotes.AddRange(_lines);
         SetStatus(IdleStatus);
-        _session.EnableLineInput("규모 번호:");
+        _session.EnableLineInput(ScalePrompt);
         RenderScales();
     }
 
@@ -167,124 +136,50 @@ public class BuildProgram : IProgram
     private void RenderScales()
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
-        _screen.BuildScales(_lines, _session.Columns, _session.Rows, _scales, _scaleNotes);
+        _screen.BuildScales(_lines, _session.Columns, _session.Rows, _scales, _notes);
         _session.SetScreen(_lines);
-        _lines.Clear();
     }
 
     // 규모를 고르는 중에 보유 코드가 바뀌면 목록을 다시 그린다
     private void OnResourceChanged(ResourceType type)
     {
-        bool isChoosingScale = _job == null && _scale == null;
-        if (isChoosingScale && type == ResourceType.Code
+        if (_job == null && type == ResourceType.Code
             && Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode)
         {
             RenderScales();
         }
     }
 
-    // 입력한 번호의 규모를 고르고 재료를 묻기 시작한다
+    // 입력한 번호의 규모를 바로 빌드한다
     private void SelectScale(string line)
     {
-        if (!TryParseNumber(line, 1, _scales.Count, out int number))
+        if (!int.TryParse(line.Trim(), out int number) || number < 1 || number > _scales.Count)
         {
-            _lines.Add($"1부터 {_scales.Count} 사이의 번호를 입력하세요.");
+            _notes.Add($"1부터 {_scales.Count} 사이의 번호를 입력하세요.");
             ShowScales();
             return;
         }
 
-        // 에셋을 최대로 넣어도 코드가 모자라면 재료를 묻지 않음
-        _scale = _scales[number - 1];
-        Array.Clear(_materials, 0, _materials.Length);
-        BuildMaterials cheapest = new(0, GetMaxMaterial(ResourceType.Asset), 0);
-        if (!_state.CanAfford(new BuildPlan(_state, _scale, cheapest).Costs))
+        // 다른 pane에서 빌드하는 중이면 코드를 쓰지 않고 알림
+        if (_state.CurrentBuild != null)
         {
-            ShowNotEnoughCode(new BuildPlan(_state, _scale, cheapest));
+            _notes.Add("이미 빌드 중입니다.");
+            ShowScales();
             return;
         }
 
-        _materialIndex = 0;
-        AskNextMaterial();
+        StartBuild(_scales[number - 1]);
     }
 
-    // 입력한 개수만큼 재료를 고르고 다음으로 넘어간다(빈 줄은 0개)
-    private void SelectMaterial(string line)
+    // 코드를 내고 빌드를 시작한다(코드가 모자라면 알리고 규모 목록으로 돌아감)
+    private void StartBuild(GameScaleBalance scale)
     {
-        int max = GetMaxMaterial(MaterialOrder[_materialIndex]);
-        int count = 0;
-        if (!string.IsNullOrWhiteSpace(line) && !TryParseNumber(line, 0, max, out count))
+        if (!BuildJob.TryStart(_state, scale, out _job))
         {
-            ShowMaterialQuestion($"0부터 {max} 사이의 숫자를 입력하세요.");
-            return;
-        }
-
-        _materials[_materialIndex] = count;
-        _materialIndex++;
-        AskNextMaterial();
-    }
-
-    // 넣을 수 있는 다음 재료를 묻고, 더 없으면 빌드를 시작한다
-    private void AskNextMaterial()
-    {
-        // 가진 것이 없는 재료는 건너뜀
-        while (_materialIndex < MaterialOrder.Length && GetMaxMaterial(MaterialOrder[_materialIndex]) == 0)
-        {
-            _materialIndex++;
-        }
-
-        if (_materialIndex < MaterialOrder.Length)
-        {
-            ShowMaterialQuestion(string.Empty);
-            return;
-        }
-
-        StartBuild();
-    }
-
-    // 지금까지 고른 계획을 보이고 재료 개수를 입력받는다
-    private void ShowMaterialQuestion(string message)
-    {
-        ResourceType type = MaterialOrder[_materialIndex];
-        _materialMessage = message;
-        _session.EnableLineInput($"{GetMaterialName(type)} (0~{GetMaxMaterial(type)}):");
-        RenderMaterialQuestion();
-    }
-
-    // 지금까지 고른 계획과 묻는 재료의 설명을 그린다(입력 중인 개수는 지우지 않음)
-    private void RenderMaterialQuestion()
-    {
-        string hint = GetMaterialHint(MaterialOrder[_materialIndex]);
-        _screen.BuildPlanChoice(_lines, _session.Columns, _session.Rows, CreatePlan(), hint, _materialMessage);
-        _session.SetScreen(_lines);
-        _lines.Clear();
-    }
-
-    // 규모나 재료를 고르는 화면을 다시 그린다
-    private void RenderChoice()
-    {
-        if (_scale == null)
-        {
-            RenderScales();
-        }
-        else
-        {
-            RenderMaterialQuestion();
-        }
-    }
-
-    private bool HasSameSize()
-    {
-        return _screen.HasSameSize(_session.Columns, _session.Rows);
-    }
-
-    // 코드와 재료를 내고 빌드를 시작한다
-    private void StartBuild()
-    {
-        // 고르는 동안 코드가 줄었거나 에셋을 덜 넣어 모자랄 수 있음
-        BuildPlan plan = CreatePlan();
-        if (!BuildJob.TryStart(_state, plan, out _job))
-        {
-            ShowNotEnoughCode(plan);
+            string required = TerminalFormat.Number(scale.RequiredCode);
+            string owned = TerminalFormat.Number(_state.GetAmount(ResourceType.Code));
+            _notes.Add($"코드가 부족합니다. (필요 {required} / 보유 {owned})");
+            ShowScales();
             return;
         }
 
@@ -292,14 +187,14 @@ public class BuildProgram : IProgram
         _writtenLogLines = 0;
         _logLines.Clear();
         _session.DisableLineInput();
-        WriteLog($"make {BuildLogText.GetTarget(plan.Scale.Scale)}");
+        WriteLog($"make {BuildLogText.GetTarget(scale.Scale)}");
         ShowProgress();
     }
 
     // 저장하기 전까지 나온 로그를 다시 보인다(build.log에는 이미 있으므로 화면에만 그림)
     private void ResumeBuild()
     {
-        GameScale scale = _job.Plan.Scale.Scale;
+        GameScale scale = _job.Scale.Scale;
         _writtenLogLines = (int)(_job.Progress * BuildLogText.GetLineCount(scale));
         _logLines.Add($"make {BuildLogText.GetTarget(scale)}");
         for (int i = Math.Max(0, _writtenLogLines - MaxLogLines); i < _writtenLogLines; i++)
@@ -311,31 +206,35 @@ public class BuildProgram : IProgram
         ShowProgress();
     }
 
+    // 진행한 만큼 로그와 상태 줄을 갱신하고, 끝났으면 결과를 보인다
+    private void UpdateBuild()
+    {
+        WriteCompileLog();
+        if (_job.IsCompleted)
+        {
+            FinishBuild();
+        }
+        else
+        {
+            ShowProgress();
+        }
+    }
+
     // 끝난 빌드의 결과를 규모 목록 아래에 보인다
     private void FinishBuild()
     {
-        // 막지 못한 치명 버그와 완료 표시를 로그에 남김
-        _newLogLines.Clear();
-        BuildLogText.AddResultLines(_newLogLines, _job.Plan);
-        FlushLog();
-        _screen.AddResult(_lines, _job);
+        // 완료 표시를 로그에 남김
+        WriteLog(BuildLogText.GetResultLine(_job.Scale.Scale));
+        _notes.Clear();
+        BuildScreen.AddResult(_notes, _job.Result);
         _job = null;
-        ShowScales();
-    }
-
-    // 모자란 코드를 알리고 규모 목록으로 돌아간다
-    private void ShowNotEnoughCode(BuildPlan plan)
-    {
-        string required = TerminalFormat.Number(plan.RequiredCode);
-        string owned = TerminalFormat.Number(_state.GetAmount(ResourceType.Code));
-        _lines.Add($"코드나 재료가 부족합니다. (필요 코드 {required} / 보유 {owned})");
         ShowScales();
     }
 
     // 진행률에 맞는 줄까지 컴파일 로그를 출력한다
     private void WriteCompileLog()
     {
-        GameScale scale = _job.Plan.Scale.Scale;
+        GameScale scale = _job.Scale.Scale;
         int target = (int)(_job.Progress * BuildLogText.GetLineCount(scale));
         if (target <= _writtenLogLines)
         {
@@ -379,13 +278,12 @@ public class BuildProgram : IProgram
 
         _screen.BuildLog(_lines, _session.Columns, _session.Rows, _job, _logLines);
         _session.SetScreen(_lines);
-        _lines.Clear();
     }
 
     // 진행률과 남은 시간을 상태 줄에 표시하고, 달라진 것이 있으면 화면도 다시 그린다
     private void ShowProgress()
     {
-        string name = BuildScreen.GetScaleName(_job.Plan.Scale.Scale);
+        string name = BuildScreen.GetScaleName(_job.Scale.Scale);
         int percent = (int)(_job.Progress * 100d);
         string status = $"{name} {percent}%  {TerminalFormat.Duration(_job.RemainingSeconds)}";
         if (status != _shownStatus || _isLogChanged || !HasSameSize())
@@ -406,47 +304,8 @@ public class BuildProgram : IProgram
         }
     }
 
-    private BuildPlan CreatePlan()
+    private bool HasSameSize()
     {
-        return new BuildPlan(_state, _scale, new BuildMaterials(_materials[0], _materials[1], _materials[2]));
-    }
-
-    // 가진 양과 빌드당 최대 개수 중 작은 값을 구한다
-    private int GetMaxMaterial(ResourceType type)
-    {
-        int max = type switch
-        {
-            ResourceType.Idea => _state.Balance.MaxIdeasPerBuild,
-            ResourceType.Asset => _state.Balance.MaxAssetsPerBuild,
-            ResourceType.Module => _state.Balance.MaxModulesPerBuild,
-            _ => throw new ArgumentOutOfRangeException(nameof(type), type, "빌드에 넣을 수 없는 재화입니다."),
-        };
-        return Math.Min(max, (int)_state.GetAmount(type));
-    }
-
-    private static string GetMaterialName(ResourceType type)
-    {
-        return type switch
-        {
-            ResourceType.Idea => "아이디어",
-            ResourceType.Asset => "에셋",
-            _ => "모듈",
-        };
-    }
-
-    private static string GetMaterialHint(ResourceType type)
-    {
-        return type switch
-        {
-            ResourceType.Idea => "아이디어: 품질 상승",
-            ResourceType.Asset => "에셋: 필요 코드 감소, 품질 상승",
-            _ => "모듈: 빌드 시간 감소, 끝나면 기술 부채 감소",
-        };
-    }
-
-    // 입력한 글자가 범위 안의 정수인지 확인한다
-    private static bool TryParseNumber(string text, int min, int max, out int number)
-    {
-        return int.TryParse(text.Trim(), out number) && number >= min && number <= max;
+        return _screen.HasSameSize(_session.Columns, _session.Rows);
     }
 }

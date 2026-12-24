@@ -62,27 +62,22 @@ public class UnlockTests
     }
 
     [Test]
-    public void Release_AppearsAfterBuild_ThenLearnAndUpgradeAfterRelease()
+    public void Release_AppearsAfterBuild_ThenUpgradeAfterRelease()
     {
         AssertInstalled(ProgramNames.Release, false);
         _state.RecordBuild();
         AssertInstalled(ProgramNames.Release, true);
-        AssertInstalled(ProgramNames.Learn, false);
-
+        AssertInstalled(ProgramNames.Upgrade, false);
         _state.RecordRelease();
-        AssertInstalled(ProgramNames.Learn, true);
         AssertInstalled(ProgramNames.Upgrade, true);
     }
 
     [Test]
-    public void DebugAndAi_AppearWithKnowledge()
+    public void Debug_AppearsWithQualityAssurance()
     {
-        _state.AddKnowledge(KnowledgeType.QualityAssurance);
+        AssertInstalled(ProgramNames.Debug, false);
+        _state.RaiseSkill(SkillType.QualityAssurance);
         AssertInstalled(ProgramNames.Debug, true);
-        AssertInstalled(ProgramNames.Ai, false);
-
-        _state.AddKnowledge(KnowledgeType.ArtificialIntelligence);
-        AssertInstalled(ProgramNames.Ai, true);
     }
 
     // 해금을 반영한 뒤 실행 파일이 bin/에 있는지 확인한다

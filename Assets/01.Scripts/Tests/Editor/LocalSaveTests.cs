@@ -82,6 +82,22 @@ public class LocalSaveTests
         Assert.Throws<SaveDataException>(() => _store.LoadAsync().GetAwaiter().GetResult());
     }
 
+    [Test]
+    public void Load_KeepsOutdatedFileAndStartsNew()
+    {
+        // 이어서 할 수 없는 예전 저장은 따로 남기고 처음부터 시작함
+        const string old = "{\"version\":1,\"amounts\":{\"KnowHow\":5.0}}";
+        SaveFolder folder = new(_path);
+        folder.Write("save.json", old);
+        Assert.That(_store.LoadAsync().Result, Is.Null);
+        Assert.That(_store.HasOutdatedSave, Is.True);
+
+        _store.SaveToDisk(new SaveData { BuildCount = 1 });
+        Assert.That(folder.Read("save-old.json"), Is.EqualTo(old));
+        Assert.That(_store.LoadAsync().Result.BuildCount, Is.EqualTo(1));
+        Assert.That(_store.HasOutdatedSave, Is.False);
+    }
+
     private FileStream Lock()
     {
         return new FileStream(Path.Combine(_path, "save.json"), FileMode.Open, FileAccess.Read, FileShare.None);

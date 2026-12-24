@@ -230,6 +230,11 @@ public class BootProgram : IProgram
     // 게임을 시작하면서 알려야 하는 일이 있으면 돌려준다
     private string GetNotice(ISaveStore store, SaveData data)
     {
+        if (store.HasOutdatedSave)
+        {
+            return "게임이 크게 바뀌어 예전 저장은 이어서 할 수 없습니다. 이 PC에 따로 보관하고 새 게임으로 시작합니다.";
+        }
+
         if (store == _cloudStore && _cloudStore.HasDiscardedPending)
         {
             return "다른 PC에서 새로 진행한 기록을 불러왔습니다. 이 PC에서 올리지 못한 진행은 사라졌습니다.";

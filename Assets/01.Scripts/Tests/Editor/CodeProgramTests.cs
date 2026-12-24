@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using System;
+using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
 
@@ -14,7 +15,7 @@ public class CodeProgramTests
     public void SetUp()
     {
         // README를 읽어 열린 ./code를 실행한 상태로 시작
-        _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
+        _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath), new Random(1));
         VirtualFileSystem fileSystem = new();
         _session = new TerminalSession(new CommandShell(_state), fileSystem);
         _session.Submit("cat docs/README.txt");
@@ -23,71 +24,52 @@ public class CodeProgramTests
     }
 
     [Test]
-    public void Start_ShowsCurrentCode()
-    {
-        Assert.That(_session.IsProgramRunning, Is.True);
-        Assert.That(_session.StatusText, Is.EqualTo("코드 0 / 500"));
-    }
-
-    [Test]
     public void HandleKey_GainsCodeAndUpdatesStatus()
     {
+        Assert.That(_session.StatusText, Is.EqualTo("코드 0  키당 1"));
         _session.HandleKey(Key.A);
         _session.HandleKey(Key.B);
-
-        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(2d));
-        Assert.That(_state.TotalCode, Is.EqualTo(2d));
-        Assert.That(_session.StatusText, Is.EqualTo("코드 2 / 500"));
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(2));
+        Assert.That(_session.StatusText, Is.EqualTo("코드 2  키당 1.01"));
     }
 
     [Test]
-    public void Tick_ReflectsCodeChangedElsewhere()
+    public void Status_ChangesOnlyWithValues()
     {
-        // 다른 pane이나 업그레이드로 코드와 한계치가 바뀐 상황
+        // 다른 pane이 코드를 얻으면 다음 프레임에 반영
         _state.Add(ResourceType.Code, 1234d);
-        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(500d));
-        _state.AddUpgradeLevel(UpgradeType.Hdd);
-        _state.Add(ResourceType.Code, 499.9d);
         _session.Tick(0.1f);
-
-        // 소수점은 버리고 천 단위로 끊어 표시
-        Assert.That(_session.StatusText, Is.EqualTo("코드 999 / 1.00k"));
-    }
-
-    [Test]
-    public void Status_ChangesOnlyWithCode()
-    {
-        // 시간이 흐르지 않아도 코드가 바뀌면 바로 갱신
-        _state.Add(ResourceType.Code, 7d);
-        Assert.That(_session.StatusText, Is.EqualTo("코드 7 / 500"));
+        Assert.That(_session.StatusText, Is.EqualTo("코드 1.23k  키당 1"));
 
         // 다른 재화가 바뀌거나 보이는 값이 같으면 다시 그리지 않음
         int changes = 0;
         _session.StatusChanged += () => changes++;
         _state.Add(ResourceType.Money, 5d);
         _state.Add(ResourceType.Code, 0.4d);
+        _session.Tick(0.1f);
         Assert.That(changes, Is.EqualTo(0));
+
+        // 키당 코드가 커지면 다시 그림
+        _state.RaiseSkill(SkillType.BasicProgramming);
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Is.EqualTo("코드 1.23k  키당 3"));
     }
 
     [Test]
-    public void HandleKey_WhenFull_ChangesNothing()
+    public void Critical_ShowsBrieflyInYellow()
     {
-        // 한계치 바로 아래에서 친 키는 한계치까지 채움
-        _state.AddKnowledge(KnowledgeType.DeepWork);
-        _state.Add(ResourceType.Code, 499.5d);
-        _session.HandleKey(Key.A);
-        Assert.That(_state.IsCodeFull, Is.True);
-        string[] screen = System.Linq.Enumerable.ToArray(_session.ScreenLines);
-        long keystrokes = _state.TotalKeystrokes;
-        double flow = _state.Flow;
+        _state.RaiseSkill(SkillType.BasicProgramming, 10);
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        for (int i = 0; i < 100 && !_session.StatusText.Contains("CRITICAL!"); i++)
+        {
+            _session.HandleKey(Key.A);
+        }
 
-        // 가득 찬 뒤에는 소스, 몰입, 총 타이핑이 그대로이고 공지만 보임
-        _session.HandleKey(Key.B);
-        Assert.That(_session.ScreenLines, Is.EqualTo(screen));
-        Assert.That(_state.TotalKeystrokes, Is.EqualTo(keystrokes));
-        Assert.That(_state.Flow, Is.EqualTo(flow));
-        Assert.That(_session.NoticeText, Is.EqualTo("코드가 가득 찼습니다."));
-        Assert.That(_state.WriteCode(), Is.EqualTo(0d));
+        Assert.That(_session.StatusText, Does.Contain("<color=#E3B341>CRITICAL! +"));
+        _session.Tick(1f);
+        Assert.That(_session.StatusText, Does.Contain("CRITICAL!"));
+        _session.Tick(1f);
+        Assert.That(_session.StatusText, Does.Not.Contain("CRITICAL!").And.Contain("키당"));
     }
 
     [Test]
@@ -96,7 +78,6 @@ public class CodeProgramTests
         _session.HandleKey(Key.A);
         _session.InterruptProgram();
         _session.Submit("./bin/code");
-
-        Assert.That(_session.StatusText, Is.EqualTo("코드 1 / 500"));
+        Assert.That(_session.StatusText, Does.StartWith("코드 1  "));
     }
 }

@@ -1,6 +1,6 @@
 ﻿using System;
 
-// 게임 상태로 프로그램과 재화가 해금되었는지 판단하는 클래스(조건은 GDD 3장, 4장)
+// 게임 상태로 프로그램, 규모, 스킬이 해금되었는지 판단하는 클래스(조건은 GDD 3장, 8장)
 public class UnlockRules
 {
     private readonly GameState _state;
@@ -20,9 +20,8 @@ public class UnlockRules
             ProgramNames.Stats => _state.TotalCode > 0d,
             ProgramNames.Build => _state.HasRunStats,
             ProgramNames.Release => _state.BuildCount > 0,
-            ProgramNames.Learn or ProgramNames.Upgrade => _state.ReleaseCount > 0,
-            ProgramNames.Debug => _state.HasKnowledge(KnowledgeType.QualityAssurance),
-            ProgramNames.Ai => _state.HasKnowledge(KnowledgeType.ArtificialIntelligence),
+            ProgramNames.Upgrade => _state.ReleaseCount > 0,
+            ProgramNames.Debug => _state.HasSkill(SkillType.QualityAssurance),
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, "해금 조건이 없는 프로그램입니다."),
         };
     }
@@ -30,47 +29,29 @@ public class UnlockRules
     // 빌드에서 고를 수 있는 규모인지 확인한다
     public bool IsScaleUnlocked(GameScaleBalance scale)
     {
-        return _state.GetAmount(ResourceType.Fans) >= scale.RequiredFans
-            && (!scale.RequiresQualityAssurance || _state.HasKnowledge(KnowledgeType.QualityAssurance));
+        return _state.GetAmount(ResourceType.Fans) >= scale.RequiredFans;
     }
 
-    // 선행 지식을 모두 배워 learn에 보일 수 있는 지식인지 확인한다
-    public bool IsKnowledgeUnlocked(KnowledgeBalance knowledge)
+    // 앞 스킬이 필요한 레벨에 닿아 열린 스킬인지 확인한다
+    public bool IsSkillUnlocked(SkillBalance skill)
     {
-        foreach (KnowledgeType prerequisite in knowledge.Prerequisites)
-        {
-            if (!_state.HasKnowledge(prerequisite))
-            {
-                return false;
-            }
-        }
-
-        return true;
+        return !skill.HasPrerequisite || _state.GetSkillLevel(skill.Prerequisite) >= skill.RequiredLevel;
     }
 
-    // upgrade에 보일 수 있는 업그레이드인지 확인한다
-    public bool IsUpgradeUnlocked(UpgradeBalance upgrade)
+    // upgrade의 트리에 보일 스킬인지 확인한다(앞 스킬을 1레벨이라도 배웠으면 잠겨 있어도 ???로 보임)
+    public bool IsSkillVisible(SkillBalance skill)
     {
-        return IsConditionMet(upgrade.UnlockCondition, upgrade.UnlockKnowledge);
+        return !skill.HasPrerequisite || _state.HasSkill(skill.Prerequisite);
     }
 
-    // 재화나 능력치를 화면에 보여 줘도 되는지 확인한다
+    // 재화를 화면에 보여 줘도 되는지 확인한다
     public bool IsResourceUnlocked(ResourceType type)
     {
-        ResourceBalance resource = _state.GetResource(type);
-        return IsConditionMet(resource.UnlockCondition, resource.UnlockKnowledge);
-    }
-
-    // 데이터에 적힌 해금 조건을 채웠는지 확인한다(knowledge는 조건이 지식 습득일 때만 씀)
-    private bool IsConditionMet(UnlockCondition condition, KnowledgeType knowledge)
-    {
-        return condition switch
+        return type switch
         {
-            UnlockCondition.FirstRelease => _state.ReleaseCount > 0,
-            UnlockCondition.Knowledge => _state.HasKnowledge(knowledge),
-            UnlockCondition.Code => IsProgramUnlocked(ProgramNames.Code),
-            UnlockCondition.FirstBuild => _state.BuildCount > 0,
-            _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "처리하지 않은 해금 조건입니다."),
+            ResourceType.Code => true,
+            ResourceType.Package => _state.BuildCount > 0,
+            _ => _state.ReleaseCount > 0,
         };
     }
 }

@@ -26,14 +26,44 @@ public class StatsProgramTests
     public void Start_ShowsOnlyUnlockedItems()
     {
         string screen = OpenStats();
-        Assert.That(screen, Does.Contain("누적 코드 1").And.Not.Contain("포맷"));
-        Assert.That(screen, Does.Contain("1 / 500"));
-        Assert.That(screen, Does.Contain("1.00 / 1.50"));
+        Assert.That(screen, Does.Contain("총 타이핑 1").And.Contain("키당 코드").And.Contain("몰입"));
 
         // 아직 얻을 수 없는 항목은 이름도 보이지 않음
-        Assert.That(screen, Does.Not.Contain("돈"));
-        Assert.That(screen, Does.Not.Contain("팬"));
-        Assert.That(screen, Does.Not.Contain("장비"));
+        foreach (string name in new[] { "패키지", "돈", "팬", "버그", "크리티컬", "자동 타수", "장비", "/초" })
+        {
+            Assert.That(screen, Does.Not.Contain(name));
+        }
+
+        // 패키지는 첫 빌드, 돈과 팬은 첫 배포 뒤에 보임
+        _state.RecordBuild();
+        Assert.That(OpenStats(), Does.Contain("패키지").And.Not.Contain("돈"));
+        _state.RecordRelease();
+        Assert.That(OpenStats(), Does.Contain("돈").And.Contain("판매액 ×1.00"));
+    }
+
+    [Test]
+    public void Skills_ShowTheirValues()
+    {
+        _state.RecordRelease();
+        _state.Add(ResourceType.Fans, 28400d);
+        _state.RaiseSkill(SkillType.Intuition);
+        _state.RaiseSkill(SkillType.OpenSourceLibrary);
+        _state.RaiseSkill(SkillType.QualityAssurance);
+        _state.RaiseSkill(SkillType.ArtificialIntelligence, 2);
+        _state.RaiseSkill(SkillType.Cpu, 2);
+        _state.RaiseSkill(SkillType.Tmux);
+        _state.Bugs.Create();
+        for (int i = 0; i < 77; i++)
+        {
+            _state.RecordKeystroke();
+        }
+
+        string screen = OpenStats();
+        Assert.That(screen, Does.Contain("판매액 ×9.42").And.Contain("버그 1개"));
+        Assert.That(screen, Does.Contain("10%").And.Contain("데미지 ×3.00"));
+        Assert.That(screen, Does.Contain("2.0타/초").And.Contain("<color=#3FB950>+2/초"));
+        Assert.That(screen, Does.Contain("[############----]").And.Contain("78 / 100").And.Contain("코드 ×1.39"));
+        Assert.That(screen, Does.Contain("CPU Lv.2  빌드 시간 -36%").And.Contain("tmux Lv.1  pane 2개"));
     }
 
     [Test]
@@ -42,35 +72,7 @@ public class StatsProgramTests
         OpenStats();
         _state.Add(ResourceType.Code, 499d);
         _session.Tick(0.2f);
-
-        string screen = GetScreen();
-        Assert.That(screen, Does.Contain("500 / 500"));
-        Assert.That(screen, Does.Contain("[################]"));
-        Assert.That(screen, Does.Contain("MAX"));
-    }
-
-    [Test]
-    public void Rate_ShowsPerSecondOrPerHour()
-    {
-        // 코딩 연습 5레벨: 코딩력은 시간당 18, 코드는 초당 0.5 감소
-        _state.Add(ResourceType.Code, 100d);
-        for (int i = 0; i < 5; i++)
-        {
-            _state.AddUpgradeLevel(UpgradeType.CodingPractice);
-        }
-
-        string screen = OpenStats();
-        Assert.That(screen, Does.Contain("<color=#3FB950>+18.0/시간"));
-        Assert.That(screen, Does.Contain("<color=#F85149>-0.5/초"));
-    }
-
-    [Test]
-    public void Debt_UsesReversedColors()
-    {
-        _state.AddKnowledge(KnowledgeType.Refactoring);
-        _state.Add(ResourceType.TechnicalDebt, 10d);
-        _state.AddUpgradeLevel(UpgradeType.CodeReview);
-        Assert.That(OpenStats(), Does.Contain("<color=#3FB950>-3.6/시간"));
+        Assert.That(GetScreen(), Does.Contain("500"));
     }
 
     [Test]
@@ -83,20 +85,10 @@ public class StatsProgramTests
         Assert.That(screen, Does.Not.Contain("["));
     }
 
-    [Test]
-    public void GetRate_IsZeroWhenBlocked()
-    {
-        // 코드가 0이면 더 줄지 않고, 상태를 읽기만 하므로 값도 바뀌지 않음
-        GameState state = new(_state.Balance);
-        state.AddUpgradeLevel(UpgradeType.CodingPractice);
-        Assert.That(state.GetRate(ResourceType.Code), Is.EqualTo(0d));
-        Assert.That(state.GetRate(ResourceType.CodingPower), Is.EqualTo(0.001d).Within(1e-9));
-        Assert.That(state.GetAmount(ResourceType.CodingPower), Is.EqualTo(1d));
-    }
-
     // stats를 실행하고 화면을 돌려준다
     private string OpenStats()
     {
+        _session.InterruptProgram();
         _session.Submit("./bin/stats");
         return GetScreen();
     }

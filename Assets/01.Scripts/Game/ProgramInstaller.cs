@@ -11,10 +11,8 @@ public class ProgramInstaller
         ProgramNames.Stats,
         ProgramNames.Build,
         ProgramNames.Release,
-        ProgramNames.Learn,
         ProgramNames.Upgrade,
         ProgramNames.Debug,
-        ProgramNames.Ai,
     };
 
     // 실행 파일을 새로 만들었을 때 알림(프로그램 이름)
@@ -47,11 +45,11 @@ public class ProgramInstaller
             }
         }
 
-        // 이정표 파일 시스템을 달성하면 숨김 파일이 보임
-        _fileSystem.CanSeeHidden = _state.HasMilestone(MilestoneType.FileSystem);
+        // 파일 시스템 스킬을 배우면 숨김 파일이 보임
+        _fileSystem.CanSeeHidden = _state.HasSkill(SkillType.FileSystem);
 
-        // 터미널 지식을 배우면 화면 분할 단축키를 알려 줌
-        if (!_hasPaneGuide && _state.HasKnowledge(KnowledgeType.Terminal))
+        // tmux를 배우면 화면 분할 단축키를 알려 줌
+        if (!_hasPaneGuide && _state.HasSkill(SkillType.Tmux))
         {
             _hasPaneGuide = true;
             _fileSystem.ShowPaneGuide();

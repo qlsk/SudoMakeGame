@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-// 소스 코드가 이어서 써지는 화면 줄을 만드는 클래스(code와 AI 코딩이 함께 씀)
+// 소스 코드가 이어서 써지는 화면 줄을 만드는 클래스(code가 씀)
 public class SourceWriter
 {
     // 화면에 남기는 최대 줄 수(전체 화면 pane을 채우고 남는 양)

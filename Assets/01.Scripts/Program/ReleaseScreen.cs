@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Globalization;
 
 // 지금 배포하면 받을 값과 마지막 배포 결과로 release 화면의 줄을 만드는 클래스
 public class ReleaseScreen
@@ -21,12 +20,6 @@ public class ReleaseScreen
     };
 
     private readonly ScreenFrame _frame = new(ProgramNames.Release, Art, TitleColor);
-    private readonly GameState _state;
-
-    public ReleaseScreen(GameState state)
-    {
-        _state = state;
-    }
 
     // 미리보기와 마지막 결과를 상자로 넣는다(결과가 없으면 null, 안내가 있으면 맨 아래에 보임)
     public void Build(
@@ -54,9 +47,8 @@ public class ReleaseScreen
     {
         _frame.AddBorder("지금 배포하면");
         AddValue("패키지", $"{TerminalFormat.Number(preview.Packages)}개");
-        AddWishlists(preview);
         AddValue("예상 수익", $"+{TerminalFormat.Number(preview.Revenue)}");
-        AddValue("예상 팬", FormatFans(preview));
+        AddValue("예상 팬", $"+{TerminalFormat.Number(preview.Fans)}");
     }
 
     // 마지막 배포의 결과를 넣는다
@@ -64,42 +56,8 @@ public class ReleaseScreen
     {
         _frame.AddBorder("배포 완료", SuccessColor);
         AddValue("판매량", $"{TerminalFormat.Number(result.Packages)}개");
-        AddWishlists(result);
         AddValue("수익", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Revenue)}", SuccessColor));
-        AddValue("획득 팬", ScreenFrame.Colorize(FormatFans(result), SuccessColor));
-        AddValue("평판", FormatReputation(result));
-    }
-
-    // 위시리스트는 해금된 뒤에만 보임
-    private void AddWishlists(ReleaseResult result)
-    {
-        if (_state.HasKnowledge(KnowledgeType.StoreListing))
-        {
-            AddValue("위시리스트", $"{TerminalFormat.Number(result.Wishlists)}개 사용");
-        }
-    }
-
-    // 얻는 팬을 표시한다(wontfix로 줄었으면 줄어든 비율도 함께)
-    private static string FormatFans(ReleaseResult result)
-    {
-        string fans = $"+{TerminalFormat.Number(result.Fans)}";
-        if (result.WontfixMultiplier < 1d)
-        {
-            fans += $" (버그 많음 {BugText.FormatFanLoss(result.WontfixMultiplier)})";
-        }
-
-        return fans;
-    }
-
-    // 평판을 배포 전 -> 후 (변화량)으로 표시한다
-    private static string FormatReputation(ReleaseResult result)
-    {
-        return string.Format(
-            CultureInfo.InvariantCulture,
-            "{0:0.##} -> {1:0.##} ({2:+0.##;-0.##;0})",
-            result.PreviousReputation,
-            result.CurrentReputation,
-            result.CurrentReputation - result.PreviousReputation);
+        AddValue("획득 팬", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Fans)}", SuccessColor));
     }
 
     private void AddValue(string name, string value)

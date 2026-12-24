@@ -9,7 +9,7 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     public BalanceData Balance => _balance;
 
-    // 현재 게임 상태(재화, 능력치, 지식, 업그레이드)
+    // 현재 게임 상태(재화, 스킬)
     public GameState State { get; private set; }
 
     // 모든 pane이 함께 쓰는 가상 파일 시스템
@@ -32,7 +32,7 @@ public class GameManager : SingletonBehaviour<GameManager>
 
     private void Update()
     {
-        // 초당 증가와 패널티 적용
+        // 자동 타이핑과 빌드 진행
         if (HasStarted)
         {
             State.Tick(Time.deltaTime);

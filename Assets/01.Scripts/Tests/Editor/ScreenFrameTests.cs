@@ -22,18 +22,9 @@ public class ScreenFrameTests
     [SetUp]
     public void SetUp()
     {
-        // 지식을 모두 배우고 재화가 쌓여 항목이 가장 많이 보이는 상태에서 시작
+        // 스킬을 모두 배우고 재화가 쌓여 항목이 가장 많이 보이는 상태에서 시작
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath), new Random(1));
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            _state.AddKnowledge(knowledge.Type);
-        }
-
-        // 중형 게임까지 빌드할 수 있게 코드 한계치를 올림
-        for (int i = 0; i < 12; i++)
-        {
-            _state.AddUpgradeLevel(UpgradeType.Hdd);
-        }
+        new DevActions(_state).MaxAllSkills();
 
         foreach (ResourceBalance resource in _state.Balance.Resources)
         {
@@ -43,15 +34,16 @@ public class ScreenFrameTests
         _state.MarkReadmeRead();
         _state.MarkStatsRun();
         _state.RecordBuild();
+        _state.RecordRelease();
         VirtualFileSystem fileSystem = new();
-        CommandShell shell = new(_state, null, () => new OptionProgram(new OptionSettings(), new FakeHost()));
+        CommandShell shell = new(_state, () => new OptionProgram(new OptionSettings(), new FakeHost()));
         _session = new TerminalSession(shell, fileSystem);
         new ProgramInstaller(_state, fileSystem).Update();
     }
 
     [Test]
     public void EveryScreen_FitsInColumns(
-        [Values("option", "stats", "build", "release", "debug", "ai")] string program,
+        [Values("option", "stats", "build", "release", "upgrade", "debug")] string program,
         [Values(145, 71, 34)] int columns)
     {
         _session.Columns = columns;
@@ -65,17 +57,14 @@ public class ScreenFrameTests
     [TestCase(34)]
     public void BuildAndRelease_FitWhileWorking(int columns)
     {
-        // 재료를 묻는 화면과 가장 큰 규모의 진행 화면
+        // 가장 큰 규모의 진행 화면과 결과
         _session.Columns = columns;
         _session.Submit("./bin/build");
-        _session.Submit("3");
+        _session.Submit("4");
+        Assert.That(_state.CurrentBuild, Is.Not.Null);
+        _state.Tick(10d);
+        _session.Tick(0.1f);
         AssertScreenFits(columns);
-        for (int i = 0; i < 3; i++)
-        {
-            _session.Submit("0");
-        }
-
-        Assert.That(_state.Builds.Count, Is.EqualTo(1));
         _state.Tick(100d);
         _session.Tick(0.1f);
         AssertScreenFits(columns);
@@ -96,7 +85,7 @@ public class ScreenFrameTests
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Contain(StatsArt));
 
         // 낮은 pane에서는 내용이 밀려나지 않게 이름만 한 줄로 표시
-        _session.Rows = 20;
+        _session.Rows = 18;
         _session.Tick(0.2f);
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Not.Contain(StatsArt));
         Assert.That(_session.ScreenLines[0], Does.Contain("stats"));
@@ -108,7 +97,6 @@ public class ScreenFrameTests
     public void Code_KeepsHeaderWhileSourceGrows(int columns, int rows)
     {
         // 소스가 화면보다 길어져도 이름과 제목이 위에 남고 화면을 넘지 않음
-        CreateEmptyCode();
         _session.Columns = columns;
         _session.Rows = rows;
         _session.Submit("./bin/code");
@@ -127,19 +115,11 @@ public class ScreenFrameTests
     [Test]
     public void Code_RedrawsWhenPaneIsResized()
     {
-        CreateEmptyCode();
         _session.Columns = 145;
         _session.Submit("./bin/code");
         _session.Columns = 34;
         _session.Tick(0.1f);
         Assert.That(string.Join("\n", _session.ScreenLines), Does.Not.Contain(CodeArt));
-    }
-
-    // 타이핑을 받을 수 있게 코드를 비운다
-    private void CreateEmptyCode()
-    {
-        double code = _state.GetAmount(ResourceType.Code);
-        Assert.That(_state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, code) }), Is.True);
     }
 
     private void AssertScreenFits(int columns)

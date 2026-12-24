@@ -12,18 +12,16 @@ public class DebugProgram : IProgram
     private const string InfoCommand = "info";
     private const string BugsArgument = "bugs";
     private const string FixCommand = "fix";
-    private const string WontfixCommand = "wontfix";
 
     private static readonly char[] Separators = { ' ', '\t' };
 
     private readonly GameState _state;
     private readonly BugFixer _fixer;
-    private readonly DebugScreen _screen;
+    private readonly DebugScreen _screen = new();
 
-    // 명령어와 결과가 쌓이는 줄, 화면에 그릴 줄, 이번에 받은 보상
+    // 명령어와 결과가 쌓이는 줄과 화면에 그릴 줄
     private readonly List<string> _lines = new();
     private readonly List<string> _screenLines = new();
-    private readonly List<ResourceAmount> _rewards = new();
 
     private TerminalSession _session;
 
@@ -44,7 +42,6 @@ public class DebugProgram : IProgram
     {
         _state = state;
         _fixer = new BugFixer(state);
-        _screen = new DebugScreen(state);
     }
 
     public void Start(TerminalSession session)
@@ -82,9 +79,9 @@ public class DebugProgram : IProgram
             return;
         }
 
-        if (_fixer.Type(_bug, _rewards))
+        if (_fixer.Type(_bug, out double reward))
         {
-            FinishFix(DebugScreen.FormatFixed(_state, _bug, _rewards));
+            FinishFix(DebugScreen.FormatFixed(_bug, reward));
             return;
         }
 
@@ -132,7 +129,7 @@ public class DebugProgram : IProgram
             return;
         }
 
-        // 다른 pane의 빌드에 들어갔거나 다른 곳에서 고쳤으면 중단
+        // 다른 pane에서 먼저 고쳤으면 중단
         if (_bug.State != BugState.Open)
         {
             FinishFix(GetClosedMessage(_bug));
@@ -157,16 +154,16 @@ public class DebugProgram : IProgram
             return;
         }
 
-        if (tokens[0] != FixCommand && tokens[0] != WontfixCommand)
+        if (tokens[0] != FixCommand)
         {
             _lines.Add($"알 수 없는 명령어입니다: <noparse>{string.Join(" ", tokens)}</noparse>");
             return;
         }
 
-        // fix와 wontfix는 ID가 하나 필요(#을 붙여도 됨)
+        // fix는 ID가 하나 필요(#을 붙여도 됨)
         if (tokens.Length != 2 || !int.TryParse(tokens[1].TrimStart('#'), out int id))
         {
-            _lines.Add($"<noparse>사용법: {tokens[0]} <id></noparse>");
+            _lines.Add($"<noparse>사용법: {FixCommand} <id></noparse>");
             return;
         }
 
@@ -175,13 +172,9 @@ public class DebugProgram : IProgram
         {
             _lines.Add($"#{id} 버그가 없습니다.");
         }
-        else if (tokens[0] == FixCommand)
-        {
-            StartFix(bug);
-        }
         else
         {
-            Wontfix(bug);
+            StartFix(bug);
         }
     }
 
@@ -195,23 +188,6 @@ public class DebugProgram : IProgram
         }
 
         _screen.AddBugs(_lines, _state.Bugs.Items, _session.Columns);
-    }
-
-    // 버그를 기능이라고 선언하고 결과를 넣는다
-    private void Wontfix(Bug bug)
-    {
-        if (_fixer.TryWontfix(bug, out double ideas))
-        {
-            _lines.Add($"#{bug.Id} 버그가 아니라 기능입니다.");
-            _lines.Add($"{ResourceText.FormatReward(_state.GetResource(ResourceType.Idea), ideas)}"
-                + $"  다음 배포 팬 {BugText.FormatFanLoss(_state.WontfixFanMultiplier)}");
-            return;
-        }
-
-        // 쓸 수 없는 이유를 알려 줌
-        _lines.Add(_state.HasKnowledge(KnowledgeType.IssueTracker)
-            ? $"{BugText.GetSeverityName(bug.Severity)} 버그는 넘길 수 없습니다. (upgrade 버그 분류 필요)"
-            : "아직 쓸 수 없습니다. (learn 이슈 트래커 필요)");
     }
 
     // 수정 화면으로 바꾸고 키를 받기 시작한다
@@ -274,11 +250,6 @@ public class DebugProgram : IProgram
     // 고치는 중에 버그가 없어진 이유를 만든다
     private static string GetClosedMessage(Bug bug)
     {
-        return bug.State switch
-        {
-            BugState.Shipped => $"#{bug.Id} 이미 출시됨",
-            BugState.Wontfix => $"#{bug.Id} 이미 wontfix로 넘김",
-            _ => $"#{bug.Id} 이미 고쳐짐",
-        };
+        return $"#{bug.Id} 이미 고쳐짐";
     }
 }

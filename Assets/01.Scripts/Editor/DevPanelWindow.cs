@@ -5,7 +5,7 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-// 플레이 중인 게임의 해금, 재화, 지식, 업그레이드, 버그, AI, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
+// 플레이 중인 게임의 해금, 재화, 스킬, 버그, 시간을 바로 바꿔 보는 개발자용 에디터 창(빌드에는 포함되지 않음)
 public class DevPanelWindow : EditorWindow
 {
     private const float NameWidth = 150f;
@@ -15,7 +15,7 @@ public class DevPanelWindow : EditorWindow
     private const double SecondsPerMinute = 60d;
     private const double SecondsPerHour = 3600d;
 
-    private static readonly string[] TabNames = { "해금", "재화", "지식", "업그레이드", "버그", "AI" };
+    private static readonly string[] TabNames = { "해금", "재화", "스킬", "버그" };
     private static readonly float[] TimeScales = { 0f, 1f, 5f, 20f, 100f };
     private static readonly double[] AmountPresets = { 1d, 100d, 10000d, 1000000d };
 
@@ -26,13 +26,9 @@ public class DevPanelWindow : EditorWindow
         ProgramNames.Stats,
         ProgramNames.Build,
         ProgramNames.Release,
-        ProgramNames.Learn,
         ProgramNames.Upgrade,
         ProgramNames.Debug,
-        ProgramNames.Ai,
     };
-
-    private static readonly AgentTask[] AgentTasks = (AgentTask[])Enum.GetValues(typeof(AgentTask));
 
     // 선택한 탭, 스크롤 위치, 재화를 한 번에 바꿀 양
     [SerializeField] private int _tab;
@@ -87,16 +83,10 @@ public class DevPanelWindow : EditorWindow
                 DrawResources();
                 break;
             case 2:
-                DrawKnowledge();
-                break;
-            case 3:
-                DrawUpgrades();
-                break;
-            case 4:
-                DrawBugs();
+                DrawSkills();
                 break;
             default:
-                DrawAgents();
+                DrawBugs();
                 break;
         }
     }
@@ -163,7 +153,7 @@ public class DevPanelWindow : EditorWindow
         }
     }
 
-    // 재화별 현재 양과 한계치, 증감 버튼
+    // 재화별 현재 양과 증감 버튼
     private void DrawResources()
     {
         // 한 번에 바꿀 양
@@ -181,56 +171,35 @@ public class DevPanelWindow : EditorWindow
         foreach (ResourceBalance resource in _state.Balance.Resources)
         {
             double current = _state.GetAmount(resource.Type);
-            double limit = _state.GetLimit(resource.Type);
             using (new EditorGUILayout.HorizontalScope())
             {
-                string limitText = resource.HasLimit ? $" / {Format(limit)}" : string.Empty;
                 EditorGUILayout.LabelField(resource.DisplayName, GUILayout.Width(NameWidth));
-                EditorGUILayout.LabelField(Format(current) + limitText, GUILayout.Width(ValueWidth));
+                EditorGUILayout.LabelField(Format(current), GUILayout.Width(ValueWidth));
                 DrawButton("-", () => _actions.SetAmount(resource, current - _amount), ButtonWidth);
                 DrawButton("+", () => _actions.SetAmount(resource, current + _amount), ButtonWidth);
                 DrawButton("비우기", () => _actions.SetAmount(resource, 0d), ButtonWidth);
-                DrawButton("최대", () => _actions.SetAmount(resource, limit), ButtonWidth, resource.HasLimit);
             }
         }
     }
 
-    // 지식별 습득 여부와 배우기 버튼
-    private void DrawKnowledge()
-    {
-        EditorGUILayout.HelpBox("비용 없이 배우고, 선행 지식도 함께 배웁니다.", MessageType.None);
-        DrawButton("모두 배우기", LearnAll, WideButtonWidth);
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                bool isLearned = _state.HasKnowledge(knowledge.Type);
-                EditorGUILayout.LabelField(knowledge.DisplayName, GUILayout.Width(NameWidth));
-                DrawButton(
-                    isLearned ? "배움" : "배우기", () => _actions.Learn(knowledge.Type), ButtonWidth, !isLearned);
-                EditorGUILayout.LabelField(KnowledgeText.GetEffect(knowledge, _state.Balance));
-            }
-        }
-    }
-
-    // 업그레이드별 레벨과 올리기 버튼
-    private void DrawUpgrades()
+    // 스킬별 레벨과 올리기 버튼
+    private void DrawSkills()
     {
         EditorGUILayout.HelpBox("비용과 해금 조건 없이 올립니다. 낮추려면 처음부터 다시 시작하세요.", MessageType.None);
-        UpgradeShop shop = new(_state);
-        UpgradeText text = new(_state);
-        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+        DrawButton("모두 최대로", _actions.MaxAllSkills, WideButtonWidth);
+        SkillShop shop = new(_state);
+        SkillText text = new(_state);
+        foreach (SkillBalance skill in _state.Balance.Skills)
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                string maxText = upgrade.MaxLevel > 0 ? $" / {upgrade.MaxLevel}" : string.Empty;
-                bool canRaise = !shop.IsMaxLevel(upgrade);
-                EditorGUILayout.LabelField(upgrade.DisplayName, GUILayout.Width(NameWidth));
+                bool canRaise = !shop.IsMaxLevel(skill);
+                EditorGUILayout.LabelField(skill.DisplayName, GUILayout.Width(NameWidth));
                 EditorGUILayout.LabelField(
-                    $"Lv {_state.GetUpgradeLevel(upgrade.Type)}{maxText}", GUILayout.Width(ButtonWidth * 1.5f));
-                DrawButton("+1", () => _actions.AddLevels(upgrade, 1), ButtonWidth, canRaise);
-                DrawButton("+10", () => _actions.AddLevels(upgrade, 10), ButtonWidth, canRaise);
-                EditorGUILayout.LabelField($"{text.GetGain(upgrade)}  {text.GetPenalty(upgrade)}");
+                    $"Lv {_state.GetSkillLevel(skill.Type)} / {skill.MaxLevel}", GUILayout.Width(ButtonWidth * 1.5f));
+                DrawButton("+1", () => _actions.AddLevels(skill, 1), ButtonWidth, canRaise);
+                DrawButton("최대", () => _actions.AddLevels(skill, skill.MaxLevel), ButtonWidth, canRaise);
+                EditorGUILayout.LabelField(text.GetEffect(skill));
             }
         }
     }
@@ -239,8 +208,7 @@ public class DevPanelWindow : EditorWindow
     private void DrawBugs()
     {
         IReadOnlyList<Bug> bugs = _state.Bugs.Items;
-        string wontfix = BugText.FormatFanLoss(_state.WontfixFanMultiplier);
-        EditorGUILayout.LabelField($"버그 {bugs.Count} / {_state.Balance.MaxBugs}, 다음 배포 팬 {wontfix}");
+        EditorGUILayout.LabelField($"버그 {bugs.Count} / {_state.Balance.MaxBugs}");
         using (new EditorGUILayout.HorizontalScope())
         {
             bool canCreate = bugs.Count < _state.Balance.MaxBugs;
@@ -259,55 +227,9 @@ public class DevPanelWindow : EditorWindow
         {
             using (new EditorGUILayout.HorizontalScope())
             {
-                DrawButton("수정", () => _state.Bugs.Remove(bug, BugState.Fixed), ButtonWidth);
-                DrawButton("wontfix", () => _state.Bugs.Remove(bug, BugState.Wontfix), ButtonWidth);
+                DrawButton("수정", () => _state.Bugs.Remove(bug), ButtonWidth);
                 EditorGUILayout.LabelField(
                     $"#{bug.Id} [{BugText.GetSeverityName(bug.Severity)}] {bug.Location} {bug.Description}");
-            }
-        }
-    }
-
-    // Agent 수와 속도, 업무별 배치와 지금 하는 일
-    private void DrawAgents()
-    {
-        AgentTeam agents = _state.Agents;
-        int paneCount = FindSessions().Count;
-        bool hasPaneRoom = paneCount < _state.PaneCapacity;
-        EditorGUILayout.HelpBox(
-            "Agent는 비용 없이 늘어나고 최대 pane 수까지 둘 수 있습니다. 업무를 처음 배치하려면 빈 pane 자리가 필요합니다.",
-            MessageType.None);
-        using (new EditorGUILayout.HorizontalScope())
-        {
-            bool canAdd = agents.Count < agents.MaxCount;
-            EditorGUILayout.LabelField(
-                $"Agent {agents.Count} / {agents.MaxCount}명 (대기 {agents.IdleCount})", GUILayout.Width(ValueWidth));
-            DrawButton("+1", () => _actions.AddAgent(), ButtonWidth, canAdd);
-        }
-
-        using (new EditorGUILayout.HorizontalScope())
-        {
-            EditorGUILayout.LabelField($"pane {paneCount} / {_state.PaneCapacity}개", GUILayout.Width(ValueWidth));
-            DrawButton(
-                "한도 최대로", _actions.RaisePaneCapacity, WideButtonWidth, _state.PaneCapacity < _state.Balance.MaxPanes);
-        }
-
-        // 배치한 만큼 드는 비용과 결과에 영향을 주는 수치
-        string shortage = agents.IsShortOfUpkeep ? " (돈이 부족해 멈춤)" : string.Empty;
-        EditorGUILayout.LabelField($"유지비 초당 {Format(agents.UpkeepPerSecond)}{shortage}");
-        EditorGUILayout.LabelField(
-            $"속도 ×{Format(agents.SpeedMultiplier)}, 할루시네이션 {Format(_state.HallucinationChance * 100d)}%");
-
-        EditorGUILayout.Space();
-        foreach (AgentTask task in AgentTasks)
-        {
-            int count = agents.GetAssigned(task);
-            bool canAssign = agents.IdleCount > 0 && (count > 0 || hasPaneRoom);
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                EditorGUILayout.LabelField($"{AgentText.GetName(task)} {count}명", GUILayout.Width(NameWidth));
-                DrawButton("-", () => agents.TryAssign(task, count - 1), ButtonWidth, count > 0);
-                DrawButton("+", () => agents.TryAssign(task, count + 1), ButtonWidth, canAssign);
-                EditorGUILayout.LabelField(count > 0 ? AgentText.GetActivity(_state, task) : string.Empty);
             }
         }
     }
@@ -331,14 +253,6 @@ public class DevPanelWindow : EditorWindow
         foreach (string program in Programs)
         {
             _actions.UnlockProgram(program);
-        }
-    }
-
-    private void LearnAll()
-    {
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
-        {
-            _actions.Learn(knowledge.Type);
         }
     }
 

@@ -131,25 +131,18 @@ public class AutoSaverTests
         int requests = 0;
         state.CheckpointReached += () => requests++;
 
-        state.AddKnowledge(KnowledgeType.Terminal);
+        state.Add(ResourceType.Code, 100d);
+        Assert.That(requests, Is.EqualTo(0));
+        Assert.That(new SkillShop(state).TryBuy(state.GetSkill(SkillType.BasicProgramming)), Is.True);
         Assert.That(requests, Is.EqualTo(1));
-        state.AddUpgradeLevel(UpgradeType.Hdd);
-        Assert.That(requests, Is.EqualTo(2));
-        foreach (ResourceAmount cost in state.Agents.GetCosts())
-        {
-            state.Add(cost.Type, cost.Amount);
-        }
-
-        Assert.That(state.Agents.TryBuy(), Is.True);
-        Assert.That(requests, Is.EqualTo(3));
         state.Add(ResourceType.Package, 1d);
         Assert.That(ReleaseResult.TryRelease(state, out _), Is.True);
-        Assert.That(requests, Is.EqualTo(4));
+        Assert.That(requests, Is.EqualTo(2));
 
         // 타이핑처럼 자주 일어나는 일은 30초마다 하는 저장에 맡김
         state.WriteCode();
         state.Tick(1d);
-        Assert.That(requests, Is.EqualTo(4));
+        Assert.That(requests, Is.EqualTo(2));
     }
 
     // 저장한 값을 기록하고 실패와 기다림을 흉내 내는 저장소
@@ -158,6 +151,7 @@ public class AutoSaverTests
         public List<int> Saved { get; } = new();
         public List<int> Disk { get; } = new();
         public Exception Error { get; set; }
+        public bool HasOutdatedSave => false;
         public TaskCompletionSource<bool> Waiting { get; set; }
 
         public Task<SaveData> LoadAsync()

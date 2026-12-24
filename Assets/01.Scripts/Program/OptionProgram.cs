@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화를 번호로 고르는 설정 프로그램(GDD 3.10)
+// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화를 번호로 고르는 설정 프로그램(GDD 3.7)
 public class OptionProgram : IProgram
 {
     private const string StatusText = "option";

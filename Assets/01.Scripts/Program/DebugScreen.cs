@@ -1,5 +1,4 @@
 ﻿using System.Collections.Generic;
-using System.Text;
 
 // debug에서 버그 목록과 수정 화면의 줄을 만드는 클래스
 public class DebugScreen
@@ -37,16 +36,10 @@ public class DebugScreen
     };
 
     private readonly ScreenFrame _frame = new(ProgramNames.Debug, Art, TitleColor);
-    private readonly GameState _state;
 
     // 버그 목록 상자를 만들 때 재사용하는 목록과 틀
     private readonly List<string> _bugLines = new();
     private readonly ScreenFrame _bugFrame = new(ProgramNames.Debug, Art, TitleColor);
-
-    public DebugScreen(GameState state)
-    {
-        _state = state;
-    }
 
     // 마지막으로 그린 뒤 pane의 크기가 그대로인지 확인한다
     public bool HasSameSize(int columns, int rows)
@@ -54,18 +47,13 @@ public class DebugScreen
         return _frame.HasSameSize(columns, rows);
     }
 
-    // 명령어 안내와 지금까지의 명령어 결과를 넣는다(wontfix는 배운 뒤에만 안내)
+    // 명령어 안내와 지금까지의 명령어 결과를 넣는다
     public void BuildPrompt(List<string> lines, int columns, int rows, IReadOnlyList<string> log)
     {
         _frame.Begin(lines, columns, rows);
         _frame.AddBorder("명령어");
         AddGuide("info bugs", "버그 목록");
         AddGuide("fix <id>", "타이핑해서 고치기");
-        if (_state.HasKnowledge(KnowledgeType.IssueTracker))
-        {
-            AddGuide("wontfix <id>", "기능이라고 하기");
-        }
-
         _frame.AddBorder();
         lines.AddRange(log);
         _frame.InsertFittingHeader();
@@ -122,17 +110,10 @@ public class DebugScreen
         _frame.AddFramed($"{name}{At(_frame.IsCompact ? CompactGuideColumn : GuideColumn)}{description}");
     }
 
-    // 수정 결과와 받은 보상을 한 줄로 만든다
-    public static string FormatFixed(GameState state, Bug bug, IReadOnlyList<ResourceAmount> rewards)
+    // 수정 결과와 받은 코드를 한 줄로 만든다
+    public static string FormatFixed(Bug bug, double reward)
     {
-        StringBuilder text = new();
-        text.Append($"<color={SuccessColor}>#{bug.Id} 수정 완료</color>");
-        foreach (ResourceAmount reward in rewards)
-        {
-            text.Append("  ").Append(ResourceText.FormatReward(state.GetResource(reward.Type), reward.Amount));
-        }
-
-        return text.ToString();
+        return $"{ScreenFrame.Colorize($"#{bug.Id} 수정 완료", SuccessColor)}  코드 +{TerminalFormat.Compact(reward)}";
     }
 
     private static string GetColor(BugSeverity severity)

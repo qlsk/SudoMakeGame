@@ -1,6 +1,6 @@
 ﻿using System;
 
-// option에서 정하는 타건음 켜기/끄기와 볼륨(진행 데이터가 아니라 PC에 저장, GDD 3.10)
+// option에서 정하는 타건음 켜기/끄기와 볼륨(진행 데이터가 아니라 PC에 저장, GDD 3.7)
 public class OptionSettings
 {
     public const int DefaultVolume = 70;

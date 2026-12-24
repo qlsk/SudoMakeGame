@@ -29,7 +29,7 @@ public class ReleaseTests
         // 실행만 하면 배포하지 않고 받을 값을 미리 보여 줌
         _state.Add(ResourceType.Package, 13d);
         _session.Submit("./bin/release");
-        Assert.That(_session.IsProgramRunning, Is.True);
+        Assert.That(_session.StatusText, Is.EqualTo("release  Enter 배포"));
         AssertAmount(ResourceType.Package, 13d);
         Assert.That(GetScreen(), Does.Contain("13개").And.Contain("+195").And.Contain("+52"));
 
@@ -41,9 +41,6 @@ public class ReleaseTests
         Assert.That(_state.ReleaseCount, Is.EqualTo(1));
         Assert.That(_session.IsProgramRunning, Is.True);
         Assert.That(GetScreen(), Does.Contain("배포 완료").And.Contain("판매량"));
-
-        // 위시리스트가 해금되기 전에는 보이지 않음
-        Assert.That(GetScreen(), Does.Not.Contain("위시리스트"));
     }
 
     [Test]
@@ -61,12 +58,9 @@ public class ReleaseTests
     [Test]
     public void Release_WithoutPackage_DoesNothing()
     {
-        _state.AddPendingReputation(3d);
         _session.Submit("./bin/release");
         _session.HandleKey(Key.Enter);
-
         Assert.That(_state.ReleaseCount, Is.EqualTo(0));
-        AssertClose(_state.PendingReputation, 3d);
         Assert.That(GetScreen(), Does.Contain("배포할 패키지가 없습니다"));
 
         // 다른 키로는 배포하지 않음
@@ -87,82 +81,15 @@ public class ReleaseTests
     }
 
     [Test]
-    public void Fans_UseReputationBeforeRelease()
+    public void Skills_RaiseRevenueAndFansSeparately()
     {
-        // 평판 50이면 팬 1.5배, 대기 평판 10은 다음 배포부터 반영
-        _state.Add(ResourceType.Reputation, 50d);
-        _state.AddPendingReputation(10d);
+        // 스토어 5레벨은 판매액 2배, 마케팅 10레벨은 팬 3배
+        _state.RaiseSkill(SkillType.StoreListing, 5);
         ReleaseResult result = Release(10);
-        AssertClose(result.Fans, 60d);
-        AssertClose(result.PreviousReputation, 50d);
-        AssertClose(result.CurrentReputation, 60d);
-        AssertClose(_state.PendingReputation, 0d);
-        AssertClose(Release(10).Fans, 64d);
-    }
-
-    [Test]
-    public void Multipliers_UseKnowledgeAndUpgrades()
-    {
-        _state.AddKnowledge(KnowledgeType.Network);
-        _state.AddKnowledge(KnowledgeType.CommunityManagement);
-        _state.AddUpgradeLevel(UpgradeType.Patent);
-        _state.AddUpgradeLevel(UpgradeType.AbTest);
-        _state.Add(ResourceType.MarketingPower, 10d);
-        double marketing = _state.MarketingMultiplier;
-        Assert.That(marketing, Is.GreaterThan(1d));
-
-        // 데이터가 없으면 A/B 테스트 효과가 빠짐
-        ReleaseResult result = Release(10);
-        AssertClose(result.Revenue, 150d * marketing * 1.3d * 1.1d);
-        AssertClose(result.Fans, 40d * marketing * 1.2d);
-
-        double fans = _state.GetAmount(ResourceType.Fans);
-        _state.Add(ResourceType.PlayData, 1d);
-        AssertClose(Release(10).Revenue, 150d * marketing * 1.3d * 1.1d * 1.1d * (1d + Math.Sqrt(fans) / 20d));
-    }
-
-    [Test]
-    public void Wishlists_PairWithPackages_AndKeepRest()
-    {
-        // 패키지 10개에 10개만 쓰고 2.5개는 남음
-        _state.AddKnowledge(KnowledgeType.StoreListing);
-        _state.Add(ResourceType.Wishlist, 12.5d);
-        ReleaseResult result = Release(10);
-        Assert.That(result.Wishlists, Is.EqualTo(10));
         AssertClose(result.Revenue, 300d);
-        AssertClose(result.Fans, 80d);
-        AssertAmount(ResourceType.Wishlist, 2.5d);
-
-        // 위시리스트가 모자라면 가진 정수만큼만 씀
-        _state.Add(ResourceType.Package, 10d);
-        _session.Submit("./bin/release");
-        _session.HandleKey(Key.Enter);
-        AssertAmount(ResourceType.Wishlist, 0.5d);
-        Assert.That(GetScreen(), Does.Contain("2개 사용"));
-    }
-
-    [Test]
-    public void SaleEvent_RaisesRevenue_AndLowersReputationOnlyWithWishlist()
-    {
-        _state.AddUpgradeLevel(UpgradeType.SaleEvent);
-        _state.Add(ResourceType.Reputation, 5d);
-        AssertClose(Release(1).CurrentReputation, 5d);
-
-        // 위시리스트 1개는 패키지 1개 수익의 1.5배
-        double fanFactor = 1d + Math.Sqrt(_state.GetAmount(ResourceType.Fans)) / 20d;
-        _state.Add(ResourceType.Wishlist, 1d);
-        ReleaseResult result = Release(1);
-        AssertClose(result.Revenue, 15d * fanFactor * 2.5d);
-        AssertClose(result.CurrentReputation, 4d);
-    }
-
-    [Test]
-    public void NegativePendingReputation_StopsAtZero()
-    {
-        _state.Add(ResourceType.Reputation, 2d);
-        _state.AddPendingReputation(-5d);
-        AssertClose(Release(1).CurrentReputation, 0d);
-        AssertClose(_state.PendingReputation, 0d);
+        AssertClose(result.Fans, 40d);
+        _state.RaiseSkill(SkillType.Marketing, 10);
+        AssertClose(Release(10).Fans, 120d);
     }
 
     // 패키지를 채우고 배포한 결과를 돌려준다

@@ -19,18 +19,17 @@ public class DevActions
         _rules = new UnlockRules(state);
     }
 
-    // 재화를 target으로 맞춘다(최소값과 한계치 사이로 제한, 코드를 늘리면 누적 코드도 늘어남)
+    // 재화를 target으로 맞춘다(0보다 작으면 0, 코드를 늘리면 누적 코드도 늘어남)
     public void SetAmount(ResourceBalance resource, double target)
     {
-        double limited = Math.Max(resource.MinimumAfterSpending, Math.Min(target, _state.GetLimit(resource.Type)));
-        double change = limited - _state.GetAmount(resource.Type);
+        double change = Math.Max(0d, target) - _state.GetAmount(resource.Type);
         if (change >= 0d)
         {
             _state.Add(resource.Type, change);
         }
         else
         {
-            _state.TrySpend(new[] { new ResourceAmount(resource.Type, -change) });
+            _state.TrySpend(new ResourceAmount(resource.Type, -change));
         }
     }
 
@@ -42,17 +41,10 @@ public class DevActions
             return;
         }
 
-        // 한계치를 넘는 코드는 누적되지 않으므로 비우고 채우기를 반복
-        double owned = _state.GetAmount(ResourceType.Code);
-        while (_state.TotalCode < target)
-        {
-            SpendAllCode();
-            _state.Add(ResourceType.Code, target - _state.TotalCode);
-        }
-
-        // 원래 가진 양으로 되돌림(Refund는 누적 코드를 늘리지 않음)
-        SpendAllCode();
-        _state.Refund(new[] { new ResourceAmount(ResourceType.Code, owned) });
+        // 모자란 만큼 얻었다가 바로 써서 가진 양을 되돌림
+        double missing = target - _state.TotalCode;
+        _state.Add(ResourceType.Code, missing);
+        _state.TrySpend(new ResourceAmount(ResourceType.Code, missing));
     }
 
     // 프로그램의 해금 조건을 채운다(실행 파일은 다음 프레임에 ProgramInstaller가 만듦)
@@ -77,92 +69,50 @@ public class DevActions
             case ProgramNames.Release:
                 _state.RecordBuild();
                 break;
-            case ProgramNames.Learn:
             case ProgramNames.Upgrade:
                 _state.RecordRelease();
                 break;
             case ProgramNames.Debug:
-                Learn(KnowledgeType.QualityAssurance);
-                break;
-            case ProgramNames.Ai:
-                Learn(KnowledgeType.ArtificialIntelligence);
+                Learn(_state.GetSkill(SkillType.QualityAssurance));
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(name), name, "해금 방법이 없는 프로그램입니다.");
         }
     }
 
-    // 선행 지식까지 비용 없이 함께 배운다
-    public void Learn(KnowledgeType type)
+    // 스킬을 1레벨 이상으로 만든다(여는 데 필요한 앞 스킬의 레벨까지 비용 없이 함께 올림)
+    public void Learn(SkillBalance skill)
     {
-        if (_state.HasKnowledge(type))
+        if (skill.HasPrerequisite)
         {
-            return;
+            SkillBalance prerequisite = _state.GetSkill(skill.Prerequisite);
+            Learn(prerequisite);
+            AddLevels(prerequisite, skill.RequiredLevel - _state.GetSkillLevel(prerequisite.Type));
         }
 
-        foreach (KnowledgeBalance knowledge in _state.Balance.Knowledge)
+        if (!_state.HasSkill(skill.Type))
         {
-            if (knowledge.Type != type)
-            {
-                continue;
-            }
-
-            foreach (KnowledgeType prerequisite in knowledge.Prerequisites)
-            {
-                Learn(prerequisite);
-            }
-        }
-
-        _state.AddKnowledge(type);
-    }
-
-    // 업그레이드 레벨을 비용 없이 올린다(최대 레벨까지)
-    public void AddLevels(UpgradeBalance upgrade, int count)
-    {
-        UpgradeShop shop = new(_state);
-        for (int i = 0; i < count && !shop.IsMaxLevel(upgrade); i++)
-        {
-            _state.AddUpgradeLevel(upgrade.Type);
+            _state.AddSkillLevel(skill.Type);
         }
     }
 
-    // 터미널 지식을 배우고 RAM을 최대로 올려 pane과 Agent의 한도를 늘린다
-    public void RaisePaneCapacity()
+    // 스킬 레벨을 비용 없이 올린다(최대 레벨까지)
+    public void AddLevels(SkillBalance skill, int count)
     {
-        Learn(KnowledgeType.Terminal);
-        foreach (UpgradeBalance upgrade in _state.Balance.Upgrades)
+        SkillShop shop = new(_state);
+        for (int i = 0; i < count && !shop.IsMaxLevel(skill); i++)
         {
-            if (upgrade.Type == UpgradeType.Ram)
-            {
-                AddLevels(upgrade, upgrade.MaxLevel);
-            }
+            _state.AddSkillLevel(skill.Type);
         }
     }
 
-    // 가진 재화를 쓰지 않고 Agent를 1명 늘린다(최대 수면 false)
-    public bool AddAgent()
+    // 모든 스킬을 최대 레벨로 올린다
+    public void MaxAllSkills()
     {
-        if (_state.Agents.Count >= _state.Agents.MaxCount)
+        foreach (SkillBalance skill in _state.Balance.Skills)
         {
-            return false;
+            AddLevels(skill, skill.MaxLevel);
         }
-
-        // 모자란 비용만 잠시 채우고, 산 뒤에는 원래 가진 몫을 돌려줌
-        List<ResourceAmount> refunds = new();
-        foreach (ResourceAmount cost in _state.Agents.GetCosts())
-        {
-            double owned = _state.GetAmount(cost.Type);
-            _state.Add(cost.Type, Math.Max(0d, cost.Amount - owned));
-            refunds.Add(new ResourceAmount(cost.Type, Math.Min(owned, cost.Amount)));
-        }
-
-        bool isBought = _state.Agents.TryBuy();
-        if (isBought)
-        {
-            _state.Refund(refunds);
-        }
-
-        return isBought;
     }
 
     // 원하는 심각도의 버그를 하나 만든다(최대 개수면 null)
@@ -170,14 +120,14 @@ public class DevActions
     {
         for (int i = 0; i < MaxBugAttempts; i++)
         {
-            Bug bug = _state.Bugs.Create(false);
+            Bug bug = _state.Bugs.Create();
             if (bug == null || bug.Severity == severity)
             {
                 return bug;
             }
 
             // 심각도는 무작위로 정해지므로 다른 심각도가 나오면 지우고 다시 만듦
-            _state.Bugs.Remove(bug, BugState.Fixed);
+            _state.Bugs.Remove(bug);
         }
 
         return null;
@@ -188,7 +138,7 @@ public class DevActions
     {
         while (_state.Bugs.Items.Count > 0)
         {
-            _state.Bugs.Remove(_state.Bugs.Items[0], BugState.Fixed);
+            _state.Bugs.Remove(_state.Bugs.Items[0]);
         }
     }
 
@@ -205,17 +155,12 @@ public class DevActions
         }
     }
 
-    // 한계치와 재료 부족이 실제 플레이와 비슷하게 계산되도록 게임 상태를 1초씩 진행한다
+    // 몰입 감소와 빌드가 실제 플레이와 비슷하게 계산되도록 게임 상태를 1초씩 진행한다
     private void TickState(double seconds)
     {
         for (double remaining = seconds; remaining > 0d; remaining -= StateStepSeconds)
         {
             _state.Tick(Math.Min(StateStepSeconds, remaining));
         }
-    }
-
-    private void SpendAllCode()
-    {
-        _state.TrySpend(new[] { new ResourceAmount(ResourceType.Code, _state.GetAmount(ResourceType.Code)) });
     }
 }

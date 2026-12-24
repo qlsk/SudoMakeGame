@@ -5,31 +5,28 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "Balance", menuName = "SudoMakeGame/Balance Data")]
 public class BalanceData : ScriptableObject
 {
-    [Header("재화와 성장")]
-    // 재화와 능력치
+    [Header("재화와 스킬")]
+    // 재화
     [SerializeField] private ResourceBalance[] _resources;
 
-    // 업그레이드의 초당 생산과 패널티
-    [SerializeField] private ProductionBalance[] _productions;
+    // 스킬(화면의 트리에서 위에 보이는 순서)
+    [SerializeField] private SkillBalance[] _skills;
 
-    // learn 지식
-    [SerializeField] private KnowledgeBalance[] _knowledge;
+    [Header("타이핑")]
+    // 스킬이 없을 때 키 1번에 얻는 코드
+    [SerializeField] private double _baseCodePerKey;
 
-    // upgrade 항목
-    [SerializeField] private UpgradeBalance[] _upgrades;
+    // 크리티컬 데미지 스킬이 없을 때의 배율(코드와 빌드가 함께 씀)
+    [SerializeField] private double _baseCriticalDamage;
 
-    // 기획력 1당 초당 아이디어
-    [SerializeField] private double _ideaPerPlanningPower;
+    // 자동 완성이 되는 타수
+    [SerializeField][Min(1)] private int _autoCompletionKeys = 1;
 
-    // 홍보 배율이 1 늘어나는 데 필요한 홍보력
-    [SerializeField] private double _marketingPowerPerBonus;
+    // 몰입이 가득한 채로 치면 몰입 폭발이 되는 타수
+    [SerializeField][Min(1)] private int _flowBurstKeys = 1;
 
-    [Header("카페인")]
-    // 키당 카페인 소모
-    [SerializeField] private double _caffeinePerKey;
-
-    // 카페인이 남아 있는 동안 키당 코드에 곱하는 버프 배율
-    [SerializeField] private double _caffeineMultiplier;
+    // 버그를 고친 뒤 리팩터링 배율이 붙는 시간(초)
+    [SerializeField] private double _refactoringSeconds;
 
     [Header("몰입")]
     // 최대 몰입
@@ -44,18 +41,8 @@ public class BalanceData : ScriptableObject
     // 쉬는 동안 초당 줄어드는 몰입
     [SerializeField] private double _flowDecayPerSecond;
 
-    // 몰입이 최대일 때 키당 코드 증가 비율(1인 작업실 레벨만큼 더 늘어남)
+    // 몰입이 최대일 때 키당 코드 증가 비율(딥 워크 레벨만큼 더 늘어남)
     [SerializeField] private double _maxFlowBonus;
-
-    [Header("기술 부채")]
-    // 코드 한계치만큼 얻을 때마다 쌓이는 기술 부채
-    [SerializeField] private double _debtPerCodeLimit;
-
-    // AI 코딩으로 얻은 코드의 기술 부채 배율
-    [SerializeField] private double _agentDebtMultiplier;
-
-    // 기술 부채 1당 빌드 필요 코드 증가 비율
-    [SerializeField] private double _codeIncreasePerDebt;
 
     [Header("화면 분할")]
     // 처음 pane 수
@@ -68,35 +55,11 @@ public class BalanceData : ScriptableObject
     // 게임 규모
     [SerializeField] private GameScaleBalance[] _scales;
 
-    // 빌드당 넣을 수 있는 아이디어
-    [SerializeField][Min(0)] private int _maxIdeasPerBuild;
+    // 빌드 화면에서 키 1번에 줄어드는 시간(초)
+    [SerializeField] private double _buildSecondsPerKey;
 
-    // 아이디어 개당 품질
-    [SerializeField] private double _qualityPerIdea;
-
-    // 빌드당 넣을 수 있는 에셋
-    [SerializeField][Min(0)] private int _maxAssetsPerBuild;
-
-    // 에셋 개당 품질
-    [SerializeField] private double _qualityPerAsset;
-
-    // 에셋 개당 필요 코드 감소 비율
-    [SerializeField] private double _codeReductionPerAsset;
-
-    // 빌드당 넣을 수 있는 모듈
-    [SerializeField][Min(0)] private int _maxModulesPerBuild;
-
-    // 모듈 개당 빌드 시간 감소 비율
-    [SerializeField] private double _timeReductionPerModule;
-
-    // 모듈 개당 빌드가 끝나면 줄어드는 기술 부채
-    [SerializeField] private double _debtReductionPerModule;
-
-    // 보유한 엔진 1개당 생산 개수 증가 비율
-    [SerializeField] private double _packageBonusPerEngine;
-
-    // 품질 최소값
-    [SerializeField] private double _minQuality;
+    // 빌드가 끝난 직후 키를 받지 않는 시간(초)
+    [SerializeField] private double _buildInputDelay;
 
     [Header("배포")]
     // 패키지 개당 돈
@@ -108,8 +71,8 @@ public class BalanceData : ScriptableObject
     // 판매액의 팬 배율 1 + √팬 / 이 값
     [SerializeField] private double _fanRevenueDivisor;
 
-    // 팬 획득 배율이 1 늘어나는 데 필요한 평판
-    [SerializeField] private double _reputationPerBonus;
+    // 배포한 뒤 라이브 방송이 이어지는 시간(초)
+    [SerializeField] private double _liveStreamSeconds;
 
     [Header("버그")]
     // 심각도
@@ -124,110 +87,36 @@ public class BalanceData : ScriptableObject
     // 버그 위치가 sudomakegame.c로 나올 확률(0~1)
     [SerializeField] private double _hiddenBugFileChance;
 
-    // wontfix로 받는 아이디어
-    [SerializeField] private double _wontfixIdeaReward;
-
-    // 빌드에 들어갈 버그 1개를 막는 데 쓰는 테스트 케이스
-    [SerializeField] private double _testCasesPerBug;
-
-    // 할루시네이션 1회를 막는 데 쓰는 테스트 케이스
-    [SerializeField] private double _testCasesPerHallucination;
-
-    [Header("이정표")]
-    // 암호 탐색 명령어를 여는 이정표
-    [SerializeField] private MilestoneBalance[] _milestones;
-
     [Header("관리자 암호")]
     // 세이브마다 만드는 관리자 암호의 최소, 최대 자릿수(세 조각으로 나누므로 3 이상)
     [SerializeField][Min(3)] private int _passwordMinLength = 8;
     [SerializeField][Min(3)] private int _passwordMaxLength = 12;
 
-    [Header("AI")]
-    // 첫 Agent 가격
-    [SerializeField] private ResourceAmount[] _agentCosts;
-
-    // Agent를 살 때마다 가격에 곱하는 값
-    [SerializeField] private double _agentCostGrowth;
-
-    // 배치된 Agent의 초당 유지비(돈)
-    [SerializeField] private double _agentUpkeep;
-
-    // 기본 연산력
-    [SerializeField] private double _baseComputePower;
-
-    // Agent 1명이 제 속도를 내는 연산력
-    [SerializeField] private double _computePowerPerAgent;
-
-    // 연산력에 따른 최대 속도 배율
-    [SerializeField] private double _maxAgentSpeed;
-
-    // 코딩 업무의 초당 코드
-    [SerializeField] private double _agentCodePerSecond;
-
-    // 배포 업무의 배포 간격(초)
-    [SerializeField] private double _agentReleaseSeconds;
-
-    // 디버깅 업무의 초당 수정 진행량
-    [SerializeField] private double _agentFixPerSecond;
-
-    // 할루시네이션 확률(0~1)
-    [SerializeField] private double _hallucinationChance;
-
-    // 할루시네이션이 나면 품질에 곱하는 값(0~1)
-    [SerializeField] private double _hallucinationQualityMultiplier;
-
     public IReadOnlyList<ResourceBalance> Resources => _resources;
-    public IReadOnlyList<ProductionBalance> Productions => _productions;
-    public IReadOnlyList<KnowledgeBalance> Knowledge => _knowledge;
-    public IReadOnlyList<UpgradeBalance> Upgrades => _upgrades;
-    public double IdeaPerPlanningPower => _ideaPerPlanningPower;
-    public double MarketingPowerPerBonus => _marketingPowerPerBonus;
-    public double CaffeinePerKey => _caffeinePerKey;
-    public double CaffeineMultiplier => _caffeineMultiplier;
+    public IReadOnlyList<SkillBalance> Skills => _skills;
+    public double BaseCodePerKey => _baseCodePerKey;
+    public double BaseCriticalDamage => _baseCriticalDamage;
+    public int AutoCompletionKeys => _autoCompletionKeys;
+    public int FlowBurstKeys => _flowBurstKeys;
+    public double RefactoringSeconds => _refactoringSeconds;
     public double MaxFlow => _maxFlow;
     public double FlowPerKey => _flowPerKey;
     public double FlowIdleSeconds => _flowIdleSeconds;
     public double FlowDecayPerSecond => _flowDecayPerSecond;
     public double MaxFlowBonus => _maxFlowBonus;
-    public double DebtPerCodeLimit => _debtPerCodeLimit;
-    public double AgentDebtMultiplier => _agentDebtMultiplier;
-    public double CodeIncreasePerDebt => _codeIncreasePerDebt;
     public int BasePanes => _basePanes;
     public int MaxPanes => _maxPanes;
     public IReadOnlyList<GameScaleBalance> Scales => _scales;
-    public int MaxIdeasPerBuild => _maxIdeasPerBuild;
-    public double QualityPerIdea => _qualityPerIdea;
-    public int MaxAssetsPerBuild => _maxAssetsPerBuild;
-    public double QualityPerAsset => _qualityPerAsset;
-    public double CodeReductionPerAsset => _codeReductionPerAsset;
-    public int MaxModulesPerBuild => _maxModulesPerBuild;
-    public double TimeReductionPerModule => _timeReductionPerModule;
-    public double DebtReductionPerModule => _debtReductionPerModule;
-    public double PackageBonusPerEngine => _packageBonusPerEngine;
-    public double MinQuality => _minQuality;
+    public double BuildSecondsPerKey => _buildSecondsPerKey;
+    public double BuildInputDelay => _buildInputDelay;
     public double MoneyPerPackage => _moneyPerPackage;
     public double FansPerPackage => _fansPerPackage;
     public double FanRevenueDivisor => _fanRevenueDivisor;
-    public double ReputationPerBonus => _reputationPerBonus;
+    public double LiveStreamSeconds => _liveStreamSeconds;
     public IReadOnlyList<BugSeverityBalance> BugSeverities => _bugSeverities;
     public double BugChancePerKey => _bugChancePerKey;
     public int MaxBugs => _maxBugs;
     public double HiddenBugFileChance => _hiddenBugFileChance;
-    public double WontfixIdeaReward => _wontfixIdeaReward;
-    public double TestCasesPerBug => _testCasesPerBug;
-    public double TestCasesPerHallucination => _testCasesPerHallucination;
-    public IReadOnlyList<MilestoneBalance> Milestones => _milestones;
     public int PasswordMinLength => _passwordMinLength;
     public int PasswordMaxLength => _passwordMaxLength;
-    public IReadOnlyList<ResourceAmount> AgentCosts => _agentCosts;
-    public double AgentCostGrowth => _agentCostGrowth;
-    public double AgentUpkeep => _agentUpkeep;
-    public double BaseComputePower => _baseComputePower;
-    public double ComputePowerPerAgent => _computePowerPerAgent;
-    public double MaxAgentSpeed => _maxAgentSpeed;
-    public double AgentCodePerSecond => _agentCodePerSecond;
-    public double AgentReleaseSeconds => _agentReleaseSeconds;
-    public double AgentFixPerSecond => _agentFixPerSecond;
-    public double HallucinationChance => _hallucinationChance;
-    public double HallucinationQualityMultiplier => _hallucinationQualityMultiplier;
 }

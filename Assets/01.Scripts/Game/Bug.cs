@@ -27,7 +27,7 @@ public class Bug
         Description = description;
     }
 
-    // 저장할 내용을 담아 돌려준다(상태는 들어 있는 목록으로 알 수 있어 담지 않음)
+    // 저장할 내용을 담아 돌려준다(목록에는 남아 있는 버그만 있으므로 상태는 담지 않음)
     public BugSaveData Capture()
     {
         return new BugSaveData
@@ -41,12 +41,11 @@ public class Bug
     }
 
     // 저장한 버그를 되살린다
-    public static Bug Restore(BalanceData balance, BugSaveData data, BugState state)
+    public static Bug Restore(BalanceData balance, BugSaveData data)
     {
         BugSeverityBalance severity = balance.BugSeverities.First(item => item.Severity == data.Severity);
         return new Bug(data.Id, severity, data.Location, data.Description)
         {
-            State = state,
             FixProgress = data.FixProgress,
         };
     }

@@ -1,5 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -20,9 +19,6 @@ public class TerminalManager : MonoBehaviour
 
     // 현재 생성되어 있는 pane 리스트(화면 위치 순서, 포커스 전환 순서)
     private readonly List<TerminalPane> _panes = new();
-
-    // AI 업무마다 하나씩 띄운 관찰 전용 pane(포커스를 받지 않음)
-    private readonly Dictionary<AgentTask, TerminalPane> _agentPanes = new();
 
     // 화면 분할 트리
     private readonly PaneLayout _layout = new();
@@ -47,7 +43,7 @@ public class TerminalManager : MonoBehaviour
         // GameManager가 먼저 만든 게임 상태를 명령어, 프로그램, 해금이 함께 씀
         _state = GameManager.Instance.State;
         _fileSystem = GameManager.Instance.FileSystem;
-        _shell = new CommandShell(_state, HasPaneRoom, CreateOptionProgram, () => SaveManager.Instance.LoginId);
+        _shell = new CommandShell(_state, CreateOptionProgram, () => SaveManager.Instance.LoginId);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
     }
 
@@ -71,8 +67,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageDownRequested += PageDown;
         _inputHandler.PointerPressed += FocusClickedPane;
         _inputHandler.PointerScrolled += ScrollPointedPane;
-        _state.Agents.AssignmentChanged += UpdateAgentPane;
-        _state.LimitReached += NotifyLimitReached;
         _programInstaller.ProgramInstalled += NotifyProgramInstalled;
     }
 
@@ -96,8 +90,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PageDownRequested -= PageDown;
         _inputHandler.PointerPressed -= FocusClickedPane;
         _inputHandler.PointerScrolled -= ScrollPointedPane;
-        _state.Agents.AssignmentChanged -= UpdateAgentPane;
-        _state.LimitReached -= NotifyLimitReached;
         _programInstaller.ProgramInstalled -= NotifyProgramInstalled;
     }
 
@@ -141,26 +133,10 @@ public class TerminalManager : MonoBehaviour
             _focusedPane.Session.AppendOutput(SaveManager.Instance.StartNotice);
         }
 
-        // AI 업무를 보여 주는 pane
-        foreach (AgentTask task in Enum.GetValues(typeof(AgentTask)))
+        // 저장할 때 하던 빌드
+        if (_state.CurrentBuild != null)
         {
-            UpdateAgentPane(task);
-        }
-
-        // 직접 하던 빌드(저장할 때도 pane마다 하나씩이었으므로 자리가 모자라지 않음)
-        foreach (BuildJob job in _state.Builds)
-        {
-            if (job.Plan.IsByAgent)
-            {
-                continue;
-            }
-
-            if (_focusedPane.Session.IsProgramRunning)
-            {
-                AddPane();
-            }
-
-            _focusedPane.Session.StartProgram(new BuildProgram(_state, job));
+            _focusedPane.Session.StartProgram(new BuildProgram(_state, _state.CurrentBuild));
         }
     }
 
@@ -170,13 +146,7 @@ public class TerminalManager : MonoBehaviour
         BroadcastNotice($"{name} 프로그램이 생겼습니다.");
     }
 
-    // 재화가 한계치에 처음 닿았다고 알린다
-    private void NotifyLimitReached(ResourceType type)
-    {
-        BroadcastNotice($"No space left on device: {_state.GetResource(type).DisplayName}");
-    }
-
-    // 조작하는 모든 pane에 공지를 띄운다(부팅 중과 관찰 전용 AI pane은 제외)
+    // 모든 pane에 공지를 띄운다(부팅 중은 제외)
     private void BroadcastNotice(string text)
     {
         if (_isBooting)
@@ -186,10 +156,7 @@ public class TerminalManager : MonoBehaviour
 
         foreach (TerminalPane pane in _panes)
         {
-            if (!_agentPanes.ContainsValue(pane))
-            {
-                pane.Session.ShowNotice(text);
-            }
+            pane.Session.ShowNotice(text);
         }
     }
 
@@ -274,7 +241,7 @@ public class TerminalManager : MonoBehaviour
         }
     }
 
-    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, 터미널 지식과 RAM으로 최대 6개)
+    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, tmux로 최대 4개)
     private bool HasPaneRoom()
     {
         return _panes.Count < _state.PaneCapacity;
@@ -312,19 +279,19 @@ public class TerminalManager : MonoBehaviour
         return pane;
     }
 
-    // 현재 포커싱 된 pane 제거(AI pane은 포커스를 받지 않으므로 단축키로 닫히지 않음)
+    // 현재 포커싱 된 pane 제거
     private void ClosePane()
     {
-        // 조작할 수 있는 pane의 수가 1개면 제거 x
-        if (_panes.Count - _agentPanes.Count <= 1)
+        // pane의 수가 1개면 제거 x
+        if (_panes.Count <= 1)
         {
             return;
         }
 
-        // 자리를 채운 형제 pane으로 포커스 이동(AI pane이면 그다음 pane)
+        // 자리를 채운 형제 pane으로 포커스 이동
         TerminalPane nextFocus = RemovePane(_focusedPane);
         _focusedPane = null;
-        Focus(FindFocusablePane(_panes.IndexOf(nextFocus)));
+        Focus(nextFocus);
     }
 
     // pane을 닫고 그 자리를 채운 pane을 돌려준다
@@ -342,54 +309,16 @@ public class TerminalManager : MonoBehaviour
         return sibling;
     }
 
-    // 업무에 Agent가 배치되면 관찰 전용 pane을 띄우고, 모두 빠지면 닫는다
-    private void UpdateAgentPane(AgentTask task)
-    {
-        bool isAssigned = _state.Agents.GetAssigned(task) > 0;
-        bool isOpen = _agentPanes.TryGetValue(task, out TerminalPane pane);
-        if (isAssigned && !isOpen)
-        {
-            // 조작하는 pane이 계속 좁아지지 않도록 AI pane끼리 자리를 나눔
-            pane = OpenPane(FindLargestAgentPane() ?? _focusedPane);
-            pane.SetReadOnly();
-            pane.Session.StartProgram(AgentProgram.Create(_state, task));
-            _agentPanes.Add(task, pane);
-        }
-        else if (!isAssigned && isOpen)
-        {
-            _agentPanes.Remove(task);
-            RemovePane(pane);
-        }
-    }
-
-    // 가장 넓은 AI pane을 찾는다(없으면 null)
-    private TerminalPane FindLargestAgentPane()
-    {
-        TerminalPane largest = null;
-        float largestArea = 0f;
-        foreach (TerminalPane pane in _agentPanes.Values)
-        {
-            Rect rect = pane.RectTransform.rect;
-            if (rect.width * rect.height > largestArea)
-            {
-                largest = pane;
-                largestArea = rect.width * rect.height;
-            }
-        }
-
-        return largest;
-    }
-
     // 포커싱 pane을 화면 위치상 다음 pane으로 변경
     private void SwitchPane()
     {
-        Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) + 1));
+        Focus(GetPaneAt(_panes.IndexOf(_focusedPane) + 1));
     }
 
     // 포커싱 pane을 화면 위치상 이전 pane으로 변경
     private void SwitchPanePrevious()
     {
-        Focus(FindFocusablePane(_panes.IndexOf(_focusedPane) - 1, -1));
+        Focus(GetPaneAt(_panes.IndexOf(_focusedPane) - 1));
     }
 
     // 설정은 SoundManager가, 로그아웃과 종료는 SaveManager가 맡는 option을 만든다
@@ -398,7 +327,7 @@ public class TerminalManager : MonoBehaviour
         return new OptionProgram(SoundManager.Instance.Settings, SaveManager.Instance);
     }
 
-    // upgrade 마우스를 샀으면 클릭한 pane을 활성 pane으로 바꾼다(AI pane은 제외)
+    // upgrade 마우스를 샀으면 클릭한 pane을 활성 pane으로 바꾼다
     private void FocusClickedPane(Vector2 screenPoint)
     {
         if (_isBooting || !_state.HasMouse)
@@ -406,10 +335,10 @@ public class TerminalManager : MonoBehaviour
             return;
         }
 
-        // 클릭한 위치의 pane을 찾아 조작할 수 있는 pane이면 포커스
+        // 클릭한 위치의 pane을 찾아 포커스
         foreach (TerminalPane pane in _panes)
         {
-            if (pane != _focusedPane && pane.Contains(screenPoint) && !_agentPanes.ContainsValue(pane))
+            if (pane != _focusedPane && pane.Contains(screenPoint))
             {
                 Focus(pane);
                 return;
@@ -417,7 +346,7 @@ public class TerminalManager : MonoBehaviour
         }
     }
 
-    // upgrade 마우스를 샀으면 포인터 아래의 pane을 휠로 스크롤한다(포커스는 그대로이고, 보기만 하므로 AI pane도 됨)
+    // upgrade 마우스를 샀으면 포인터 아래의 pane을 휠로 스크롤한다(포커스는 그대로)
     private void ScrollPointedPane(Vector2 screenPoint, float ticks)
     {
         if (_isBooting || !_state.HasMouse)
@@ -434,19 +363,6 @@ public class TerminalManager : MonoBehaviour
                 return;
             }
         }
-    }
-
-    // index번째부터 화면 순서로 step만큼 돌며 AI pane이 아닌 pane을 찾는다
-    private TerminalPane FindFocusablePane(int index, int step = 1)
-    {
-        TerminalPane pane = GetPaneAt(index);
-        while (_agentPanes.ContainsValue(pane))
-        {
-            index += step;
-            pane = GetPaneAt(index);
-        }
-
-        return pane;
     }
 
     // 끝을 넘으면 반대쪽 끝으로 이어지는 index번째 pane을 돌려준다

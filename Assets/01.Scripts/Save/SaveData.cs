@@ -1,40 +1,33 @@
 ﻿using System.Collections.Generic;
 
 // 저장하는 게임 진행 전체(JSON으로 바꿔 PC나 Supabase에 넣음)
-// 재화, 지식, 업그레이드는 enum 이름으로 저장되므로 이미 쓴 이름은 바꾸지 않는다
+// 재화와 스킬은 enum 이름으로 저장되므로 이미 쓴 이름은 바꾸지 않는다
 public class SaveData
 {
-    // 저장 형식이 바뀌면 올리는 번호
-    public const int CurrentVersion = 1;
+    // 저장 형식이 바뀌면 올리는 번호(2: 재화를 줄이고 스킬트리로 바꿈, 1은 이어서 할 수 없음)
+    public const int CurrentVersion = 2;
 
     public int Version { get; set; } = CurrentVersion;
 
-    // README.txt를 읽었는지 여부
+    // README.txt를 읽었는지, stats를 실행했는지 여부
     public bool HasReadReadme { get; set; }
+    public bool HasRunStats { get; set; }
 
-    // stats를 실행했는지 여부(기록이 없던 예전 저장이면 null)
-    public bool? HasRunStats { get; set; }
-
-    // 재화와 능력치의 현재 양
+    // 재화의 현재 양과 스킬 레벨
     public Dictionary<ResourceType, double> Amounts { get; set; } = new();
+    public Dictionary<SkillType, int> SkillLevels { get; set; } = new();
 
-    // 배운 지식, 업그레이드 레벨
-    public List<KnowledgeType> Knowledge { get; set; } = new();
-    public Dictionary<UpgradeType, int> UpgradeLevels { get; set; } = new();
-
-    // 해금과 보상 계산, 엔딩 통계에 쓰는 기록
-    public double PendingReputation { get; set; }
+    // 해금과 엔딩 통계에 쓰는 기록
     public double TotalCode { get; set; }
     public int BuildCount { get; set; }
     public int ReleaseCount { get; set; }
     public long TotalKeystrokes { get; set; }
 
-    // 버그 목록, 진행 중인 빌드, AI Agent
+    // 버그 목록과 진행 중인 빌드(없으면 null)
     public BugListSaveData Bugs { get; set; } = new();
-    public List<BuildSaveData> Builds { get; set; } = new();
-    public AgentSaveData Agents { get; set; } = new();
+    public BuildSaveData Build { get; set; }
 
-    // 관리자 암호, zip 비밀번호, design_note.txt를 꺼냈는지 여부(암호가 없던 예전 저장이면 null)
+    // 관리자 암호, zip 비밀번호, design_note.txt를 꺼냈는지 여부
     public string AdminPassword { get; set; }
     public string ZipPassword { get; set; }
     public bool HasExtractedNote { get; set; }

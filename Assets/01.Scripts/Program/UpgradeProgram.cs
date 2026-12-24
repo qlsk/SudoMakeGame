@@ -1,7 +1,7 @@
 ﻿using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 상점 표를 보여 주고 방향키로 고른 업그레이드를 Enter로 사는 프로그램
+// 스킬트리를 보여 주고 방향키로 고른 스킬을 Enter로 한 레벨씩 사는 프로그램
 public class UpgradeProgram : IProgram, ISelectionProgram
 {
     // 재화 값을 다시 그리는 간격(초)
@@ -13,9 +13,9 @@ public class UpgradeProgram : IProgram, ISelectionProgram
     private const string CompactStatus = "Enter 구매";
 
     private readonly GameState _state;
-    private readonly UpgradeShop _shop;
+    private readonly UnlockRules _rules;
+    private readonly SkillShop _shop;
     private readonly UpgradeScreen _screen;
-    private readonly CostText _costText;
 
     // 화면 줄을 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
@@ -31,9 +31,9 @@ public class UpgradeProgram : IProgram, ISelectionProgram
     public UpgradeProgram(GameState state)
     {
         _state = state;
-        _shop = new UpgradeShop(state);
+        _rules = new UnlockRules(state);
+        _shop = new SkillShop(state);
         _screen = new UpgradeScreen(state);
-        _costText = new CostText(state);
     }
 
     public void Start(TerminalSession session)
@@ -82,7 +82,7 @@ public class UpgradeProgram : IProgram, ISelectionProgram
         // 정리할 것이 없음
     }
 
-    // 고른 업그레이드를 옮기고 지난 안내를 지운다
+    // 고른 스킬을 옮기고 지난 안내를 지운다
     public void MoveSelection(int direction)
     {
         _message = string.Empty;
@@ -90,24 +90,29 @@ public class UpgradeProgram : IProgram, ISelectionProgram
         Render();
     }
 
-    // 고른 업그레이드를 사고 결과 안내를 돌려준다
-    private string Buy(UpgradeBalance upgrade)
+    // 고른 스킬을 한 레벨 사고 결과 안내를 돌려준다
+    private string Buy(SkillBalance skill)
     {
-        if (upgrade == null)
+        string name = skill.DisplayName;
+        if (_shop.TryBuy(skill))
         {
-            return "살 수 있는 업그레이드가 없습니다.";
+            return $"구매 완료: {name} Lv.{_state.GetSkillLevel(skill.Type)}";
         }
 
-        string name = upgrade.DisplayName;
-        if (_shop.TryBuy(upgrade))
+        // 살 수 없는 이유를 알려 줌(잠긴 스킬은 이름을 숨김)
+        if (!_rules.IsSkillUnlocked(skill))
         {
-            return $"구매 완료: {name} Lv.{_state.GetUpgradeLevel(upgrade.Type)}";
+            return "아직 열리지 않은 스킬입니다.";
         }
 
-        // 최대 레벨인 항목도 고를 수 있으므로 재화 부족과 나눠 알림
-        return _shop.IsMaxLevel(upgrade)
-            ? $"이미 최대 레벨입니다: {name}"
-            : $"재화가 부족합니다: {_costText.GetShortage(_shop.GetCosts(upgrade))}";
+        if (_shop.IsMaxLevel(skill))
+        {
+            return $"이미 최대 레벨입니다: {name}";
+        }
+
+        return _shop.HasEnoughFans(skill)
+            ? $"재화가 부족합니다: {_state.GetResource(_shop.GetCost(skill).Type).DisplayName}"
+            : "누적 팬이 부족합니다.";
     }
 
     // 현재 값으로 화면을 그린다
