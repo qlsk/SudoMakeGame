@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Linq;
 using UnityEngine.InputSystem;
 
 // 스킬트리를 보여 주고 방향키로 고른 스킬을 Enter로 한 레벨씩 사는 프로그램
@@ -110,9 +111,16 @@ public class UpgradeProgram : IProgram, ISelectionProgram
             return $"이미 최대 레벨입니다: {name}";
         }
 
-        return _shop.HasEnoughFans(skill)
-            ? $"재화가 부족합니다: {_state.GetResource(_shop.GetCost(skill).Type).DisplayName}"
-            : "누적 팬이 부족합니다.";
+        if (!_shop.HasEnoughFans(skill))
+        {
+            return "누적 팬이 부족합니다.";
+        }
+
+        // 여러 재화를 쓰는 스킬은 모자란 재화를 모두 알려 줌
+        IEnumerable<string> missing = _shop.GetCosts(skill)
+            .Where(cost => !_state.CanAfford(cost))
+            .Select(cost => _state.GetResource(cost.Type).DisplayName);
+        return $"재화가 부족합니다: {string.Join(", ", missing)}";
     }
 
     // 현재 값으로 화면을 그린다

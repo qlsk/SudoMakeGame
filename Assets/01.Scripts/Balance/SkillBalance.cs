@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // 스킬 하나의 이름, 여는 조건, 비용, 레벨당 효과
@@ -22,7 +23,10 @@ public class SkillBalance
     // 첫 레벨 비용
     [SerializeField] private ResourceAmount _cost;
 
-    // 레벨마다 비용에 곱하는 값
+    // 첫 레벨에 함께 내는 다른 재화(재화 하나만 쓰는 스킬은 비어 있음)
+    [SerializeField] private ResourceAmount[] _extraCosts = Array.Empty<ResourceAmount>();
+
+    // 레벨마다 모든 비용에 곱하는 값
     [SerializeField] private double _costGrowth;
 
     // 최대 레벨
@@ -38,6 +42,7 @@ public class SkillBalance
     public int RequiredLevel => _requiredLevel;
     public double RequiredFans => _requiredFans;
     public ResourceAmount Cost => _cost;
+    public IReadOnlyList<ResourceAmount> ExtraCosts => _extraCosts;
     public double CostGrowth => _costGrowth;
     public int MaxLevel => _maxLevel;
     public double EffectPerLevel => _effectPerLevel;

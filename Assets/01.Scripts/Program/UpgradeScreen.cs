@@ -203,7 +203,13 @@ public class UpgradeScreen
             AddDetail("조건", fans, color, columns);
         }
 
-        _detail.Add($"비용{TerminalColumns.At(DetailColumn)}{CostText.Format(_state, _shop.GetCost(Selected))}");
+        // 재화가 여러 개면 한 줄에 하나씩 보임
+        string label = "비용";
+        foreach (ResourceAmount cost in _shop.GetCosts(Selected))
+        {
+            _detail.Add($"{label}{TerminalColumns.At(DetailColumn)}{CostText.Format(_state, cost)}");
+            label = string.Empty;
+        }
     }
 
     // 항목 이름과 내용을 넣는다(폭을 넘으면 띄어쓰기에서 줄을 바꿔 내용 칸에 맞춤)

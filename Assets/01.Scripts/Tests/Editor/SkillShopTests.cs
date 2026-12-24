@@ -33,7 +33,7 @@ public class SkillShopTests
     public void GetCost_MatchesGdd(SkillType type, int level, ResourceType resource, double expected)
     {
         _state.RaiseSkill(type, level);
-        ResourceAmount cost = _shop.GetCost(_state.GetSkill(type));
+        ResourceAmount cost = _shop.GetCosts(_state.GetSkill(type)).Single();
         Assert.That(cost.Type, Is.EqualTo(resource));
         Assert.That(cost.Amount, Is.EqualTo(expected));
     }
