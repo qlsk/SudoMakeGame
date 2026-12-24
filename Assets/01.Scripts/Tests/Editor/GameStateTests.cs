@@ -218,6 +218,22 @@ public class GameStateTests
     }
 
     [Test]
+    public void Trance_RaisesCodeOnlyDuringFlowBurst()
+    {
+        _state.RaiseSkill(SkillType.FlowBurst);
+        _state.RaiseSkill(SkillType.Trance, 5);
+        FillFlow();
+        AssertClose(_state.CodePerKey, 1.5d);
+        CountCriticals(100);
+
+        // 폭발 중에는 5레벨 2배에 크리티컬 2배까지 곱함
+        AssertClose(_state.CodePerKey, 3d);
+        AssertClose(_state.WriteCode().Amount, 6d);
+        _state.Tick(2d);
+        AssertClose(_state.CodePerKey, 1.5d);
+    }
+
+    [Test]
     public void FlowBurst_NeedsSkill()
     {
         FillFlow();

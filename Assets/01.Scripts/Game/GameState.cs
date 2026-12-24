@@ -113,8 +113,11 @@ public class GameState
     public double RefactoringMultiplier =>
         _refactoringSeconds > 0d ? 1d + GetSkillEffect(SkillType.Refactoring) : 1d;
 
+    // 몰입 폭발 동안 붙는 무아지경 배율
+    public double TranceMultiplier => IsFlowBursting ? 1d + GetSkillEffect(SkillType.Trance) : 1d;
+
     // 키 1번에 얻는 코드(크리티컬은 뺀 값)
-    public double CodePerKey => BaseCode * FlowMultiplier * RefactoringMultiplier;
+    public double CodePerKey => BaseCode * FlowMultiplier * RefactoringMultiplier * TranceMultiplier;
 
     // 코드 크리티컬의 확률과 데미지, 확률까지 반영한 평균 배율
     public double CodeCriticalChance => GetSkillEffect(SkillType.Intuition);
