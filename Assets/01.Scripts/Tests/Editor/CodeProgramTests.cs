@@ -105,6 +105,26 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void FlowBurst_ShowsRemainingSecondsInYellow()
+    {
+        _state.RaiseSkill(SkillType.FlowBurst);
+        for (int i = 0; i < 200; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(_session.StatusText, Does.EndWith("<color=#E3B341>몰입 폭발 2초</color>"));
+        _state.Tick(1.5d);
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Does.Contain("몰입 폭발 1초"));
+
+        // 끝나면 다음 프레임에 키당 코드로 돌아옴
+        _state.Tick(0.5d);
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Does.Contain("키당 1.5").And.Not.Contain("몰입 폭발"));
+    }
+
+    [Test]
     public void Restart_KeepsCode()
     {
         _session.HandleKey(Key.A);

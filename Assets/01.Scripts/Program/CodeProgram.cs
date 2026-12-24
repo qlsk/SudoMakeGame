@@ -8,7 +8,7 @@ public class CodeProgram : IProgram
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
 
-    // 크리티컬로 얻은 코드를 상태 줄에 보이는 시간(초)과 색
+    // 크리티컬로 얻은 코드를 상태 줄에 보이는 시간(초), 크리티컬과 몰입 폭발의 색
     private const float CriticalSeconds = 1.5f;
     private const string CriticalColor = "#E3B341";
 
@@ -27,6 +27,9 @@ public class CodeProgram : IProgram
     // 상태 줄에 표시 중인 코드(소수점은 버림)와 키당 코드
     private double _shownCode;
     private double _shownCodePerKey;
+
+    // 상태 줄에 표시 중인 몰입 폭발의 남은 시간(초, 올림)
+    private double _shownBurstSeconds;
 
     // 상태 줄에 보일 마지막 크리티컬(없으면 빈 문자열)과 지우기까지 남은 시간
     private string _critical = string.Empty;
@@ -92,10 +95,11 @@ public class CodeProgram : IProgram
             }
         }
 
-        // 다른 pane이나 AI가 코드를 바꾸거나 몰입이 줄어 값이 달라졌을 때만 상태 줄을 다시 그림
+        // 다른 pane이나 AI가 코드를 바꾸거나 시간이 흘러 값이 달라졌을 때만 상태 줄을 다시 그림
         if (isChanged
             || Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
-            || _state.CodePerKey != _shownCodePerKey)
+            || _state.CodePerKey != _shownCodePerKey
+            || Math.Ceiling(_state.FlowBurstSeconds) != _shownBurstSeconds)
         {
             ShowStatus();
         }
@@ -113,16 +117,26 @@ public class CodeProgram : IProgram
         _session.SetScreen(_lines);
     }
 
-    // 현재 코드와 키당 코드, 크리티컬을 상태 줄에 표시한다
+    // 현재 코드와 키당 코드, 크리티컬, 몰입 폭발을 상태 줄에 표시한다
     private void ShowStatus()
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
         _shownCodePerKey = _state.CodePerKey;
+        _shownBurstSeconds = Math.Ceiling(_state.FlowBurstSeconds);
+        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)}  {GetDetail()}");
+    }
 
-        // 좁은 pane에서도 종료 안내와 겹치지 않게 크리티컬이 터진 동안에는 키당 코드 자리에 보임
-        string detail = _critical.Length > 0
+    // 좁은 pane에서도 종료 안내와 겹치지 않게 몰입 폭발, 크리티컬, 키당 코드 중 하나만 고른다
+    private string GetDetail()
+    {
+        // 폭발 중에는 모든 키가 크리티컬이므로 남은 시간을 먼저 보임
+        if (_shownBurstSeconds > 0d)
+        {
+            return ScreenFrame.Colorize($"몰입 폭발 {_shownBurstSeconds:0}초", CriticalColor);
+        }
+
+        return _critical.Length > 0
             ? ScreenFrame.Colorize(_critical, CriticalColor)
             : $"키당 {TerminalFormat.Compact(_shownCodePerKey)}";
-        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)}  {detail}");
     }
 }

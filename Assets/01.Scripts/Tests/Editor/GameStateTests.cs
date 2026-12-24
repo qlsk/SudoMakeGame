@@ -170,6 +170,62 @@ public class GameStateTests
     }
 
     [Test]
+    public void FlowBurst_MakesEveryKeyCriticalForSeconds()
+    {
+        // 몰입이 다 차기 전의 키와 build, debug에서 친 키는 세지 않음
+        _state.RaiseSkill(SkillType.FlowBurst);
+        FillFlow();
+        Assert.That(CountCriticals(99), Is.EqualTo(0));
+        Assert.That(_state.IsFlowBursting, Is.False);
+        _state.RecordKeystroke();
+        Assert.That(_state.IsFlowBursting, Is.False);
+
+        // 100번째 키로 시작하고 그다음 키부터 확정: 키당 1.5 × 데미지 2
+        Assert.That(_state.WriteCode().IsCritical, Is.False);
+        AssertClose(_state.FlowBurstSeconds, 2d);
+        CodeGain gain = _state.WriteCode();
+        Assert.That(gain.IsCritical, Is.True);
+        AssertClose(gain.Amount, 3d);
+
+        // 버그 보상에 쓰는 평균은 원래 확률 그대로
+        AssertClose(_state.CodeCriticalAverage, 1d);
+        _state.Tick(2d);
+        Assert.That(_state.WriteCode().IsCritical, Is.False);
+    }
+
+    [Test]
+    public void FlowBurst_KeepsCountWhenFlowDrops()
+    {
+        _state.RaiseSkill(SkillType.FlowBurst, 5);
+        FillFlow();
+        CountCriticals(60);
+        _state.Tick(30d);
+        AssertClose(_state.Flow, 0d);
+
+        // 몰입을 다시 채우면 남은 40타만 치면 됨
+        FillFlow();
+        CountCriticals(39);
+        Assert.That(_state.IsFlowBursting, Is.False);
+        _state.WriteCode();
+        AssertClose(_state.FlowBurstSeconds, 10d);
+
+        // 폭발 중에 친 키도 세며, 다시 채우면 시간을 더하지 않고 처음부터 셈
+        _state.Tick(1d);
+        Assert.That(CountCriticals(99), Is.EqualTo(99));
+        AssertClose(_state.FlowBurstSeconds, 9d);
+        _state.WriteCode();
+        AssertClose(_state.FlowBurstSeconds, 10d);
+    }
+
+    [Test]
+    public void FlowBurst_NeedsSkill()
+    {
+        FillFlow();
+        Assert.That(CountCriticals(300), Is.EqualTo(0));
+        Assert.That(_state.IsFlowBursting, Is.False);
+    }
+
+    [Test]
     public void AutoTyping_UsesBaseCodeWithoutFlowOrBugs()
     {
         // 배우기 전에는 저절로 쌓이지 않음
@@ -229,6 +285,14 @@ public class GameStateTests
     }
 
     // code에서 친 키 중 크리티컬이 터진 수를 세고, 얻은 코드가 데미지만큼인지 확인한다
+    private void FillFlow()
+    {
+        for (int i = 0; i < 100; i++)
+        {
+            _state.RecordKeystroke();
+        }
+    }
+
     private int CountCriticals(int keys)
     {
         int count = 0;

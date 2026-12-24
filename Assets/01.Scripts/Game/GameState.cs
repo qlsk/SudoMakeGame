@@ -43,6 +43,9 @@ public class GameState
     // 마지막 자동 완성 뒤로 code에서 친 키 수
     private int _autoCompletionKeys;
 
+    // 몰입이 가득한 채로 code에서 친 키 수(몰입이 줄어도 남음)
+    private int _flowBurstKeys;
+
     // 리팩터링 배율이 붙는 남은 시간(초)
     private double _refactoringSeconds;
 
@@ -76,6 +79,10 @@ public class GameState
 
     // 세이브마다 다른 관리자 암호와 단서
     public AdminSecret Secret { get; }
+
+    // 모든 키가 크리티컬이 되는 몰입 폭발의 남은 시간(초)
+    public double FlowBurstSeconds { get; private set; }
+    public bool IsFlowBursting => FlowBurstSeconds > 0d;
 
     // 스킬로 정해지는 키 1번의 코드(몰입처럼 잠깐 붙는 배율은 뺌)
     public double BaseCode =>
@@ -114,7 +121,7 @@ public class GameState
     public double CodeCriticalDamage => _balance.BaseCriticalDamage + GetSkillEffect(SkillType.OpenSourceLibrary);
     public double CodeCriticalAverage => 1d + CodeCriticalChance * (CodeCriticalDamage - 1d);
 
-    // 몰입이 가득한지 여부(페어 프로그래밍의 조건)
+    // 몰입이 가득한지 여부(페어 프로그래밍과 몰입 폭발의 조건)
     public bool IsFlowFull => Flow >= _balance.MaxFlow;
 
     // 몰입이 가득한 동안 AI의 타수에 붙는 페어 프로그래밍 배율
@@ -304,10 +311,11 @@ public class GameState
     public CodeGain WriteCode()
     {
         // 지금 배율로 코드를 얻은 뒤 몰입을 채움
-        bool isCritical = Roll(CodeCriticalChance);
+        bool isCritical = IsFlowBursting || Roll(CodeCriticalChance);
         double amount = CodePerKey * (isCritical ? CodeCriticalDamage : 1d);
         double bonus = CountAutoCompletion() ? CodePerKey * GetSkillEffect(SkillType.AutoCompletion) : 0d;
         Add(ResourceType.Code, amount + bonus);
+        CountFlowBurst();
         RecordKeystroke();
 
         // 크리티컬이 터지면 핫 리로드 레벨만큼 진행 중인 빌드를 앞당김
@@ -358,6 +366,7 @@ public class GameState
 
         DecayFlow(deltaTime);
         _refactoringSeconds = Math.Max(0d, _refactoringSeconds - deltaTime);
+        FlowBurstSeconds = Math.Max(0d, FlowBurstSeconds - deltaTime);
         CurrentBuild?.Advance(deltaTime);
     }
 
@@ -401,7 +410,9 @@ public class GameState
         Flow = 0d;
         _idleSeconds = 0d;
         _autoCompletionKeys = 0;
+        _flowBurstKeys = 0;
         _refactoringSeconds = 0d;
+        FlowBurstSeconds = 0d;
 
         // 스킬을 되살림
         _skillLevels.Clear();
@@ -445,6 +456,18 @@ public class GameState
 
         _autoCompletionKeys = 0;
         return true;
+    }
+
+    // 몰입이 가득할 때 친 키를 세고, 다 채우면 몰입 폭발을 시작한다(폭발 중에 채우면 시간을 처음부터 다시 셈)
+    private void CountFlowBurst()
+    {
+        if (!HasSkill(SkillType.FlowBurst) || !IsFlowFull || ++_flowBurstKeys < _balance.FlowBurstKeys)
+        {
+            return;
+        }
+
+        _flowBurstKeys = 0;
+        FlowBurstSeconds = GetSkillEffect(SkillType.FlowBurst);
     }
 
     // 타이핑을 쉰 시간이 기준을 넘으면 넘은 만큼 몰입을 줄인다
