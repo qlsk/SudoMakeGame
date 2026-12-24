@@ -126,14 +126,14 @@ public class UpgradeProgramTests
         _state.RaiseSkill(SkillType.BasicProgramming, 5);
         _state.RaiseSkill(SkillType.FileSystem);
         _state.RaiseSkill(SkillType.QualityAssurance);
-        _state.Add(ResourceType.Code, 150000d);
+        _state.Add(ResourceType.Code, 120000d);
         OpenUpgrade();
         while (!GetSelectedLine().Contains("이슈 트래커"))
         {
             _session.HandleKey(Key.DownArrow);
         }
 
-        Assert.That(GetScreen(), Does.Contain("비용 코드 150k (보유 150k)\n 패키지 1.00k (보유 0)\n 돈 100k (보유 0)"));
+        Assert.That(GetScreen(), Does.Contain("비용 코드 120k (보유 120k)\n 패키지 800 (보유 0)\n 돈 80.0k (보유 0)"));
         _session.HandleKey(Key.Enter);
         Assert.That(GetScreen(), Does.EndWith("재화가 부족합니다: 패키지, 돈"));
     }

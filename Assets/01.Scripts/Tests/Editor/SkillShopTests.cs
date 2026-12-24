@@ -37,10 +37,10 @@ public class SkillShopTests
     }
 
     // 코드, 패키지, 돈을 함께 내는 스킬
-    [TestCase(SkillType.IssueTracker, 0, 150000d, 1000d, 100000d)]
-    [TestCase(SkillType.Multitasking, 0, 300000d, 1500d, 200000d)]
-    [TestCase(SkillType.Multitasking, 1, 1350000d, 6750d, 900000d)]
-    [TestCase(SkillType.Multitasking, 4, 123018750d, 615094d, 82012500d)]
+    [TestCase(SkillType.IssueTracker, 0, 120000d, 800d, 80000d)]
+    [TestCase(SkillType.Multitasking, 0, 240000d, 1200d, 160000d)]
+    [TestCase(SkillType.Multitasking, 1, 1080000d, 5400d, 720000d)]
+    [TestCase(SkillType.Multitasking, 4, 98415000d, 492075d, 65610000d)]
     public void GetCosts_MatchesGdd(SkillType type, int level, double code, double packages, double money)
     {
         _state.RaiseSkill(type, level);
@@ -53,9 +53,9 @@ public class SkillShopTests
     }
 
     // 하나라도 모자라면 다른 재화도 쓰지 않아야 함
-    [TestCase(149999d, 1000d, 100000d)]
-    [TestCase(150000d, 999d, 100000d)]
-    [TestCase(150000d, 1000d, 99999d)]
+    [TestCase(119999d, 800d, 80000d)]
+    [TestCase(120000d, 799d, 80000d)]
+    [TestCase(120000d, 800d, 79999d)]
     public void TryBuy_NeedsEveryResource(double code, double packages, double money)
     {
         SkillBalance skill = _state.GetSkill(SkillType.IssueTracker);
@@ -67,9 +67,9 @@ public class SkillShopTests
         AssertAmounts(code, packages, money);
 
         // 모자란 만큼 채우면 세 재화를 모두 냄
-        _state.Add(ResourceType.Code, 150000d - code);
-        _state.Add(ResourceType.Package, 1000d - packages);
-        _state.Add(ResourceType.Money, 100000d - money);
+        _state.Add(ResourceType.Code, 120000d - code);
+        _state.Add(ResourceType.Package, 800d - packages);
+        _state.Add(ResourceType.Money, 80000d - money);
         Assert.That(_shop.TryBuy(skill), Is.True);
         AssertAmounts(0d, 0d, 0d);
     }
