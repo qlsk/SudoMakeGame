@@ -47,6 +47,7 @@ public class BootProgramTests
     {
         Assert.That(GetScreen(), Does.StartWith(
             GetLogo(25)
+            + "\n" + GetTitle(0)
             + "\n[  OK  ] Started Terminal Service.\n"
             + "[  OK  ] Mounted /home.\n"
             + "[  OK  ] Reached target SudoMakeGame.\n"
@@ -65,7 +66,7 @@ public class BootProgramTests
         // 폭이 바뀌면 다시 가운데에 맞춤
         _session.Columns = 126;
         _session.Tick(0f);
-        Assert.That(GetScreen(), Does.StartWith(GetLogo(48)));
+        Assert.That(GetScreen(), Does.StartWith(GetLogo(48) + "\n" + GetTitle(22)));
 
         // 로고보다 좁으면 왼쪽에 붙임
         _session.Columns = 20;
@@ -80,6 +81,14 @@ public class BootProgramTests
         Assert.That(_session.ScreenLines[4], Does.Contain("<color=#58A6FF>####</color>")
             .And.Contain("<color=#3FB950>##########</color>"));
         Assert.That(_session.ScreenLines[15], Does.Contain("<color=#E3B341>################</color>"));
+    }
+
+    [Test]
+    public void Title_PaintsEachWordInItsOwnColor()
+    {
+        // 로고 16줄과 빈 줄 다음의 두 번째 줄
+        Assert.That(_session.ScreenLines[18], Does.Match(
+            "<color=#58A6FF>.*</color>  <color=#E3B341>.*</color>  <color=#3FB950>.*</color>"));
     }
 
     [Test]
@@ -300,6 +309,22 @@ public class BootProgramTests
     private string GetScreen()
     {
         return Regex.Replace(string.Join("\n", _session.ScreenLines), "</?(color|noparse)[^>]*>", string.Empty);
+    }
+
+    // 왼쪽을 indent칸 띄운 게임 이름
+    private static string GetTitle(int indent)
+    {
+        string[] title =
+        {
+            @"               _                          _                                      ",
+            @" ___ _   _  __| | ___     _ __ ___   __ _| | _____     __ _  __ _ _ __ ___   ___ ",
+            @"/ __| | | |/ _` |/ _ \   | '_ ` _ \ / _` | |/ / _ \   / _` |/ _` | '_ ` _ \ / _ \",
+            @"\__ \ |_| | (_| | (_) |  | | | | | | (_| |   <  __/  | (_| | (_| | | | | | |  __/",
+            @"|___/\__,_|\__,_|\___/   |_| |_| |_|\__,_|_|\_\___|   \__, |\__,_|_| |_| |_|\___|",
+            @"                                                      |___/                      ",
+        };
+        string space = new(' ', indent);
+        return string.Concat(Array.ConvertAll(title, line => $"{space}{line}\n"));
     }
 
     // 왼쪽을 indent칸 띄운 로고

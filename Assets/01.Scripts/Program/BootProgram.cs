@@ -58,6 +58,20 @@ public class BootProgram : IProgram
         "       yyyyyyyyyyyyyyyy",
     };
 
+    // 로고 아래에 보일 게임 이름(줄마다 sudo, make, game)과 한 줄의 글자 수
+    private const int TitleWidth = 81;
+    private const string TitleGap = "  ";
+
+    private static readonly (string Sudo, string Make, string Game)[] Title =
+    {
+        (@"               _       ", @"                 _        ", @"                            "),
+        (@" ___ _   _  __| | ___  ", @" _ __ ___   __ _| | _____ ", @"  __ _  __ _ _ __ ___   ___ "),
+        (@"/ __| | | |/ _` |/ _ \ ", @"| '_ ` _ \ / _` | |/ / _ \", @" / _` |/ _` | '_ ` _ \ / _ \"),
+        (@"\__ \ |_| | (_| | (_) |", @"| | | | | | (_| |   <  __/", @"| (_| | (_| | | | | | |  __/"),
+        (@"|___/\__,_|\__,_|\___/ ", @"|_| |_| |_|\__,_|_|\_\___|", @" \__, |\__,_|_| |_| |_|\___|"),
+        (@"                       ", @"                          ", @" |___/                      "),
+    };
+
     private static readonly string[] BootLog =
     {
         "Started Terminal Service.",
@@ -334,6 +348,15 @@ public class BootProgram : IProgram
             _lines.Add(indent + PaintLogoLine(line));
         }
 
+        // 로고 아래에 게임 이름을 단어마다 다른 색으로 놓음
+        _lines.Add(string.Empty);
+        indent = new string(' ', Mathf.Max(0, (_columns - TitleWidth) / 2));
+        foreach ((string sudo, string make, string game) in Title)
+        {
+            _lines.Add(indent + PaintTitle(sudo, LogoTopColor) + TitleGap
+                + PaintTitle(make, LogoBottomColor) + TitleGap + PaintTitle(game, SuccessColor));
+        }
+
         _lines.Add(string.Empty);
         foreach (string line in BootLog)
         {
@@ -363,6 +386,12 @@ public class BootProgram : IProgram
             };
             return ScreenFrame.Colorize(new string('#', match.Length), color);
         });
+    }
+
+    // 게임 이름의 한 단어를 칠한다(글자 모양에 있는 '<'를 태그로 읽지 않게 막음)
+    private static string PaintTitle(string text, string color)
+    {
+        return ScreenFrame.Colorize($"<noparse>{text}</noparse>", color);
     }
 
     // 실패한 이유를 한 줄로 바꾼다(예상하지 못한 오류는 콘솔에도 남김)
