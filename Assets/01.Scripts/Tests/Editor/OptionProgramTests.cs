@@ -49,6 +49,17 @@ public class OptionProgramTests
         Assert.That(GetLine("[1]"), Does.Contain("켜짐"));
     }
 
+    [Test]
+    public void ScreenShake_TogglesEachTime()
+    {
+        Assert.That(GetLine("[6]"), Does.Contain("화면 흔들림").And.Contain("켜짐"));
+        _session.Submit("6");
+        Assert.That(_settings.IsScreenShakeOn, Is.False);
+        Assert.That(GetLine("[6]"), Does.Contain("꺼짐"));
+        _session.Submit("6");
+        Assert.That(_settings.IsScreenShakeOn, Is.True);
+    }
+
     [TestCase("74", 70)]
     [TestCase("100", 100)]
     [TestCase("0", 0)]
@@ -79,7 +90,7 @@ public class OptionProgramTests
     public void WrongNumber_ShowsRange()
     {
         _session.Submit("9");
-        Assert.That(GetScreen(), Does.Contain("1부터 5 사이의 번호"));
+        Assert.That(GetScreen(), Does.Contain("1부터 6 사이의 번호"));
     }
 
     [Test]

@@ -18,6 +18,11 @@ public class CodeProgram : IProgram, IFlowProgram
     // 커서 옆에 띄우는 코드에서 소수점을 빼기 시작하는 값
     private const double PopupIntegerFrom = 10d;
 
+    // 크리티컬이 터질 때 화면이 흔들리는 거리와 데미지를 끝까지 키웠을 때 더해지는 거리, 시간(초)
+    private const float ShakeDistance = 2f;
+    private const float ShakeDistanceRange = 2f;
+    private const float ShakeSeconds = 0.12f;
+
     // 몰입이 가득할 때 상태 줄에 보이는 글자
     private const string FlowText = "FLOW";
 
@@ -80,13 +85,14 @@ public class CodeProgram : IProgram, IFlowProgram
         Render();
 
         // 자동 완성까지 합쳐 이번 키로 얻은 코드를 커서 옆에 띄움
-        _session.ShowPopup(FormatPopup(gain.Amount + gain.Bonus), gain.IsCritical);
+        _session.ShowPopup(FormatPopup(gain.Amount + gain.Bonus), gain.IsCritical, _state.CodeCriticalStrength);
 
         // 연달아 터지면 마지막 것만 보임
         if (gain.IsCritical)
         {
             _critical = $"+{TerminalFormat.Compact(gain.Amount)}";
             _criticalSeconds = CriticalSeconds;
+            _session.Shake(ShakeDistance + _state.CodeCriticalStrength * ShakeDistanceRange, ShakeSeconds);
         }
 
         ShowStatus();

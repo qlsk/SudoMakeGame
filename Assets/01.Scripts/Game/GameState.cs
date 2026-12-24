@@ -132,9 +132,10 @@ public class GameState
     // 키 1번에 얻는 코드(크리티컬은 뺀 값)
     public double CodePerKey => BaseCode * FlowMultiplier * RefactoringMultiplier * TranceMultiplier;
 
-    // 코드 크리티컬의 확률과 데미지, 확률까지 반영한 평균 배율
+    // 코드 크리티컬의 확률과 데미지, 데미지를 키운 만큼 커지는 연출의 세기(0~1), 확률까지 반영한 평균 배율
     public double CodeCriticalChance => GetSkillEffect(SkillType.Intuition);
     public double CodeCriticalDamage => _balance.BaseCriticalDamage + GetSkillEffect(SkillType.OpenSourceLibrary);
+    public float CodeCriticalStrength => GetLevelRatio(SkillType.OpenSourceLibrary);
     public double CodeCriticalAverage => 1d + CodeCriticalChance * (CodeCriticalDamage - 1d);
 
     // 몰입이 가득한지 여부(페어 프로그래밍과 몰입 폭발의 조건)
@@ -494,6 +495,12 @@ public class GameState
     private double GetSkillEffect(SkillType type)
     {
         return GetSkillLevel(type) * _skills[type].EffectPerLevel;
+    }
+
+    // 스킬을 최대 레벨까지 얼마나 올렸는지 구한다(0~1)
+    private float GetLevelRatio(SkillType type)
+    {
+        return (float)GetSkillLevel(type) / _skills[type].MaxLevel;
     }
 
     // 확률에 맞게 성공했는지 판정한다(확률이 0이면 무작위 순서를 쓰지 않음)

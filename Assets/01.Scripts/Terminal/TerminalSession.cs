@@ -28,8 +28,11 @@ public class TerminalSession
     // 상태 줄 아랫줄의 공지가 바뀌거나 사라졌을 때 알림
     public event Action NoticeChanged;
 
-    // 커서 옆에 얻은 양을 띄워야 할 때 알림(글자, 크리티컬 여부)
-    public event Action<string, bool> PopupRequested;
+    // 커서 자리에 얻은 양을 띄워야 할 때 알림(글자, 크리티컬 여부, 크리티컬의 세기 0~1)
+    public event Action<string, bool, float> PopupRequested;
+
+    // 화면을 흔들어야 할 때 알림(거리, 초)
+    public event Action<float, float> ShakeRequested;
 
     // 현재 실행중인 프로그램(없으면 셸)
     public IProgram CurrentProgram { get; private set; }
@@ -294,10 +297,16 @@ public class TerminalSession
         OutputChanged?.Invoke();
     }
 
-    // 프로그램 화면의 커서 옆에 얻은 양을 잠깐 띄운다
-    public void ShowPopup(string text, bool isCritical)
+    // 프로그램 화면의 커서 자리에 얻은 양을 잠깐 띄운다
+    public void ShowPopup(string text, bool isCritical, float strength = 0f)
     {
-        PopupRequested?.Invoke(text, isCritical);
+        PopupRequested?.Invoke(text, isCritical, strength);
+    }
+
+    // 이 pane의 출력을 잠깐 흔든다
+    public void Shake(float distance, float seconds)
+    {
+        ShakeRequested?.Invoke(distance, seconds);
     }
 
     // 프로그램 상태 줄의 정보를 바꾼다(종료 안내는 pane이 항상 표시)

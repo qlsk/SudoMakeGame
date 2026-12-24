@@ -58,6 +58,11 @@ public class TerminalPane : MonoBehaviour
     // 몰입 단계가 바뀔 때 색이 옮겨 가는 시간(초)
     private const float FlowColorSeconds = 0.3f;
 
+    // 흔들 때 1초에 방향을 바꾸는 횟수, 지금 흔들려 벗어난 거리와 트윈
+    private const int ShakeVibrato = 40;
+    private Vector2 _shakeOffset;
+    private Tween _shake;
+
     // 평소 글자 색, 지금 몰입 단계, 활성 색으로 강조할지 여부
     private Color _textColor;
     private int _flowStage;
@@ -142,6 +147,7 @@ public class TerminalPane : MonoBehaviour
         Session.StatusChanged += RenderStatus;
         Session.NoticeChanged += LayoutBottomLines;
         Session.PopupRequested += ShowPopup;
+        Session.ShakeRequested += Shake;
 
         // 현재 상태로 화면을 갱신하고 크기를 알림
         OnProgramChanged();
@@ -433,6 +439,7 @@ public class TerminalPane : MonoBehaviour
         Session.StatusChanged -= RenderStatus;
         Session.NoticeChanged -= LayoutBottomLines;
         Session.PopupRequested -= ShowPopup;
+        Session.ShakeRequested -= Shake;
         Session = null;
     }
 
@@ -507,7 +514,7 @@ public class TerminalPane : MonoBehaviour
     }
 
     // 마지막으로 그린 글자(커서)의 자리에서 얻은 양을 띄운다
-    private void ShowPopup(string text, bool isCritical)
+    private void ShowPopup(string text, bool isCritical, float strength)
     {
         // 화면에 보이는 마지막 글자를 찾음
         TMP_TextInfo info = _outputText.textInfo;
@@ -528,7 +535,37 @@ public class TerminalPane : MonoBehaviour
         GainPopup popup = _popups[_nextPopup];
         _nextPopup = (_nextPopup + 1) % _popups.Length;
         Vector3 position = popup.transform.parent.InverseTransformPoint(_outputText.transform.TransformPoint(local));
-        popup.Show(position, text, isCritical);
+        popup.Show(position, text, isCritical, strength);
+    }
+
+    // 출력 영역을 잠깐 흔든다(option에서 껐으면 흔들지 않음)
+    private void Shake(float distance, float seconds)
+    {
+        if (SoundManager.Instance != null && !SoundManager.Instance.Settings.IsScreenShakeOn)
+        {
+            return;
+        }
+
+        StopShake();
+        _shake = DOTween
+            .Shake(() => _shakeOffset, offset => SetShakeOffset(offset), seconds, distance, ShakeVibrato)
+            .SetLink(gameObject)
+            .OnComplete(StopShake);
+    }
+
+    // 흔들림을 멈추고 제자리로 돌린다
+    private void StopShake()
+    {
+        _shake?.Kill();
+        _shake = null;
+        SetShakeOffset(Vector2.zero);
+    }
+
+    // 원래 자리에서 벗어난 거리만 바꾼다
+    private void SetShakeOffset(Vector2 offset)
+    {
+        _outputScroll.viewport.anchoredPosition += offset - _shakeOffset;
+        _shakeOffset = offset;
     }
 
     // 입력하면 입력줄이 보이도록 맨 아래로 내린다
@@ -568,6 +605,8 @@ public class TerminalPane : MonoBehaviour
     // 공지가 있으면 맨 아래에 공지 줄을 보이고 그 위로 상태 줄을 올린 뒤, 가려지지 않게 출력 영역을 줄인다
     private void LayoutBottomLines()
     {
+        // 흔들려 벗어난 자리를 기준으로 여백을 정하지 않게 먼저 멈춤
+        StopShake();
         bool hasNotice = Session.IsProgramRunning && Session.NoticeText.Length > 0;
         _noticeLine.gameObject.SetActive(hasNotice);
         _noticeText.SetText(Session.NoticeText);

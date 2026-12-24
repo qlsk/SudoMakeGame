@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화를 번호로 고르는 설정 프로그램(GDD 3.7)
+// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화, 화면 흔들림을 번호로 고르는 설정 프로그램(GDD 3.7)
 public class OptionProgram : IProgram
 {
     private const string StatusText = "option";
@@ -19,6 +19,7 @@ public class OptionProgram : IProgram
     private const string LogoutMenu = "3";
     private const string QuitMenu = "4";
     private const string ResetMenu = "5";
+    private const string ScreenShakeMenu = "6";
 
     private readonly OptionSettings _settings;
     private readonly IOptionHost _host;
@@ -104,7 +105,11 @@ public class OptionProgram : IProgram
                 break;
             case TypingSoundMenu:
                 _settings.ToggleTypingSound();
-                _message = $"타건음: {OptionScreen.GetSoundText(_settings)}";
+                _message = $"타건음: {OptionScreen.GetSwitchText(_settings.IsTypingSoundOn)}";
+                break;
+            case ScreenShakeMenu:
+                _settings.ToggleScreenShake();
+                _message = $"화면 흔들림: {OptionScreen.GetSwitchText(_settings.IsScreenShakeOn)}";
                 break;
             case VolumeMenu:
                 // 이어서 볼륨 값을 물음
@@ -130,7 +135,7 @@ public class OptionProgram : IProgram
                 _message = "다른 곳에서 로그인해 초기화할 수 없습니다.";
                 break;
             default:
-                _message = "1부터 5 사이의 번호를 입력하세요.";
+                _message = "1부터 6 사이의 번호를 입력하세요.";
                 break;
         }
 

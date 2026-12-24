@@ -1,6 +1,6 @@
 ﻿using System;
 
-// option에서 정하는 타건음 켜기/끄기와 볼륨(진행 데이터가 아니라 PC에 저장, GDD 3.7)
+// option에서 정하는 타건음 켜기/끄기, 볼륨, 화면 흔들림(진행 데이터가 아니라 PC에 저장, GDD 3.7)
 public class OptionSettings
 {
     public const int DefaultVolume = 70;
@@ -18,8 +18,12 @@ public class OptionSettings
     // 타건음 볼륨(0~100, 10 단위)
     public int Volume { get; private set; }
 
-    public OptionSettings(bool isTypingSoundOn = true, int volume = DefaultVolume)
+    // 크리티컬이 터질 때 화면을 흔들지 여부
+    public bool IsScreenShakeOn { get; private set; }
+
+    public OptionSettings(bool isTypingSoundOn = true, int volume = DefaultVolume, bool isScreenShakeOn = true)
     {
+        IsScreenShakeOn = isScreenShakeOn;
         IsTypingSoundOn = isTypingSoundOn;
         Volume = RoundVolume(volume);
     }
@@ -28,6 +32,13 @@ public class OptionSettings
     public void ToggleTypingSound()
     {
         IsTypingSoundOn = !IsTypingSoundOn;
+        Changed?.Invoke();
+    }
+
+    // 화면 흔들림을 켜거나 끈다
+    public void ToggleScreenShake()
+    {
+        IsScreenShakeOn = !IsScreenShakeOn;
         Changed?.Invoke();
     }
 

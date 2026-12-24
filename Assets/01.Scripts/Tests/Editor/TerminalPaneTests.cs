@@ -128,6 +128,25 @@ public class TerminalPaneTests
         Assert.That(_pane.GetComponentInChildren<GainPopup>(), Is.Null);
     }
 
+    [Test]
+    public void Shake_ReturnsToOriginalPlace()
+    {
+        _pane.Bind(_session);
+        ScrollRect scroll = (ScrollRect)new SerializedObject(_pane).FindProperty("_outputScroll").objectReferenceValue;
+        Vector2 min = scroll.viewport.offsetMin;
+        Vector2 max = scroll.viewport.offsetMax;
+
+        // 흔들리는 중에 새로 흔들거나 공지로 여백이 바뀌어도 자리가 밀리지 않음
+        _session.Shake(8f, 0.3f);
+        DOTween.ManualUpdate(0.05f, 0.05f);
+        _session.Shake(8f, 0.3f);
+        DOTween.ManualUpdate(0.05f, 0.05f);
+        _session.StartProgram(new CodeProgram(new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath))));
+        _session.InterruptProgram();
+        Assert.That(Vector2.Distance(scroll.viewport.offsetMin, min), Is.LessThan(0.01f));
+        Assert.That(Vector2.Distance(scroll.viewport.offsetMax, max), Is.LessThan(0.01f));
+    }
+
     private float GetScrollY()
     {
         ScrollRect scroll = (ScrollRect)new SerializedObject(_pane).FindProperty("_outputScroll").objectReferenceValue;

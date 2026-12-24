@@ -71,6 +71,8 @@ public class CodeProgramTests
     [Test]
     public void Critical_ShowsBrieflyInYellow()
     {
+        List<float> shakes = new();
+        _session.ShakeRequested += (distance, _) => shakes.Add(distance);
         _state.RaiseSkill(SkillType.BasicProgramming, 10);
         _state.RaiseSkill(SkillType.Intuition, 5);
         for (int i = 0; i < 100 && !_session.StatusText.Contains("CRITICAL!"); i++)
@@ -79,6 +81,16 @@ public class CodeProgramTests
         }
 
         Assert.That(_session.StatusText, Does.Contain("<color=#E3B341>CRITICAL! +"));
+
+        // 크리티컬이 터진 키에서만 흔들리고, 데미지를 끝까지 키우면 더 크게 흔들림
+        Assert.That(shakes, Is.EqualTo(new[] { 2f }));
+        _state.RaiseSkill(SkillType.OpenSourceLibrary, _state.GetSkill(SkillType.OpenSourceLibrary).MaxLevel);
+        for (int i = 0; i < 100 && shakes.Count < 2; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(shakes[^1], Is.EqualTo(4f));
         _session.Tick(1f);
         Assert.That(_session.StatusText, Does.Contain("CRITICAL!"));
         _session.Tick(1f);
@@ -89,7 +101,7 @@ public class CodeProgramTests
     public void HandleKey_ShowsGainPopupIncludingBonus()
     {
         List<(string Text, bool IsCritical)> popups = new();
-        _session.PopupRequested += (text, isCritical) => popups.Add((text, isCritical));
+        _session.PopupRequested += (text, isCritical, _) => popups.Add((text, isCritical));
         _session.HandleKey(Key.A);
         Assert.That(popups, Is.EqualTo(new[] { ("+1", false) }));
 

@@ -5,7 +5,7 @@ public class OptionScreen
 {
     // 항목 이름 뒤 값이 시작하는 칸(좁은 화면에는 테두리가 없음)
     private const int ValueColumn = 20;
-    private const int CompactValueColumn = 13;
+    private const int CompactValueColumn = 16;
 
     private const int VolumeBarLength = 10;
     private const double MaxVolume = 100d;
@@ -29,10 +29,10 @@ public class OptionScreen
 
     private readonly ScreenFrame _frame = new(ProgramNames.Option, Art, TitleColor);
 
-    // 타건음이 켜졌는지 표시할 글자를 돌려준다
-    public static string GetSoundText(OptionSettings settings)
+    // 설정이 켜졌는지 표시할 글자를 돌려준다
+    public static string GetSwitchText(bool isOn)
     {
-        return settings.IsTypingSoundOn ? "켜짐" : "꺼짐";
+        return isOn ? "켜짐" : "꺼짐";
     }
 
     // 마지막으로 그린 뒤 pane의 크기가 그대로인지 확인한다
@@ -47,14 +47,16 @@ public class OptionScreen
     {
         _frame.Begin(lines, columns, rows);
         _frame.AddBorder("소리");
-        string soundColor = settings.IsTypingSoundOn ? OnColor : CostText.DimColor;
-        AddItem(1, "타건음", ScreenFrame.Colorize(GetSoundText(settings), soundColor));
+        AddSwitch(1, "타건음", settings.IsTypingSoundOn);
         AddItem(2, "볼륨", $"{_frame.BuildBar(settings.Volume / MaxVolume, VolumeBarLength)} {settings.Volume}");
 
         _frame.AddBorder("게임");
         AddItem(3, isLocal ? "시작 메뉴로" : "로그아웃");
         AddItem(4, "게임 종료");
         AddItem(5, "진행도 초기화");
+
+        _frame.AddBorder("화면");
+        AddSwitch(6, "화면 흔들림", settings.IsScreenShakeOn);
         _frame.AddBorder();
         if (message.Length > 0)
         {
@@ -74,9 +76,15 @@ public class OptionScreen
         _frame.AddFramed("재화, 스킬, 버그");
         _frame.AddFramed("build.log, 찾은 암호 단서");
         _frame.AddBorder(KeptTitle, OnColor);
-        _frame.AddFramed("소리 설정, 계정");
+        _frame.AddFramed("소리와 화면 설정, 계정");
         _frame.AddBorder();
         _frame.InsertFittingHeader();
+    }
+
+    // 켜고 끄는 항목을 넣는다(꺼져 있으면 흐리게)
+    private void AddSwitch(int number, string name, bool isOn)
+    {
+        AddItem(number, name, ScreenFrame.Colorize(GetSwitchText(isOn), isOn ? OnColor : CostText.DimColor));
     }
 
     // 번호, 이름, 현재 값을 넣는다
