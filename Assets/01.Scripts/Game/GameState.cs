@@ -83,6 +83,9 @@ public class GameState
     // 버그를 대신 고치는 자동 디버깅
     private readonly AutoDebugger _autoDebugger;
 
+    // debug에서 고치던 버그를 다른 화면에서 친 키로도 고치는 멀티태스킹
+    public SideFixer SideFixer { get; }
+
     // 배포한 뒤 키를 칠 때마다 팬을 주는 방송
     public LiveStream LiveStream { get; }
 
@@ -156,6 +159,9 @@ public class GameState
     // 자동 디버깅이 버그를 고치는 초당 키 수
     public double AutoFixKeysPerSecond => GetSkillEffect(SkillType.AutoDebugging);
 
+    // 멀티태스킹으로 code나 build의 키 1번이 버그에 더해지는 키 수
+    public double SideFixKeysPerKey => GetSkillEffect(SkillType.Multitasking);
+
     // 버그 보상에 곱하는 QA 배율(1레벨은 debug만 열고 2레벨부터 늘어남)
     public double BugRewardMultiplier =>
         1d + Math.Max(0, GetSkillLevel(SkillType.QualityAssurance) - 1)
@@ -198,6 +204,7 @@ public class GameState
         Bugs = new BugTracker(balance, _random);
         LiveStream = new LiveStream(this);
         _autoDebugger = new AutoDebugger(this);
+        SideFixer = new SideFixer(this);
 
         // 암호는 따로 만들어 버그와 크리티컬의 무작위 순서를 바꾸지 않음
         Secret = AdminSecret.Create(balance, new Random());
@@ -387,6 +394,7 @@ public class GameState
             Bugs.RollTyping();
         }
 
+        SideFixer.Type();
         return new CodeGain(amount, isCritical, bonus);
     }
 
@@ -483,6 +491,7 @@ public class GameState
         FlowBurstSeconds = 0d;
         LiveStream.Stop();
         _autoDebugger.Reset();
+        SideFixer.Reset();
 
         // 스킬을 되살림
         _skillLevels.Clear();

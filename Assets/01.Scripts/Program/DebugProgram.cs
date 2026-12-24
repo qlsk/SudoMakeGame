@@ -82,7 +82,7 @@ public class DebugProgram : IProgram, IFlowProgram
         bool isEnter = key == Key.Enter || key == Key.NumpadEnter;
         if (isEnter && (_isWaitingEnter || _isNextReady))
         {
-            _bug = null;
+            SetBug(null);
             ShowPrompt();
             return;
         }
@@ -177,7 +177,8 @@ public class DebugProgram : IProgram, IFlowProgram
 
     public void Interrupt()
     {
-        // 진행량은 버그에 남으므로 정리할 것이 없음
+        // 진행량은 버그에 남고, 다른 화면에서 친 키로는 더 고치지 않음
+        SetBug(null);
     }
 
     // 명령어를 이름과 인자에 맞게 실행한다
@@ -226,10 +227,21 @@ public class DebugProgram : IProgram, IFlowProgram
         AddLog(string.Empty, new List<Bug>(_state.Bugs.Items));
     }
 
+    // 고치는 버그를 바꾸고, 다른 화면에서 친 키도 그 버그를 고치게 한다(그만 고치면 null)
+    private void SetBug(Bug bug)
+    {
+        _state.SideFixer.Remove(_bug);
+        _bug = bug;
+        if (bug != null)
+        {
+            _state.SideFixer.Add(bug);
+        }
+    }
+
     // 수정 화면으로 바꾸고 키를 받기 시작한다(다른 버그에 이어서 고치면 그 결과를 함께 받음)
     private void StartFix(Bug bug, string lastResult = "")
     {
-        _bug = bug;
+        SetBug(bug);
         _lastResult = lastResult;
         _isNextReady = lastResult.Length > 0;
         _isWaitingEnter = false;
@@ -331,9 +343,9 @@ public class DebugProgram : IProgram, IFlowProgram
         }
     }
 
-    // 고치는 중에 버그가 없어진 이유를 만든다
+    // 고치는 중에 버그가 없어진 이유를 만든다(멀티태스킹으로 고쳤으면 직접 고친 것처럼 받은 코드를 보임)
     private static string GetClosedMessage(Bug bug)
     {
-        return $"#{bug.Id} 이미 고쳐짐";
+        return bug.SideReward > 0d ? DebugScreen.FormatFixed(bug, bug.SideReward) : $"#{bug.Id} 이미 고쳐짐";
     }
 }

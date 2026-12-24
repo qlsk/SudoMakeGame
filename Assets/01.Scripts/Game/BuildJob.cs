@@ -78,6 +78,7 @@ public class BuildJob
     public void Type()
     {
         _state.RecordKeystroke();
+        _state.SideFixer.Type();
         Advance(_state.Balance.BuildSecondsPerKey);
     }
 

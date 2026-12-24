@@ -219,6 +219,41 @@ public class DebugProgramTests
         Assert.That(_session.IsLineInputEnabled, Is.True);
     }
 
+    [Test]
+    public void Multitasking_ShowsProgressFromCodeOnlyWhileFixing()
+    {
+        _state.RaiseSkill(SkillType.IssueTracker);
+        _state.RaiseSkill(SkillType.Multitasking, 5);
+        Bug first = CreateBug(BugSeverity.Minor);
+        Bug second = CreateBug(BugSeverity.Critical);
+        Open();
+        WriteCode(10);
+        Assert.That(first.FixProgress, Is.EqualTo(0d));
+
+        // code에서 친 키의 절반이 진행 막대에 보임
+        _session.Submit($"fix {first.Id}");
+        WriteCode(10);
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain("[##########----------] 5 / 10"));
+
+        // 다 고치면 받은 코드를 보이고 다음 버그로 넘어감
+        WriteCode(10);
+        _session.Tick(0.1f);
+        Assert.That(first.State, Is.EqualTo(BugState.Fixed));
+        Assert.That(GetScreen(), Does.Match($"#{first.Id} 수정 완료  코드 \\+[\\d.]+\n"));
+        WriteCode(10);
+        Assert.That(second.FixProgress, Is.EqualTo(5d));
+
+        // 명령어 입력으로 돌아가거나 debug를 끄면 더 고치지 않음
+        _session.HandleKey(Key.Enter);
+        WriteCode(10);
+        Assert.That(second.FixProgress, Is.EqualTo(5d));
+        _session.Submit($"fix {second.Id}");
+        _session.InterruptProgram();
+        WriteCode(10);
+        Assert.That(second.FixProgress, Is.EqualTo(5d));
+    }
+
     [TestCase("fix", "사용법: fix <id>")]
     [TestCase("fix abc", "사용법: fix <id>")]
     [TestCase("fix 99", "#99 버그가 없습니다")]
@@ -325,6 +360,15 @@ public class DebugProgramTests
         for (int i = 0; i < count; i++)
         {
             _session.HandleKey(Key.A);
+        }
+    }
+
+    // 다른 pane의 code에서 친 것처럼 코드를 쓴다
+    private void WriteCode(int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            _state.WriteCode();
         }
     }
 

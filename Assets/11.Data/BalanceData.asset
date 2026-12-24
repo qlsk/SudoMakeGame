@@ -250,6 +250,18 @@ MonoBehaviour:
     _costGrowth: 1
     _maxLevel: 1
     _effectPerLevel: 0
+  - _type: 29
+    _displayName: "\uBA40\uD2F0\uD0DC\uC2A4\uD0B9"
+    _hasPrerequisite: 1
+    _prerequisite: 28
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 150000
+    _costGrowth: 4.5
+    _maxLevel: 5
+    _effectPerLevel: 0.1
   - _type: 18
     _displayName: "\uB9AC\uD329\uD130\uB9C1"
     _hasPrerequisite: 1

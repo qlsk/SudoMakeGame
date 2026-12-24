@@ -19,6 +19,9 @@ public class Bug
     // 지금까지 수정한 양(중단해도 남음)
     public double FixProgress { get; set; }
 
+    // 멀티태스킹으로 고쳐 받은 코드(다른 방법으로 고쳤으면 0)
+    public double SideReward { get; set; }
+
     public Bug(int id, BugSeverityBalance balance, string location, string description)
     {
         Id = id;
