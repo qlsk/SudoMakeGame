@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Text.RegularExpressions;
+using System.Text;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -30,9 +30,18 @@ public class BootProgram : IProgram
     private const string SecondMenu = "2";
     private const string LocalMenu = "3";
 
-    // 로고 육각형의 위쪽 절반과 아래쪽 절반 색(G는 SuccessColor)
-    private const string LogoTopColor = "#58A6FF";
-    private const string LogoBottomColor = "#E3B341";
+    // 로고와 게임 이름의 색(육각형 위쪽과 sudo는 파랑, 아래쪽과 make는 노랑, G와 game은 초록)
+    private static readonly TextGradient Blue = new(
+        new Color32(165, 214, 255, 255), new Color32(88, 166, 255, 255), new Color32(31, 111, 235, 255));
+    private static readonly TextGradient Yellow = new(
+        new Color32(248, 224, 142, 255), new Color32(227, 179, 65, 255), new Color32(219, 123, 43, 255));
+    private static readonly TextGradient Green = new(
+        new Color32(140, 242, 154, 255), new Color32(63, 185, 80, 255), new Color32(31, 138, 59, 255));
+
+    // 로고의 그라데이션이 가로로 진해지는 비율(나머지는 세로)과, G가 로고 안에서 차지하는 구간
+    private const float LogoHorizontalRatio = 0.65f;
+    private const float LetterStart = 0.25f;
+    private const float LetterEnd = 0.75f;
 
     // 화면 위쪽 가운데에 보일 게임 로고(육각형 안의 G)와 가장 넓은 줄의 글자 수
     // 글자는 색을 뜻하고(b 파랑, y 노랑, g 초록) 화면에는 모두 #으로 나옴
@@ -71,6 +80,12 @@ public class BootProgram : IProgram
         (@"|___/\__,_|\__,_|\___/ ", @"|_| |_| |_|\__,_|_|\_\___|", @" \__, |\__,_|_| |_| |_|\___|"),
         (@"                       ", @"                          ", @" |___/                      "),
     };
+
+    // 색은 바뀌지 않으므로 한 번만 칠해 두고 씀
+    private static readonly string[] PaintedLogo = PaintLogo();
+    private static readonly string[] PaintedTitle = Array.ConvertAll(Title, line =>
+        PaintTitle(line.Sudo, Blue) + TitleGap + PaintTitle(line.Make, Yellow) + TitleGap
+        + PaintTitle(line.Game, Green));
 
     private static readonly string[] BootLog =
     {
@@ -343,18 +358,17 @@ public class BootProgram : IProgram
 
         // 로고를 가로 가운데에 놓음
         string indent = new(' ', Mathf.Max(0, (_columns - LogoWidth) / 2));
-        foreach (string line in Logo)
+        foreach (string line in PaintedLogo)
         {
-            _lines.Add(indent + PaintLogoLine(line));
+            _lines.Add(indent + line);
         }
 
         // 로고 아래에 게임 이름을 단어마다 다른 색으로 놓음
         _lines.Add(string.Empty);
         indent = new string(' ', Mathf.Max(0, (_columns - TitleWidth) / 2));
-        foreach ((string sudo, string make, string game) in Title)
+        foreach (string line in PaintedTitle)
         {
-            _lines.Add(indent + PaintTitle(sudo, LogoTopColor) + TitleGap
-                + PaintTitle(make, LogoBottomColor) + TitleGap + PaintTitle(game, SuccessColor));
+            _lines.Add(indent + line);
         }
 
         _lines.Add(string.Empty);
@@ -373,25 +387,53 @@ public class BootProgram : IProgram
         _session.SetScreen(_lines);
     }
 
-    // 로고 한 줄에서 같은 글자가 이어진 곳마다 그 색의 #으로 바꾼다
-    private static string PaintLogoLine(string line)
+    // 로고의 글자를 색에 맞는 #으로 바꾸고 왼쪽 위에서 오른쪽 아래로 진해지게 칠한다
+    private static string[] PaintLogo()
     {
-        return Regex.Replace(line, "b+|y+|g+", match =>
+        string[] painted = new string[Logo.Length];
+        StringBuilder builder = new();
+        for (int row = 0; row < Logo.Length; row++)
         {
-            string color = match.Value[0] switch
+            builder.Clear();
+            for (int column = 0; column < Logo[row].Length; column++)
             {
-                'b' => LogoTopColor,
-                'y' => LogoBottomColor,
-                _ => SuccessColor,
-            };
-            return ScreenFrame.Colorize(new string('#', match.Length), color);
-        });
+                // 로고 전체에서 이 글자가 있는 대각선 위치(0~1)
+                float position = LogoHorizontalRatio * column / (LogoWidth - 1)
+                    + (1f - LogoHorizontalRatio) * row / (Logo.Length - 1);
+                switch (Logo[row][column])
+                {
+                    case 'b':
+                        Blue.Append(builder, '#', position);
+                        break;
+                    case 'y':
+                        Yellow.Append(builder, '#', position);
+                        break;
+                    case 'g':
+                        // G는 가운데에만 있으므로 그 안에서 색이 끝까지 바뀌게 함
+                        Green.Append(builder, '#', Mathf.InverseLerp(LetterStart, LetterEnd, position));
+                        break;
+                    default:
+                        builder.Append(' ');
+                        break;
+                }
+            }
+
+            painted[row] = builder.ToString();
+        }
+
+        return painted;
     }
 
-    // 게임 이름의 한 단어를 칠한다(글자 모양에 있는 '<'를 태그로 읽지 않게 막음)
-    private static string PaintTitle(string text, string color)
+    // 게임 이름의 한 단어를 왼쪽에서 오른쪽으로 진해지게 칠한다
+    private static string PaintTitle(string text, TextGradient gradient)
     {
-        return ScreenFrame.Colorize($"<noparse>{text}</noparse>", color);
+        StringBuilder builder = new();
+        for (int i = 0; i < text.Length; i++)
+        {
+            gradient.Append(builder, text[i], (float)i / (text.Length - 1));
+        }
+
+        return builder.ToString();
     }
 
     // 실패한 이유를 한 줄로 바꾼다(예상하지 못한 오류는 콘솔에도 남김)

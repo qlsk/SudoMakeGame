@@ -3,6 +3,7 @@ using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine;
 
 // 부팅 화면의 메뉴, 로그인, 회원가입, 로컬 시작이 GDD대로 동작하는지 확인하는 테스트
 public class BootProgramTests
@@ -75,20 +76,40 @@ public class BootProgramTests
     }
 
     [Test]
-    public void Logo_UsesThreeColors()
+    public void Logo_DarkensFromTopLeftToBottomRight()
     {
-        // G의 첫 줄에는 육각형 위쪽(파랑)과 G(초록), 마지막 줄에는 아래쪽(노랑)이 있음
-        Assert.That(_session.ScreenLines[4], Does.Contain("<color=#58A6FF>####</color>")
-            .And.Contain("<color=#3FB950>##########</color>"));
-        Assert.That(_session.ScreenLines[15], Does.Contain("<color=#E3B341>################</color>"));
+        // 첫 줄은 육각형 위쪽(파랑), 다섯째 줄 가운데는 G(초록), 마지막 줄은 아래쪽(노랑)
+        Color[] top = GetColors(0);
+        Color[] letter = GetColors(4)[4..14];
+        Color[] bottom = GetColors(15);
+        Assert.That(top, Has.Length.EqualTo(16).And.All.Matches<Color>(c => c.b > c.g && c.g > c.r));
+        Assert.That(letter, Has.All.Matches<Color>(c => c.g > c.r && c.g > c.b));
+        Assert.That(bottom, Has.Length.EqualTo(16).And.All.Matches<Color>(c => c.r > c.g && c.g > c.b));
+
+        // 같은 색 안에서는 오른쪽으로 갈수록 진해짐
+        foreach (Color[] colors in new[] { top, letter, bottom })
+        {
+            Assert.That(colors[^1].grayscale, Is.LessThan(colors[0].grayscale));
+        }
     }
 
     [Test]
     public void Title_PaintsEachWordInItsOwnColor()
     {
-        // 로고 16줄과 빈 줄 다음의 두 번째 줄
-        Assert.That(_session.ScreenLines[18], Does.Match(
-            "<color=#58A6FF>.*</color>  <color=#E3B341>.*</color>  <color=#3FB950>.*</color>"));
+        // 로고 16줄과 빈 줄 다음의 다섯째 줄(밑줄이 단어의 처음부터 끝까지 있음)
+        Color[] colors = GetColors(21);
+        Assert.That(colors[0].b, Is.GreaterThan(colors[0].r));
+        Assert.That(colors, Has.Some.Matches<Color>(c => c.r > c.g && c.g > c.b));
+        Assert.That(colors[^1].g, Is.GreaterThan(colors[^1].r).And.GreaterThan(colors[^1].b));
+    }
+
+    [Test]
+    public void Gradient_PassesThroughThreeColors()
+    {
+        TextGradient gradient = new(Color.white, Color.red, Color.black);
+        Assert.That(gradient.Evaluate(0f), Is.EqualTo((Color32)Color.white));
+        Assert.That(gradient.Evaluate(0.5f), Is.EqualTo((Color32)Color.red));
+        Assert.That(gradient.Evaluate(1f), Is.EqualTo((Color32)Color.black));
     }
 
     [Test]
@@ -309,6 +330,19 @@ public class BootProgramTests
     private string GetScreen()
     {
         return Regex.Replace(string.Join("\n", _session.ScreenLines), "</?(color|noparse)[^>]*>", string.Empty);
+    }
+
+    // 화면 한 줄에서 칠한 글자들의 색을 왼쪽부터 돌려준다
+    private Color[] GetColors(int line)
+    {
+        MatchCollection matches = Regex.Matches(_session.ScreenLines[line], "<color=(#[0-9A-F]{6})>");
+        Color[] colors = new Color[matches.Count];
+        for (int i = 0; i < colors.Length; i++)
+        {
+            Assert.That(ColorUtility.TryParseHtmlString(matches[i].Groups[1].Value, out colors[i]));
+        }
+
+        return colors;
     }
 
     // 왼쪽을 indent칸 띄운 게임 이름
