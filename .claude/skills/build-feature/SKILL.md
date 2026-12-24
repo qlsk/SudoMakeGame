@@ -63,10 +63,10 @@ bash .claude/skills/build-feature/scripts/verify.sh         # 컴파일, 전체 
 
 ```sh
 git commit -F - <<'EOF'
-feat: 권한 조각으로 포맷 업그레이드를 사는 기능 추가
+feat: 스킬트리에서 스킬을 사는 기능 추가
 
-- ls -a, unzip, grep 순서로 포맷할 때마다 하나씩 열림
-- 조각이 부족하거나 아직 열리지 않았으면 이유를 알려 줌
+- 앞 스킬이 필요한 레벨에 닿으면 다음 스킬이 열림
+- 재화가 부족하거나 아직 열리지 않았으면 이유를 알려 줌
 EOF
 ```
 

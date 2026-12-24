@@ -25,7 +25,7 @@
 var s = GameManager.Instance.State;
 var d = new DevActions(s);
 s.MarkReadmeRead();
-d.UnlockProgram("format");
+d.UnlockProgram("debug");
 d.RaisePaneCapacity();   // 화면 분할을 해금하고 한도를 최대로 늘림
 s.Add(ResourceType.Money, 5000000);
 return s.PaneCapacity;
@@ -41,8 +41,8 @@ return s.PaneCapacity;
 TerminalPane pane = null;
 foreach (var p in UnityEngine.Object.FindObjectsByType<TerminalPane>(UnityEngine.FindObjectsSortMode.None))
     if (p.IsFocused) pane = p;
-pane.Session.Submit("./bin/format");
-pane.Session.Submit("format");
+pane.Session.Submit("./bin/debug");
+pane.Session.Submit("info bugs");
 return string.Join("\n", pane.Session.ScreenLines);
 ```
 
@@ -65,15 +65,15 @@ pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + T를 누른�
 
    ```sh
    S=.claude/skills/build-feature/scripts/screenshots.js
-   node $S capture format confirm "포맷하기 전 확인 화면"
-   node $S capture format four-panes "4분할에서 실행한 화면"
+   node $S capture debug bug-list "버그 목록 화면"
+   node $S capture debug four-panes "4분할에서 실행한 화면"
    ```
 
 2. 출력된 PNG를 `Read`로 열어 직접 본다. 문제가 있으면 고치고 같은 장면 이름으로 다시 찍는다. 이전 화면은 새 화면으로 바뀐다.
 3. 다 찍었으면 페이지를 만든다.
 
    ```sh
-   node $S page format "format 실행 화면"
+   node $S page debug "debug 실행 화면"
    ```
 
    - `::orca-visual{...}` 줄이 나오면 최종 보고에 그 줄을 그대로, 코드 블록 밖의 한 줄로 넣는다. 채팅 안에 화면이 바로 보인다.
