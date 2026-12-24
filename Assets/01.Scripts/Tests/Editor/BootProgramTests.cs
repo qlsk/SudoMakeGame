@@ -9,6 +9,7 @@ public class BootProgramTests
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
     private const string Id = "dev_01";
     private const string Password = "hunter22";
+    private const string Tutorial = "<color=#6E7681>'help'를 입력해 사용할 수 있는 명령어를 확인하세요.</color>";
 
     private string _path;
     private SaveFolder _folder;
@@ -61,6 +62,7 @@ public class BootProgramTests
         Submit("3");
         Assert.That(_readyStore, Is.InstanceOf<LocalSaveStore>());
         Assert.That(_readyData, Is.Null);
+        Assert.That(_readyNotice, Is.EqualTo(Tutorial));
         Assert.That(_server.Requests, Is.Empty);
 
         // 저장한 진행이 있으면 다음에 이어짐
@@ -68,6 +70,7 @@ public class BootProgramTests
         Boot();
         Submit("3");
         Assert.That(_readyData.FormatCount, Is.EqualTo(3));
+        Assert.That(_readyNotice, Is.Empty);
     }
 
     [Test]
@@ -85,6 +88,13 @@ public class BootProgramTests
         Login(Password);
         Assert.That(_readyStore, Is.InstanceOf<CloudSaveStore>());
         Assert.That(_readyData, Is.Null);
+        Assert.That(_readyNotice, Is.EqualTo(Tutorial));
+
+        // 진행을 저장한 계정으로 이어서 하면 안내하지 않음
+        _readyStore.SaveAsync(new SaveData()).Wait();
+        Boot();
+        Submit("1");
+        Assert.That(_readyData, Is.Not.Null);
         Assert.That(_readyNotice, Is.Empty);
     }
 

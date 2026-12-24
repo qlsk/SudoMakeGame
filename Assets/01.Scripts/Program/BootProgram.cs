@@ -12,6 +12,9 @@ public class BootProgram : IProgram
     private const string MenuGuide = "번호를 입력하세요.";
     private const string Status = "boot";
 
+    // 저장된 진행 없이 처음 시작할 때 셸에 보일 안내
+    private const string TutorialText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
+
     // 메뉴 번호
     private const string FirstMenu = "1";
     private const string SecondMenu = "2";
@@ -215,7 +218,7 @@ public class BootProgram : IProgram
     private void Load(ISaveStore store)
     {
         Task<SaveData> task = LoadAsync(store);
-        Wait("진행 데이터를 불러오는 중...", task, () => _onReady(store, task.Result, GetNotice(store)));
+        Wait("진행 데이터를 불러오는 중...", task, () => _onReady(store, task.Result, GetNotice(store, task.Result)));
     }
 
     // 바로 실패하는 저장소의 오류도 다른 실패와 똑같이 안내하도록 Task에 담는다
@@ -225,11 +228,15 @@ public class BootProgram : IProgram
     }
 
     // 게임을 시작하면서 알려야 하는 일이 있으면 돌려준다
-    private string GetNotice(ISaveStore store)
+    private string GetNotice(ISaveStore store, SaveData data)
     {
-        return store == _cloudStore && _cloudStore.HasDiscardedPending
-            ? "다른 PC에서 새로 진행한 기록을 불러왔습니다. 이 PC에서 올리지 못한 진행은 사라졌습니다."
-            : string.Empty;
+        if (store == _cloudStore && _cloudStore.HasDiscardedPending)
+        {
+            return "다른 PC에서 새로 진행한 기록을 불러왔습니다. 이 PC에서 올리지 못한 진행은 사라졌습니다.";
+        }
+
+        // 저장된 진행이 없으면 처음 시작하는 것이므로 첫 명령어를 회색으로 알려 줌
+        return data == null ? ScreenFrame.Colorize(TutorialText, CostText.DimColor) : string.Empty;
     }
 
     // 입력을 막고 요청이 끝나기를 기다린다
