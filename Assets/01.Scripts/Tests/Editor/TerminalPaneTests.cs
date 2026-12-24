@@ -161,4 +161,28 @@ public class TerminalPaneTests
         output.ForceMeshUpdate(true);
         return output.GetParsedText();
     }
+
+    [Test]
+    public void HazeStage_ThickensAndClears()
+    {
+        Graphic haze = _pane.transform.Find("Haze").GetComponent<Graphic>();
+        Assert.IsFalse(haze.enabled);
+
+        // 단계가 오를수록 짙어짐
+        _pane.SetHazeStage(1);
+        DOTween.CompleteAll();
+        float firstAlpha = haze.color.a;
+        Assert.IsTrue(haze.enabled);
+        Assert.Greater(firstAlpha, 0f);
+
+        _pane.SetHazeStage(4);
+        DOTween.CompleteAll();
+        Assert.AreEqual(firstAlpha * 4f, haze.color.a, 0.001f);
+
+        // 몰입이 풀리면 걷히고 더 그리지 않음
+        _pane.SetHazeStage(0);
+        DOTween.CompleteAll();
+        Assert.AreEqual(0f, haze.color.a, 0.001f);
+        Assert.IsFalse(haze.enabled);
+    }
 }
