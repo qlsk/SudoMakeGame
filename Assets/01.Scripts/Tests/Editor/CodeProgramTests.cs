@@ -162,6 +162,24 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void FullFlow_ShowsFlowUntilItDrops()
+    {
+        for (int i = 0; i < 99; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(_session.StatusText, Does.Not.Contain("FLOW"));
+        _session.HandleKey(Key.A);
+        Assert.That(_session.StatusText, Does.EndWith("  <color=#E3B341>FLOW</color>"));
+
+        // 쉬어서 몰입이 줄면 사라짐
+        _state.Tick(4d);
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Does.Not.Contain("FLOW"));
+    }
+
+    [Test]
     public void FlowBurst_ShowsRemainingSecondsInYellow()
     {
         _state.RaiseSkill(SkillType.FlowBurst);

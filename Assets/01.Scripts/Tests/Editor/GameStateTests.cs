@@ -116,6 +116,24 @@ public class GameStateTests
         Assert.That(_state.TotalKeystrokes, Is.EqualTo(2));
     }
 
+    [TestCase(0, 0)]
+    [TestCase(24, 0)]
+    [TestCase(25, 1)]
+    [TestCase(50, 2)]
+    [TestCase(74, 2)]
+    [TestCase(75, 3)]
+    [TestCase(99, 3)]
+    [TestCase(100, 4)]
+    public void FlowStage_RisesEveryQuarter(int keys, int expected)
+    {
+        for (int i = 0; i < keys; i++)
+        {
+            _state.RecordKeystroke();
+        }
+
+        Assert.That(_state.FlowStage, Is.EqualTo(expected));
+    }
+
     [Test]
     public void CodeCritical_FollowsChanceAndDamage()
     {

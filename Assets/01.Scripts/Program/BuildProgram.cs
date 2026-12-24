@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 규모를 번호로 골라 게임을 빌드하는 프로그램
-public class BuildProgram : IProgram
+public class BuildProgram : IProgram, IFlowProgram
 {
     // 화면에 남기는 최대 로그 줄 수
     private const int MaxLogLines = 60;
@@ -46,6 +46,9 @@ public class BuildProgram : IProgram
 
     // 화면에 아직 그리지 않은 로그가 있는지 여부
     private bool _isLogChanged;
+
+    // 빌드하는 동안 치는 키만 몰입을 채움
+    public bool FillsFlow => _job != null;
 
     public BuildProgram(GameState state)
     {

@@ -115,6 +115,10 @@ public class TerminalManager : MonoBehaviour
         foreach (TerminalPane pane in _panes)
         {
             pane.Session.Tick(Time.deltaTime);
+
+            // 몰입을 채우는 화면을 치고 있는 pane만 몰입 단계만큼 밝힘
+            bool fillsFlow = pane == _focusedPane && pane.Session.CurrentProgram is IFlowProgram { FillsFlow: true };
+            pane.SetFlowStage(fillsFlow ? _state.FlowStage : 0);
         }
 
         if (_isBooting && GameManager.Instance.HasStarted)

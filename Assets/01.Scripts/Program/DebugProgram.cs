@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 명령어로 버그를 확인하고 타이핑으로 고치는 프로그램
-public class DebugProgram : IProgram
+public class DebugProgram : IProgram, IFlowProgram
 {
     // 화면에 남기는 최대 줄 수(좁은 화면에서 버그 100개가 두 줄씩 보여도 남는 양)
     private const int MaxLines = 260;
@@ -37,6 +37,9 @@ public class DebugProgram : IProgram
 
     // 상태 줄에 표시 중인 버그 수(표시하기 전에는 -1)
     private int _shownBugs = -1;
+
+    // 버그를 고치는 동안 치는 키만 몰입을 채움
+    public bool FillsFlow => _bug != null;
 
     public DebugProgram(GameState state)
     {

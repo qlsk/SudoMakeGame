@@ -1,5 +1,6 @@
 ﻿using System.Collections.Generic;
 using System.Text;
+using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.TextCore;
@@ -43,6 +44,25 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
     [SerializeField] private Color _unfocusedBorderColor = new(0.188f, 0.212f, 0.239f, 1f);
 
+    // 몰입 단계(1~4)마다 바뀌는 테두리 색과, 마지막 단계의 글자 색
+    [SerializeField]
+    private Color[] _flowBorderColors =
+    {
+        new(0.337f, 0.827f, 0.392f, 1f),
+        new(0.494f, 0.906f, 0.529f, 1f),
+        new(0.686f, 0.961f, 0.706f, 1f),
+        new(0.89f, 0.702f, 0.255f, 1f),
+    };
+    [SerializeField] private Color _flowTextColor = Color.white;
+
+    // 몰입 단계가 바뀔 때 색이 옮겨 가는 시간(초)
+    private const float FlowColorSeconds = 0.3f;
+
+    // 평소 글자 색, 지금 몰입 단계, 활성 색으로 강조할지 여부
+    private Color _textColor;
+    private int _flowStage;
+    private bool _isBorderHighlighted;
+
     // 커서 자리에서 얻은 양을 띄우는 글자(오래된 것부터 돌려 씀)
     [SerializeField] private GainPopup[] _popups;
     private int _nextPopup;
@@ -79,6 +99,7 @@ public class TerminalPane : MonoBehaviour
         _viewportBottom = _outputScroll.viewport.offsetMin.y;
         _statusLineY = _statusLine.anchoredPosition.y;
         _input.asteriskChar = HiddenCharacter;
+        _textColor = _outputText.color;
 
         // 휠 스크롤은 마우스를 산 뒤에만 되도록 TerminalManager가 맡으므로 기본 동작을 끔
         _outputScroll.scrollSensitivity = 0f;
@@ -250,11 +271,49 @@ public class TerminalPane : MonoBehaviour
     // 테두리를 활성 색으로 강조하거나 평소 색으로 되돌린다
     public void SetBorderHighlighted(bool isHighlighted)
     {
-        Color borderColor = isHighlighted ? _focusedBorderColor : _unfocusedBorderColor;
+        _isBorderHighlighted = isHighlighted;
         foreach (Graphic line in _borderLines)
         {
-            line.color = borderColor;
+            line.DOKill();
+            line.color = GetBorderColor();
         }
+    }
+
+    // 몰입 단계만큼 테두리와 글자를 밝힌다(단계가 오를 때는 테두리가 하얗게 번쩍임)
+    public void SetFlowStage(int stage)
+    {
+        if (stage == _flowStage)
+        {
+            return;
+        }
+
+        bool isRaised = stage > _flowStage;
+        _flowStage = stage;
+        foreach (Graphic line in _borderLines)
+        {
+            line.DOKill();
+            if (isRaised)
+            {
+                line.color = Color.white;
+            }
+
+            line.DOColor(GetBorderColor(), FlowColorSeconds).SetLink(gameObject);
+        }
+
+        Color textColor = Color.Lerp(_textColor, _flowTextColor, (float)stage / _flowBorderColors.Length);
+        _outputText.DOKill();
+        _outputText.DOColor(textColor, FlowColorSeconds).SetLink(gameObject);
+    }
+
+    // 몰입 단계가 있으면 그 색, 없으면 활성 여부에 맞는 테두리 색을 고른다
+    private Color GetBorderColor()
+    {
+        if (_flowStage > 0)
+        {
+            return _flowBorderColors[_flowStage - 1];
+        }
+
+        return _isBorderHighlighted ? _focusedBorderColor : _unfocusedBorderColor;
     }
 
     // 출력을 한 화면씩 위(-1)나 아래(1)로 스크롤한다

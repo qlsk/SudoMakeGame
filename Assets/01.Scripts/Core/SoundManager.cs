@@ -13,8 +13,12 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     // 몰입 폭발처럼 크리티컬이 이어질 때 효과음이 뭉치지 않게 두는 최소 간격(초)
     private const float CriticalInterval = 0.08f;
 
-    // 타건음과 효과음을 낼 오디오 소스
+    // 몰입 단계가 하나 오를 때마다 타건음이 높아지는 정도
+    private const float PitchPerFlowStage = 0.04f;
+
+    // 타건음과 효과음을 낼 오디오 소스(타건음만 높낮이가 바뀌므로 나눔)
     [SerializeField] private AudioSource _audioSource;
+    [SerializeField] private AudioSource _effectSource;
 
     // 무작위로 고를 타건음 샘플(실제 키보드를 녹음한 소리)
     [SerializeField] private AudioClip[] _typingClips;
@@ -96,7 +100,8 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     {
         if (Settings.IsTypingSoundOn)
         {
-            Play(_typingClips[UnityEngine.Random.Range(0, _typingClips.Length)]);
+            _audioSource.pitch = 1f + _state.FlowStage * PitchPerFlowStage;
+            Play(_audioSource, _typingClips[UnityEngine.Random.Range(0, _typingClips.Length)]);
         }
     }
 
@@ -114,7 +119,7 @@ public class SoundManager : SingletonBehaviour<SoundManager>
             _lastCriticalTime = Time.unscaledTime;
         }
 
-        Play(GetClip(effect));
+        Play(_effectSource, GetClip(effect));
     }
 
     private AudioClip GetClip(GameEffect effect)
@@ -130,11 +135,11 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     }
 
     // option의 볼륨으로 소리를 한 번 낸다
-    private void Play(AudioClip clip)
+    private void Play(AudioSource source, AudioClip clip)
     {
         if (Settings.Volume > 0)
         {
-            _audioSource.PlayOneShot(clip, (float)Settings.Volume / OptionSettings.MaxVolume);
+            source.PlayOneShot(clip, (float)Settings.Volume / OptionSettings.MaxVolume);
         }
     }
 

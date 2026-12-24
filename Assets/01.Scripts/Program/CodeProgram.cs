@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 아무 키나 누르면 소스 코드가 자동으로 써지고 코드 재화를 얻는 프로그램
-public class CodeProgram : IProgram
+public class CodeProgram : IProgram, IFlowProgram
 {
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
@@ -17,6 +17,9 @@ public class CodeProgram : IProgram
 
     // 커서 옆에 띄우는 코드에서 소수점을 빼기 시작하는 값
     private const double PopupIntegerFrom = 10d;
+
+    // 몰입이 가득할 때 상태 줄에 보이는 글자
+    private const string FlowText = "FLOW";
 
     // 화면에 보이는 소스 코드
     private readonly SourceWriter _source = new();
@@ -40,9 +43,15 @@ public class CodeProgram : IProgram
     // 상태 줄에 표시 중인 몰입 폭발의 남은 시간(초, 올림)
     private double _shownBurstSeconds;
 
+    // 상태 줄에 몰입이 가득하다고 표시 중인지 여부
+    private bool _shownFlowFull;
+
     // 상태 줄에 보일 마지막 크리티컬(없으면 빈 문자열)과 지우기까지 남은 시간
     private string _critical = string.Empty;
     private float _criticalSeconds;
+
+    // 치는 키마다 몰입이 참
+    public bool FillsFlow => true;
 
     public CodeProgram(GameState state)
     {
@@ -117,6 +126,7 @@ public class CodeProgram : IProgram
         if (isChanged
             || Math.Floor(_code.Value) != _shownCode
             || _state.CodePerKey != _shownCodePerKey
+            || _state.IsFlowFull != _shownFlowFull
             || Math.Ceiling(_state.FlowBurstSeconds) != _shownBurstSeconds)
         {
             ShowStatus();
@@ -141,6 +151,7 @@ public class CodeProgram : IProgram
         _code.SetTarget(_state.GetAmount(ResourceType.Code));
         _shownCode = Math.Floor(_code.Value);
         _shownCodePerKey = _state.CodePerKey;
+        _shownFlowFull = _state.IsFlowFull;
         _shownBurstSeconds = Math.Ceiling(_state.FlowBurstSeconds);
 
         // 좁은 pane에서는 오른쪽 종료 안내와 겹치지 않게 이름을 뺌
@@ -164,8 +175,11 @@ public class CodeProgram : IProgram
             return ScreenFrame.Colorize($"몰입 폭발 {_shownBurstSeconds:0}초", CriticalColor);
         }
 
-        return _critical.Length > 0
+        // 몰입이 가득하면 뒤에 표시(좁은 pane에서는 테두리 색으로만 알림)
+        string flow = isFull && _shownFlowFull ? $"  {ScreenFrame.Colorize(FlowText, CriticalColor)}" : string.Empty;
+        string detail = _critical.Length > 0
             ? ScreenFrame.Colorize(isFull ? $"CRITICAL! {_critical}" : _critical, CriticalColor)
             : $"키당 {TerminalFormat.Compact(_shownCodePerKey)}";
+        return detail + flow;
     }
 }

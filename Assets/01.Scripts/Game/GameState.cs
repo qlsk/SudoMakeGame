@@ -8,6 +8,9 @@ public class GameState
     // 0.5 - 0.4처럼 소수 계산에서 생기는 오차로 구매가 막히지 않게 하는 허용치
     private const double CostTolerance = 1e-9;
 
+    // 몰입 연출의 단계 수
+    private const int FlowStages = 4;
+
     // 재화별 배열의 크기
     private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Length;
 
@@ -136,6 +139,9 @@ public class GameState
 
     // 몰입이 가득한지 여부(페어 프로그래밍과 몰입 폭발의 조건)
     public bool IsFlowFull => Flow >= _balance.MaxFlow;
+
+    // 몰입이 찬 만큼 올라가는 연출 단계(25, 50, 75, 100에서 1~4)
+    public int FlowStage => (int)(Flow / _balance.MaxFlow * FlowStages + CostTolerance);
 
     // 몰입이 가득한 동안 AI의 타수에 붙는 페어 프로그래밍 배율
     public double PairMultiplier => IsFlowFull ? 1d + GetSkillEffect(SkillType.PairProgramming) : 1d;
