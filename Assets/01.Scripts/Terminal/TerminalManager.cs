@@ -118,11 +118,7 @@ public class TerminalManager : MonoBehaviour
 
             // 몰입을 채우는 화면을 치고 있는 pane만 몰입 단계만큼 밝힘
             bool fillsFlow = pane == _focusedPane && pane.Session.CurrentProgram is IFlowProgram { FillsFlow: true };
-            int flowStage = fillsFlow ? _state.FlowStage : 0;
-            pane.SetFlowStage(flowStage);
-
-            // 가장자리 안개는 code에서만 낌
-            pane.SetHazeStage(pane.Session.CurrentProgram is CodeProgram ? flowStage : 0);
+            pane.SetFlowStage(fillsFlow ? _state.FlowStage : 0);
         }
 
         if (_isBooting && GameManager.Instance.HasStarted)

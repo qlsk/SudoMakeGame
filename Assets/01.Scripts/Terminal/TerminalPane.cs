@@ -58,12 +58,6 @@ public class TerminalPane : MonoBehaviour
     // 몰입 단계가 바뀔 때 색이 옮겨 가는 시간(초)
     private const float FlowColorSeconds = 0.3f;
 
-    // code의 몰입 단계만큼 가장자리를 뿌옇게 덮는 안개와 마지막 단계의 진하기, 짙어지고 걷히는 시간(초)
-    [SerializeField] private Graphic _haze;
-    [SerializeField] private float _maxHazeAlpha = 0.28f;
-    private const float HazeSeconds = 0.8f;
-    private int _hazeStage;
-
     // 흔들 때 1초에 방향을 바꾸는 횟수, 지금 흔들려 벗어난 거리와 트윈
     private const int ShakeVibrato = 40;
     private Vector2 _shakeOffset;
@@ -315,31 +309,6 @@ public class TerminalPane : MonoBehaviour
         Color textColor = Color.Lerp(_textColor, _flowTextColor, (float)stage / _flowBorderColors.Length);
         _outputText.DOKill();
         _outputText.DOColor(textColor, FlowColorSeconds).SetLink(gameObject);
-    }
-
-    // 몰입 단계만큼 가장자리의 안개를 짙게 한다(0이면 걷힘)
-    public void SetHazeStage(int stage)
-    {
-        if (stage == _hazeStage)
-        {
-            return;
-        }
-
-        _hazeStage = stage;
-        _haze.DOKill();
-
-        // 걷힐 때는 지금 색 그대로 옅어지고, 다 걷히면 그리지 않음
-        if (stage == 0)
-        {
-            _haze.DOFade(0f, HazeSeconds).SetLink(gameObject).OnComplete(() => _haze.enabled = false);
-            return;
-        }
-
-        // 테두리와 같은 색을 띤 하얀 안개
-        Color color = Color.Lerp(_flowBorderColors[stage - 1], Color.white, 0.5f);
-        color.a = _maxHazeAlpha * stage / _flowBorderColors.Length;
-        _haze.enabled = true;
-        _haze.DOColor(color, HazeSeconds).SetLink(gameObject);
     }
 
     // 몰입 단계가 있으면 그 색, 없으면 활성 여부에 맞는 테두리 색을 고른다
