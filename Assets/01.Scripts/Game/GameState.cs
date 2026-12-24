@@ -40,6 +40,9 @@ public class GameState
     // 마지막 타이핑 뒤로 흐른 시간(초)
     private double _idleSeconds;
 
+    // 마지막 자동 완성 뒤로 code에서 친 키 수
+    private int _autoCompletionKeys;
+
     // 계산에 쓰는 밸런스 수치
     public BalanceData Balance => _balance;
 
@@ -290,7 +293,8 @@ public class GameState
         // 지금 배율로 코드를 얻은 뒤 몰입을 채움
         bool isCritical = Roll(CodeCriticalChance);
         double amount = CodePerKey * (isCritical ? CodeCriticalDamage : 1d);
-        Add(ResourceType.Code, amount);
+        double bonus = CountAutoCompletion() ? CodePerKey * GetSkillEffect(SkillType.AutoCompletion) : 0d;
+        Add(ResourceType.Code, amount + bonus);
         RecordKeystroke();
 
         // 버그는 QA를 배운 뒤부터 생김
@@ -299,7 +303,7 @@ public class GameState
             Bugs.RollTyping();
         }
 
-        return new CodeGain(amount, isCritical);
+        return new CodeGain(amount, isCritical, bonus);
     }
 
     // 키 1번을 기록하고 몰입을 채운다(code, build, debug가 함께 씀)
@@ -367,6 +371,7 @@ public class GameState
         TotalKeystrokes = data.TotalKeystrokes;
         Flow = 0d;
         _idleSeconds = 0d;
+        _autoCompletionKeys = 0;
 
         // 스킬을 되살림
         _skillLevels.Clear();
@@ -398,6 +403,18 @@ public class GameState
     private bool Roll(double chance)
     {
         return chance > 0d && _random.NextDouble() < chance;
+    }
+
+    // 자동 완성에 필요한 타수를 세고, 이번 키로 채웠는지 확인한다
+    private bool CountAutoCompletion()
+    {
+        if (!HasSkill(SkillType.AutoCompletion) || ++_autoCompletionKeys < _balance.AutoCompletionKeys)
+        {
+            return false;
+        }
+
+        _autoCompletionKeys = 0;
+        return true;
     }
 
     // 타이핑을 쉰 시간이 기준을 넘으면 넘은 만큼 몰입을 줄인다

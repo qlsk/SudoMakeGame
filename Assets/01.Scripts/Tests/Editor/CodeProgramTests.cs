@@ -73,6 +73,38 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void CompleteLine_FinishesCurrentThenNextLine()
+    {
+        SourceWriter source = new();
+        source.Write(1);
+        source.CompleteLine();
+        Assert.That(source.Lines[^1], Is.EqualTo($"<noparse>{CodeSourceText.Lines[0]}</noparse>_"));
+
+        // 다 쓴 줄에서 다시 완성하면 다음 줄을 끝까지 씀
+        int lineCount = source.Lines.Count;
+        source.CompleteLine();
+        Assert.That(source.Lines.Count, Is.GreaterThan(lineCount));
+        string line = source.Lines[^1].Replace("<noparse>", string.Empty).Replace("</noparse>_", string.Empty);
+        Assert.That(line, Is.Not.Empty);
+        Assert.That(CodeSourceText.Lines, Does.Contain(line));
+    }
+
+    [Test]
+    public void AutoCompletion_CompletesLineOnThirtiethKey()
+    {
+        _state.RaiseSkill(SkillType.AutoCompletion);
+        SourceWriter expected = new();
+        for (int i = 0; i < 30; i++)
+        {
+            _session.HandleKey(Key.A);
+            expected.Write(3);
+        }
+
+        expected.CompleteLine();
+        Assert.That(string.Join("\n", _session.ScreenLines), Does.Contain(expected.Lines[^1]));
+    }
+
+    [Test]
     public void Restart_KeepsCode()
     {
         _session.HandleKey(Key.A);

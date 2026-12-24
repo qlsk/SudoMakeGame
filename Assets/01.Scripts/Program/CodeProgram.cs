@@ -50,6 +50,11 @@ public class CodeProgram : IProgram
         // 코드를 얻고 화면에 소스를 이어 씀
         CodeGain gain = _state.WriteCode();
         _source.Write(CharactersPerKey);
+        if (gain.Bonus > 0d)
+        {
+            _source.CompleteLine();
+        }
+
         Render();
 
         // 연달아 터지면 마지막 것만 보임

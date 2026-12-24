@@ -133,6 +133,43 @@ public class GameStateTests
     }
 
     [Test]
+    public void AutoCompletion_GivesBonusEveryThirtyKeysWithoutCritical()
+    {
+        _state.RaiseSkill(SkillType.AutoCompletion);
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        for (int i = 0; i < 29; i++)
+        {
+            AssertClose(_state.WriteCode().Bonus, 0d);
+        }
+
+        // 30번째 키는 몰입 29로 계산: 키당 코드 1.145 × 5
+        double before = _state.GetAmount(ResourceType.Code);
+        CodeGain gain = _state.WriteCode();
+        AssertClose(gain.Bonus, 5.725d);
+        AssertClose(_state.GetAmount(ResourceType.Code) - before, gain.Amount + 5.725d);
+
+        // 다시 30타를 세고, build나 debug에서 친 키는 세지 않음
+        for (int i = 0; i < 29; i++)
+        {
+            AssertClose(_state.WriteCode().Bonus, 0d);
+            _state.RecordKeystroke();
+        }
+
+        // 5레벨은 25배(몰입 88)
+        _state.RaiseSkill(SkillType.AutoCompletion, 5);
+        AssertClose(_state.WriteCode().Bonus, 1.44d * 25d);
+    }
+
+    [Test]
+    public void AutoCompletion_NeedsSkill()
+    {
+        for (int i = 0; i < 90; i++)
+        {
+            AssertClose(_state.WriteCode().Bonus, 0d);
+        }
+    }
+
+    [Test]
     public void AutoTyping_UsesBaseCodeWithoutFlowOrBugs()
     {
         // 배우기 전에는 저절로 쌓이지 않음

@@ -47,6 +47,17 @@ public class SourceWriter
         _lines[^1] = FormatSource(currentLine) + Cursor;
     }
 
+    // 쓰던 줄의 남은 글자를 한꺼번에 쓴다(이미 다 썼으면 다음 줄을 완성)
+    public void CompleteLine()
+    {
+        if (_sourceColumn >= CodeSourceText.Lines[_sourceLine].Length)
+        {
+            Write(1);
+        }
+
+        Write(CodeSourceText.Lines[_sourceLine].Length - _sourceColumn);
+    }
+
     // 다음 소스 줄로 넘어간다(끝이면 처음부터, 들여쓰기는 자동으로 채움)
     private void StartNextLine()
     {
