@@ -34,6 +34,9 @@ public class BuildProgram : IProgram
     private int _writtenLogLines;
     private string _shownStatus;
 
+    // 빌드가 끝난 뒤 다시 번호를 받기까지 남은 시간(초)
+    private double _inputDelay;
+
     // 화면에 아직 그리지 않은 로그가 있는지 여부
     private bool _isLogChanged;
 
@@ -69,7 +72,12 @@ public class BuildProgram : IProgram
 
     public void HandleKey(Key key)
     {
-        // 번호는 입력줄로 받으므로 키 하나씩은 쓰지 않음
+        // 빌드 중에 치는 키는 빌드를 앞당김(번호는 입력줄로 받고, 끝난 직후에 치던 키는 버림)
+        if (_job != null && !_job.IsCompleted)
+        {
+            _job.Type();
+            UpdateBuild();
+        }
     }
 
     public void HandleLine(string line)
@@ -82,6 +90,16 @@ public class BuildProgram : IProgram
     {
         if (_job == null)
         {
+            // 치던 키가 규모 번호로 들어가지 않게 잠깐 기다렸다가 입력줄을 켬
+            if (_inputDelay > 0d)
+            {
+                _inputDelay -= deltaTime;
+                if (_inputDelay <= 0d)
+                {
+                    _session.EnableLineInput(ScalePrompt);
+                }
+            }
+
             // 규모 목록은 pane 크기가 달라졌을 때만 다시 그림
             if (!HasSameSize())
             {
@@ -128,7 +146,11 @@ public class BuildProgram : IProgram
         }
 
         SetStatus(IdleStatus);
-        _session.EnableLineInput(ScalePrompt);
+        if (_inputDelay <= 0d)
+        {
+            _session.EnableLineInput(ScalePrompt);
+        }
+
         RenderScales();
     }
 
@@ -228,6 +250,7 @@ public class BuildProgram : IProgram
         _notes.Clear();
         BuildScreen.AddResult(_notes, _job.Result);
         _job = null;
+        _inputDelay = _state.Balance.BuildInputDelay;
         ShowScales();
     }
 

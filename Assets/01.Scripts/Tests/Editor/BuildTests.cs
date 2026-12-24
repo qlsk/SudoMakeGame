@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
+using UnityEngine.InputSystem;
 
 // 빌드 계산이 GDD와 맞는지, build 프로그램이 코드를 내고 결과를 주는지 확인하는 테스트
 public class BuildTests
@@ -108,6 +110,55 @@ public class BuildTests
     }
 
     [Test]
+    public void Typing_ShortensBuildAndFillsFlowWithoutCode()
+    {
+        // 인디 20초를 키 1번에 0.25초씩 줄임
+        _session.Submit("./bin/build");
+        _session.Submit("2");
+        double code = _state.GetAmount(ResourceType.Code);
+        for (int i = 0; i < 40; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(_state.CurrentBuild.RemainingSeconds, Is.EqualTo(10d).Within(Tolerance));
+        Assert.That(_session.StatusText, Does.Contain("인디 50%"));
+        Assert.That(_state.Flow, Is.EqualTo(40d));
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(40));
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(code));
+
+        // 가만히 있어도 진행되고, 키로 끝내면 바로 결과가 보임
+        _state.Tick(9.75d);
+        _session.HandleKey(Key.A);
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(10d));
+        Assert.That(GetScreen(), Does.Contain("인디 빌드 완료"));
+    }
+
+    [Test]
+    public void Finish_IgnoresKeysForOneSecond()
+    {
+        _session.Submit("./bin/build");
+        _session.Submit("1");
+        _state.Tick(5d);
+        _session.Tick(0.1f);
+
+        // 이어서 치던 키는 번호로도 총 타이핑으로도 세지 않음
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        _session.HandleKey(Key.Digit1);
+        _session.Submit("1");
+        Assert.That(_state.CurrentBuild, Is.Null);
+        Assert.That(_state.TotalKeystrokes, Is.EqualTo(0));
+
+        _session.Tick(0.9f);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        _session.Tick(0.2f);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(GetScreen(), Does.Contain("미니게임 빌드 완료"));
+        _session.Submit("1");
+        Assert.That(_state.CurrentBuild, Is.Not.Null);
+    }
+
+    [Test]
     public void Program_ShowsMultipliersAndCritical()
     {
         _state.RaiseSkill(SkillType.BuildScript, 5);
@@ -192,7 +243,7 @@ public class BuildTests
 
     private static string FormatResult(BuildResult result)
     {
-        System.Collections.Generic.List<string> lines = new();
+        List<string> lines = new();
         BuildScreen.AddResult(lines, result);
         return Strip(string.Join("\n", lines));
     }

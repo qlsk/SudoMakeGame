@@ -93,6 +93,13 @@ public class BuildJob
         }
     }
 
+    // 빌드 화면에서 친 키 1번만큼 몰입을 채우고 빌드를 앞당긴다
+    public void Type()
+    {
+        _state.RecordKeystroke();
+        Advance(_state.Balance.BuildSecondsPerKey);
+    }
+
     // 빌드를 중단하고 낸 코드를 돌려준다(이미 끝났거나 중단했으면 아무것도 하지 않음)
     public void Cancel()
     {
