@@ -102,7 +102,12 @@ public class DebugProgramTests
         PressKeys(15);
         Assert.That(first.State, Is.EqualTo(BugState.Fixed));
         Assert.That(second.FixProgress, Is.EqualTo(0d));
-        Assert.That(GetScreen(), Does.EndWith("Enter를 누르면 돌아갑니다."));
+        Assert.That(GetScreen(), Does.EndWith("Enter를 누르면 돌아갑니다.").And.Not.Contain("기다리는 중"));
+
+        // 기다리는 동안 버그가 생겨도 시작하지 않음
+        _state.Bugs.Create();
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain($"#{first.Id} 수정 완료").And.Contain("10 / 10"));
     }
 
     [Test]
@@ -142,6 +147,35 @@ public class DebugProgramTests
         Assert.That(_session.IsLineInputEnabled, Is.True);
         Assert.That(GetScreen(), Does.Match(
             $"fix {second.Id}\n#{second.Id} 수정 완료.*\n#{first.Id} 수정 완료.*\n#{third.Id} 수정 완료"));
+    }
+
+    [Test]
+    public void IssueTracker_StartsNewBugWhileWaiting()
+    {
+        _state.RaiseSkill(SkillType.IssueTracker);
+        Bug first = CreateBug(BugSeverity.Minor);
+        Open();
+        _session.Submit($"fix {first.Id}");
+        PressKeys(10);
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Match(
+            $"#{first.Id} 수정 완료.*\n새 버그를 기다리는 중입니다.\nEnter를 누르면 돌아갑니다.$"));
+
+        // 새 버그가 생기면 앞 결과를 남긴 채 바로 시작됨
+        Bug second = CreateBug(BugSeverity.Minor);
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain($"#{second.Id}<pos").And.Contain(" 0 / 10"));
+        Assert.That(GetScreen(), Does.Match(
+            $"#{first.Id} 수정 완료.*\n아무 키나 눌러 고치세요.\nEnter를 누르면 돌아갑니다.$"));
+        PressKeys(10);
+        Assert.That(second.State, Is.EqualTo(BugState.Fixed));
+
+        // 명령어 입력으로 돌아간 뒤에 생긴 버그는 시작하지 않음
+        _session.HandleKey(Key.Enter);
+        Bug third = CreateBug(BugSeverity.Minor);
+        _session.Tick(0.1f);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(third.FixProgress, Is.EqualTo(0d));
     }
 
     [Test]

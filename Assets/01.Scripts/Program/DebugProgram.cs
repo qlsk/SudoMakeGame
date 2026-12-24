@@ -16,6 +16,7 @@ public class DebugProgram : IProgram, IFlowProgram
     // 수정 화면 아래에 보이는 조작 안내
     private const string TypingGuide = "아무 키나 눌러 고치세요.";
     private const string ReturnGuide = "Enter를 누르면 돌아갑니다.";
+    private const string WaitingGuide = "새 버그를 기다리는 중입니다.";
 
     private static readonly char[] Separators = { ' ', '\t' };
 
@@ -42,7 +43,7 @@ public class DebugProgram : IProgram, IFlowProgram
     // 다음 버그로 이어진 뒤 첫 키를 기다리는 중인지 여부(이때는 Enter로 돌아갈 수 있음)
     private bool _isNextReady;
 
-    // 다음 버그를 고치는 동안 남겨 두는 앞 버그의 결과(이어서 고치는 중이 아니면 빈 문자열)
+    // 다음 버그를 기다리거나 고치는 동안 남겨 두는 앞 버그의 결과(없으면 빈 문자열)
     private string _lastResult = string.Empty;
 
     // 상태 줄에 표시 중인 버그 수(표시하기 전에는 -1)
@@ -142,8 +143,20 @@ public class DebugProgram : IProgram, IFlowProgram
             }
         }
 
-        if (_bug == null || _isWaitingEnter)
+        if (_bug == null)
         {
+            return;
+        }
+
+        // 다 고치고 기다리는 동안 새 버그가 생기면 이어서 고침
+        if (_isWaitingEnter)
+        {
+            Bug next = _fixer.FindNext();
+            if (next != null)
+            {
+                StartFix(next, _lastResult);
+            }
+
             return;
         }
 
@@ -231,7 +244,10 @@ public class DebugProgram : IProgram, IFlowProgram
         else
         {
             _isWaitingEnter = true;
-            ShowFix($"{result}\n{ReturnGuide}");
+            _lastResult = result;
+            ShowFix(_fixer.CanContinue
+                ? $"{result}\n{WaitingGuide}\n{ReturnGuide}"
+                : $"{result}\n{ReturnGuide}");
         }
 
         RefreshStatus();

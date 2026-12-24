@@ -3,6 +3,9 @@ public class BugFixer
 {
     private readonly GameState _state;
 
+    // 다음 버그를 이어서 고치는지 여부(이슈 트래커 스킬)
+    public bool CanContinue => _state.HasSkill(SkillType.IssueTracker);
+
     public BugFixer(GameState state)
     {
         _state = state;
@@ -50,10 +53,9 @@ public class BugFixer
         return true;
     }
 
-    // 이어서 고칠 가장 오래된 버그를 찾는다(이슈 트래커를 배우지 않았거나 남은 버그가 없으면 null)
+    // 이어서 고칠 가장 오래된 버그를 찾는다(이어서 고칠 수 없거나 남은 버그가 없으면 null)
     public Bug FindNext()
     {
-        bool hasNext = _state.HasSkill(SkillType.IssueTracker) && _state.Bugs.Items.Count > 0;
-        return hasNext ? _state.Bugs.Items[0] : null;
+        return CanContinue && _state.Bugs.Items.Count > 0 ? _state.Bugs.Items[0] : null;
     }
 }
