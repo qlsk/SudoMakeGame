@@ -57,6 +57,20 @@ public class HelpTests
     }
 
     [Test]
+    public void Help_AddsEachCommandWhenItsSkillIsLearned()
+    {
+        Assert.That(GetHelp(), Does.Not.Contain("ls -a"));
+
+        // ls -a는 ls 바로 아래, 나머지는 기본 명령어 맨 뒤에 나옴
+        _state.RaiseSkill(SkillType.FileSystem);
+        Assert.That(GetHelp(), Does.Contain(
+            "\nls                현재 폴더의 파일 목록\nls -a             숨김 파일까지 보기\ncd <폴더>"));
+        _state.RaiseSkill(SkillType.Compression);
+        _state.RaiseSkill(SkillType.RegularExpression);
+        Assert.That(GetHelp(), Does.Match("clear .*\nunzip <파일> .*\ngrep <검색어> .*\n\n\\[입력\\]"));
+    }
+
+    [Test]
     public void Help_LeavesFinalCommandToDesignNote()
     {
         // 최종 명령어는 압축을 풀어야 읽을 수 있는 메모에서만 알려 줌

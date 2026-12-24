@@ -69,9 +69,13 @@ public class HelpCommand : ICommand
                 continue;
             }
 
-            // 사용법이 칸보다 길어도 최소 한 칸은 띄움
-            string padding = new(' ', Math.Max(1, UsageColumnWidth - GetDisplayWidth(command.Usage)));
-            _lines.Add($"<noparse>{command.Usage}{padding}</noparse>{command.Description}");
+            AddUsage(command.Usage, command.Description);
+
+            // ls -a는 따로 등록된 명령어가 아니므로 배운 뒤 ls 아래에 넣음
+            if (command is LsCommand && _state.HasSkill(SkillType.FileSystem))
+            {
+                AddUsage("ls -a", "숨김 파일까지 보기");
+            }
         }
 
         // 단축키, 화면 분할(나눌 수 있을 때만), 파일 색 순서로 이어 붙임
@@ -83,6 +87,13 @@ public class HelpCommand : ICommand
 
         _lines.AddRange(FileLines);
         session.AppendOutputLines(_lines);
+    }
+
+    // 사용법과 설명을 두 칸으로 넣는다(사용법이 칸보다 길어도 최소 한 칸은 띄움)
+    private void AddUsage(string usage, string description)
+    {
+        string padding = new(' ', Math.Max(1, UsageColumnWidth - GetDisplayWidth(usage)));
+        _lines.Add($"<noparse>{usage}{padding}</noparse>{description}");
     }
 
     // ls에서 그 종류의 파일에 쓰는 색을 입힌다
