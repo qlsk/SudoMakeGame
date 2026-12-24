@@ -37,16 +37,17 @@ public class HelpCommand : ICommand
         "Ctrl + ←          이전 화면으로 이동",
     };
 
-    // 파일 색 안내(unzip은 배우기 전에 알려 주지 않도록 압축파일에는 방법을 적지 않음)
+    // 파일 색 안내(색 이름과 종류는 ls와 같은 색으로 칠함)
+    // unzip은 배우기 전에 알려 주지 않도록 압축파일에는 방법을 적지 않음
     private static readonly string[] FileLines =
     {
         "",
         "[파일 색]",
-        "흰색      일반 파일 (README.txt)    cat으로 읽을 수 있습니다",
-        "파란색    폴더 (docs/)              cd로 들어갈 수 있습니다",
-        "초록색    실행 파일 (bin/code)      ./bin/code 처럼 실행할 수 있습니다",
-        "하늘색    바로가기",
-        "빨간색    압축파일",
+        Paint("흰색      일반 파일 (README.txt)", VirtualFileType.File) + "    cat으로 읽을 수 있습니다",
+        Paint("파란색    폴더 (docs/)", VirtualFileType.Directory) + "              cd로 들어갈 수 있습니다",
+        Paint("초록색    실행 파일 (bin/code)", VirtualFileType.Executable) + "      ./bin/code 처럼 실행할 수 있습니다",
+        Paint("하늘색    바로가기", VirtualFileType.Shortcut),
+        Paint("빨간색    압축파일", VirtualFileType.Archive),
         "",
         "※ 모든 파일이 눈에 보이는 것은 아닙니다.",
     };
@@ -94,6 +95,12 @@ public class HelpCommand : ICommand
 
         _lines.AddRange(FileLines);
         session.AppendOutputLines(_lines);
+    }
+
+    // ls에서 그 종류의 파일에 쓰는 색을 입힌다
+    private static string Paint(string text, VirtualFileType type)
+    {
+        return new ColoredText(text, LsCommand.GetColor(type)).ToString();
     }
 
     // 화면에서 차지하는 칸 수를 센다(한글은 2칸, 나머지는 1칸)

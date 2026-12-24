@@ -122,8 +122,8 @@ public class LsCommand : ICommand
         return $"<color={GetColor(VirtualFileType.Directory)}>{name}</color>";
     }
 
-    // 파일 종류별 색(README의 색 안내와 같음)
-    private static string GetColor(VirtualFileType type)
+    // 파일 종류별 색(help의 파일 색 안내도 함께 씀)
+    public static string GetColor(VirtualFileType type)
     {
         return type switch
         {

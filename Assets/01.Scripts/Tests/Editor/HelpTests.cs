@@ -37,6 +37,16 @@ public class HelpTests
         Assert.That(help, Does.EndWith("\n※ 모든 파일이 눈에 보이는 것은 아닙니다."));
     }
 
+    [TestCase("흰색      일반 파일 (README.txt)", "#E6EDF3")]
+    [TestCase("파란색    폴더 (docs/)", "#58A6FF")]
+    [TestCase("초록색    실행 파일 (bin/code)", "#3FB950")]
+    [TestCase("하늘색    바로가기", "#39C5CF")]
+    [TestCase("빨간색    압축파일", "#F85149")]
+    public void Help_PaintsFileTypesInTheirColors(string text, string color)
+    {
+        Assert.That(GetRawHelp(), Does.Contain($"\n<color={color}>{text}</color>"));
+    }
+
     [Test]
     public void Help_HidesLockedCommands()
     {
@@ -68,8 +78,14 @@ public class HelpTests
     // 새 셸에서 help를 실행한 출력을 태그 없이 돌려준다
     private string GetHelp()
     {
+        return Regex.Replace(GetRawHelp(), "</?(noparse|color)[^>]*>", string.Empty);
+    }
+
+    // 새 셸에서 help를 실행한 출력을 태그까지 그대로 돌려준다
+    private string GetRawHelp()
+    {
         TerminalSession session = new(new CommandShell(_state), new VirtualFileSystem());
         session.Submit("help");
-        return Regex.Replace(string.Join("\n", session.OutputLines), "</?noparse>", string.Empty);
+        return string.Join("\n", session.OutputLines);
     }
 }
