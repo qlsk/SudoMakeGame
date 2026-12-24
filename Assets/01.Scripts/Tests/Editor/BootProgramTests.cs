@@ -77,7 +77,7 @@ public class BootProgramTests
     [Test]
     public void Logo_UsesThreeColors()
     {
-        // S의 첫 줄에는 육각형 위쪽(파랑)과 S(초록), 마지막 줄에는 아래쪽(노랑)이 있음
+        // G의 첫 줄에는 육각형 위쪽(파랑)과 G(초록), 마지막 줄에는 아래쪽(노랑)이 있음
         Assert.That(_session.ScreenLines[4], Does.Contain("<color=#58A6FF>####</color>")
             .And.Contain("<color=#3FB950>##########</color>"));
         Assert.That(_session.ScreenLines[15], Does.Contain("<color=#E3B341>################</color>"));
@@ -339,9 +339,9 @@ public class BootProgramTests
             "   ####   ##########   ####",
             "  ####   ############   ####",
             " ####    ###             ####",
-            "####     ###########      ####",
-            "####      ###########     ####",
-            " ####             ###    ####",
+            "####     ###   ######     ####",
+            "####     ###   ######     ####",
+            " ####    ###      ###    ####",
             "  ####   ############   ####",
             "   ####   ##########   ####",
             "    ####              ####",

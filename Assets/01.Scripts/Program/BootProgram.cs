@@ -30,11 +30,11 @@ public class BootProgram : IProgram
     private const string SecondMenu = "2";
     private const string LocalMenu = "3";
 
-    // 로고 육각형의 위쪽 절반과 아래쪽 절반 색(S는 SuccessColor)
+    // 로고 육각형의 위쪽 절반과 아래쪽 절반 색(G는 SuccessColor)
     private const string LogoTopColor = "#58A6FF";
     private const string LogoBottomColor = "#E3B341";
 
-    // 화면 위쪽 가운데에 보일 게임 로고(육각형 안의 S)와 가장 넓은 줄의 글자 수
+    // 화면 위쪽 가운데에 보일 게임 로고(육각형 안의 G)와 가장 넓은 줄의 글자 수
     // 글자는 색을 뜻하고(b 파랑, y 노랑, g 초록) 화면에는 모두 #으로 나옴
     private const int LogoWidth = 30;
 
@@ -47,9 +47,9 @@ public class BootProgram : IProgram
         "   bbbb   gggggggggg   bbbb",
         "  bbbb   gggggggggggg   bbbb",
         " bbbb    ggg             bbbb",
-        "bbbb     ggggggggggg      bbbb",
-        "yyyy      ggggggggggg     yyyy",
-        " yyyy             ggg    yyyy",
+        "bbbb     ggg   gggggg     bbbb",
+        "yyyy     ggg   gggggg     yyyy",
+        " yyyy    ggg      ggg    yyyy",
         "  yyyy   gggggggggggg   yyyy",
         "   yyyy   gggggggggg   yyyy",
         "    yyyy              yyyy",
