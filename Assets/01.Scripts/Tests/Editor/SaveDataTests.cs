@@ -53,6 +53,51 @@ public class SaveDataTests
     }
 
     [Test]
+    public void Layout_IsSavedAndMissingInOldSaves()
+    {
+        SaveData data = _state.Capture();
+        Assert.That(SaveJson.Deserialize(SaveJson.Serialize(data)).Layout, Is.Null);
+
+        data.Layout = new PaneSaveData
+        {
+            IsVerticalSplit = true,
+            First = new PaneSaveData { Program = ProgramNames.Code, IsFocused = true },
+            Second = new PaneSaveData(),
+        };
+        PaneSaveData layout = SaveJson.Deserialize(SaveJson.Serialize(data)).Layout;
+        Assert.That(layout.IsSplit && layout.IsVerticalSplit, Is.True);
+        Assert.That(layout.First.Program, Is.EqualTo(ProgramNames.Code));
+        Assert.That(layout.First.IsFocused, Is.True);
+        Assert.That(layout.Second.IsSplit, Is.False);
+        Assert.That(layout.Second.Program, Is.Null);
+    }
+
+    [Test]
+    public void ReopenProgram_OpensOnlyInstalledPrograms()
+    {
+        VirtualFileSystem fileSystem = new();
+        TerminalSession session = new(new CommandShell(_state), fileSystem);
+        session.ReopenProgram(ProgramNames.Code);
+        Assert.That(session.IsProgramRunning, Is.False);
+
+        // 셸에서 실행한 것과 똑같이 이름이 남고, 나가면 지워짐
+        fileSystem.AddProgram(ProgramNames.Code);
+        session.ReopenProgram(ProgramNames.Code);
+        Assert.That(session.CurrentProgram, Is.TypeOf<CodeProgram>());
+        Assert.That(session.ProgramName, Is.EqualTo(ProgramNames.Code));
+        session.InterruptProgram();
+        Assert.That(session.ProgramName, Is.Null);
+        session.Submit("./bin/code");
+        Assert.That(session.ProgramName, Is.EqualTo(ProgramNames.Code));
+
+        // 명령어가 띄운 화면은 다시 열 수 없으므로 이름이 없음
+        session.InterruptProgram();
+        session.Submit("sudo make game");
+        Assert.That(session.IsProgramRunning, Is.True);
+        Assert.That(session.ProgramName, Is.Null);
+    }
+
+    [Test]
     public void Restore_StopsTemporaryBonuses()
     {
         // 몰입 폭발, 리팩터링, 방송이 모두 도는 상태에서 저장

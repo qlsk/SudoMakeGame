@@ -90,6 +90,22 @@ public class PaneLayoutTests
         AssertSize(_panes[3], 2000f, 500f);
     }
 
+    [Test]
+    public void Capture_KeepsSplitsInOrder()
+    {
+        // 왼쪽 하나, 오른쪽은 위아래로 나뉜 배치
+        SplitFrom(_panes[0]);
+        SplitFrom(_panes[1]);
+        PaneSaveData saved = _layout.Capture(pane => new PaneSaveData { Program = $"{_panes.IndexOf(pane)}" });
+        Assert.That(saved.IsSplit, Is.True);
+        Assert.That(saved.IsVerticalSplit, Is.False);
+        Assert.That(saved.First.IsSplit, Is.False);
+        Assert.That(saved.First.Program, Is.EqualTo("0"));
+        Assert.That(saved.Second.IsVerticalSplit, Is.True);
+        Assert.That(saved.Second.First.Program, Is.EqualTo("1"));
+        Assert.That(saved.Second.Second.Program, Is.EqualTo("2"));
+    }
+
     // target에 포커스가 있을 때 화면 추가 단축키를 누른 것처럼 pane을 하나 더 띄운다
     private void SplitFrom(TerminalPane target)
     {

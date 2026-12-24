@@ -39,4 +39,7 @@ public class SaveData
 
     // build.log의 마지막 줄들(첫 빌드 전이면 null)
     public string BuildLog { get; set; }
+
+    // 화면 배치와 pane마다 실행하던 프로그램(이 기록이 없던 예전 저장이면 null)
+    public PaneSaveData Layout { get; set; }
 }

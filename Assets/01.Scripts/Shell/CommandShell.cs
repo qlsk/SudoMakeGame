@@ -164,7 +164,16 @@ public class CommandShell
             return;
         }
 
-        session.StartProgram(createProgram());
+        session.StartProgram(createProgram(), file.Name);
+    }
+
+    // 이미 생긴 프로그램을 이름으로 실행한다(없으면 아무것도 하지 않음)
+    public void OpenProgram(TerminalSession session, string name)
+    {
+        if (session.FileSystem.FindProgram(name) != null && _programs.TryGetValue(name, out Func<IProgram> createProgram))
+        {
+            session.StartProgram(createProgram(), name);
+        }
     }
 
     // 명령어를 이름으로 찾을 수 있게 등록한다(isUnlocked를 넣으면 그 조건을 채울 때만 쓸 수 있음)

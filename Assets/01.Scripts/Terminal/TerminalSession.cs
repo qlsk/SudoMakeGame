@@ -37,6 +37,9 @@ public class TerminalSession
     // 현재 실행중인 프로그램(없으면 셸)
     public IProgram CurrentProgram { get; private set; }
 
+    // 셸에서 실행한 게임 프로그램의 이름(셸이거나 sudo, unzip처럼 명령어가 띄운 화면이면 null)
+    public string ProgramName { get; private set; }
+
     // 프로그램이 실행 중인지 여부
     public bool IsProgramRunning => CurrentProgram != null;
 
@@ -242,11 +245,18 @@ public class TerminalSession
         NoticeChanged?.Invoke();
     }
 
-    // 프로그램을 실행해 pane 화면을 넘긴다
-    public void StartProgram(IProgram program)
+    // 저장할 때 켜져 있던 프로그램을 이름으로 다시 실행한다(아직 없는 프로그램이면 셸 그대로)
+    public void ReopenProgram(string name)
+    {
+        _shell.OpenProgram(this, name);
+    }
+
+    // 프로그램을 실행해 pane 화면을 넘긴다(name은 실행 파일로 실행한 게임 프로그램만 넣음)
+    public void StartProgram(IProgram program, string name = null)
     {
         // 빈 프로그램 화면으로 전환
         CurrentProgram = program;
+        ProgramName = name;
         _screenLines.Clear();
         StatusText = string.Empty;
         ClearNotice();
@@ -268,6 +278,7 @@ public class TerminalSession
 
         // 프로그램 상태를 지우고 셸 화면으로 전환
         CurrentProgram = null;
+        ProgramName = null;
         _screenLines.Clear();
         StatusText = string.Empty;
         ClearNotice();

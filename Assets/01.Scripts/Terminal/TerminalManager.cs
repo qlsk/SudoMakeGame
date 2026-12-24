@@ -55,6 +55,7 @@ public class TerminalManager : MonoBehaviour
         _saveManager = SaveManager.Instance;
         _shell = new CommandShell(_state, CreateOptionProgram, () => SaveManager.Instance.LoginId);
         _programInstaller = new ProgramInstaller(_state, _fileSystem);
+        _saveManager.SetLayoutSource(CaptureLayout);
     }
 
     private void OnEnable()
@@ -144,9 +145,60 @@ public class TerminalManager : MonoBehaviour
         _isBooting = false;
         _focusedPane.SetExitHintVisible(true);
         _focusedPane.Session.ExitProgram();
-        if (SaveManager.Instance.StartNotice.Length > 0)
+
+        // 저장할 때의 화면 배치로 되돌림
+        if (_saveManager.StartLayout != null)
         {
-            _focusedPane.Session.AppendOutput(SaveManager.Instance.StartNotice);
+            RestoreLayout(_saveManager.StartLayout, _focusedPane);
+        }
+
+        // 활성 pane이 프로그램이면 바로 보이도록 셸인 pane에 안내를 보임(모두 프로그램이면 나간 뒤에 보임)
+        if (_saveManager.StartNotice.Length > 0)
+        {
+            TerminalPane pane = _focusedPane.Session.IsProgramRunning
+                ? _panes.Find(other => !other.Session.IsProgramRunning) ?? _focusedPane
+                : _focusedPane;
+            pane.Session.AppendOutput(_saveManager.StartNotice);
+        }
+    }
+
+    // 저장할 화면 배치를 담는다(부팅 중에는 불러온 배치를 그대로 돌려줌)
+    private PaneSaveData CaptureLayout()
+    {
+        return _isBooting ? _saveManager.StartLayout : _layout.Capture(CapturePane);
+    }
+
+    // pane 하나에서 실행하던 프로그램과 활성 pane인지를 담는다
+    private PaneSaveData CapturePane(TerminalPane pane)
+    {
+        // 게임을 끄거나 로그아웃할 때 켜 두는 option은 다시 열지 않음
+        string program = pane.Session.ProgramName;
+        return new PaneSaveData
+        {
+            Program = program == ProgramNames.Option ? null : program,
+            IsFocused = pane == _focusedPane,
+        };
+    }
+
+    // 저장된 칸을 pane 자리에 되돌린다(나뉜 칸이면 나눈 뒤 양쪽을 차례로 되돌림)
+    private void RestoreLayout(PaneSaveData saved, TerminalPane pane)
+    {
+        if (saved.IsSplit && HasPaneRoom() && _layout.CanHalve(pane, saved.IsVerticalSplit))
+        {
+            TerminalPane newPane = OpenPane(pane, saved.IsVerticalSplit);
+            RestoreLayout(saved.First, pane);
+            RestoreLayout(saved.Second, newPane);
+            return;
+        }
+
+        if (saved.Program != null)
+        {
+            pane.Session.ReopenProgram(saved.Program);
+        }
+
+        if (saved.IsFocused)
+        {
+            Focus(pane);
         }
     }
 
@@ -298,18 +350,19 @@ public class TerminalManager : MonoBehaviour
             return;
         }
 
-        Focus(OpenPane(_focusedPane));
+        // 활성 pane의 모양에 맞춰 방향을 정함
+        bool isVerticalSplit = _focusedPane != null && _layout.ShouldSplitVertically(_focusedPane);
+        Focus(OpenPane(_focusedPane, isVerticalSplit));
     }
 
     // target pane을 반으로 나눠 새 세션을 연결한 pane을 띄운다(target이 null이면 첫 pane)
-    private TerminalPane OpenPane(TerminalPane target)
+    private TerminalPane OpenPane(TerminalPane target, bool isVerticalSplit)
     {
         // pane 생성 후 새 세션 연결
         TerminalPane pane = Instantiate(_panePrefab, _paneRoot);
         pane.Bind(new TerminalSession(_shell, _fileSystem));
 
-        // 분할 방향을 정해 분할 트리에 넣고 배치
-        bool isVerticalSplit = target != null && _layout.ShouldSplitVertically(target);
+        // 분할 트리에 넣고 배치
         _layout.Split(target, pane, isVerticalSplit);
         _layout.Apply();
         _layout.CollectPanes(_panes);

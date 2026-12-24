@@ -24,6 +24,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     private AutoSaver _saver;
     private ISaveStore _store;
 
+    // 저장할 때 지금 화면 배치를 담아 주는 함수(TerminalManager가 넣음)
+    private Func<PaneSaveData> _captureLayout;
+
     // 초기화를 골랐으면 지금 진행 대신 저장할 새 진행(고르지 않았으면 null)
     private SaveData _resetData;
 
@@ -37,6 +40,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
 
     // 게임을 시작하면서 셸에 보일 안내(없으면 빈 문자열)
     public string StartNotice { get; private set; } = string.Empty;
+
+    // 불러온 진행에 저장된 화면 배치(없으면 null)
+    public PaneSaveData StartLayout { get; private set; }
 
     // 로그인해서 하는 중이면 그 아이디(로컬이면 null, 도중에 로그인이 만료되어도 그대로)
     public string LoginId { get; private set; }
@@ -136,6 +142,7 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     {
         GameManager.Instance.StartGame(data);
         StartNotice = notice;
+        StartLayout = data?.Layout;
         _store = store;
         LoginId = IsLocal ? null : _account.Id;
         _saver = new AutoSaver(store, Capture);
@@ -160,7 +167,20 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 저장할 진행을 돌려준다(초기화를 골랐으면 새 진행)
     private SaveData Capture()
     {
-        return _resetData ?? GameManager.Instance.Capture();
+        if (_resetData != null)
+        {
+            return _resetData;
+        }
+
+        SaveData data = GameManager.Instance.Capture();
+        data.Layout = _captureLayout?.Invoke();
+        return data;
+    }
+
+    // 저장할 때 화면 배치를 담아 줄 함수를 받는다
+    public void SetLayoutSource(Func<PaneSaveData> captureLayout)
+    {
+        _captureLayout = captureLayout;
     }
 
     // 저장한 뒤 게임을 끈다(에디터는 wantsToQuit을 부르지 않으므로 저장을 직접 시작)

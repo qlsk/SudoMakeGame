@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 // pane 분할 트리를 관리하고 각 pane이 차지할 영역을 계산하는 클래스
@@ -36,7 +37,7 @@ public class PaneLayout
     }
 
     // 높이(isVertical)나 폭을 한 번 더 줄일 수 있는지 확인한다
-    private bool CanHalve(TerminalPane pane, bool isVertical)
+    public bool CanHalve(TerminalPane pane, bool isVertical)
     {
         return CountHalvings(pane, isVertical) < (isVertical ? MaxHeightHalvings : MaxWidthHalvings);
     }
@@ -121,6 +122,25 @@ public class PaneLayout
         }
 
         return node.Pane;
+    }
+
+    // 지금 배치를 저장할 모양으로 담는다(pane 하나를 담는 일은 capturePane에 맡김, 비어 있으면 null)
+    public PaneSaveData Capture(Func<TerminalPane, PaneSaveData> capturePane)
+    {
+        return _root == null ? null : Capture(_root, capturePane);
+    }
+
+    // 노드 하나와 그 아래를 담는다
+    private static PaneSaveData Capture(Node node, Func<TerminalPane, PaneSaveData> capturePane)
+    {
+        return node.IsLeaf
+            ? capturePane(node.Pane)
+            : new PaneSaveData
+            {
+                IsVerticalSplit = node.IsVerticalSplit,
+                First = Capture(node.First, capturePane),
+                Second = Capture(node.Second, capturePane),
+            };
     }
 
     // 화면 위치 순서(왼쪽·위 → 오른쪽·아래)로 pane을 채운다
