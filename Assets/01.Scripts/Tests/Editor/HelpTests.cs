@@ -26,7 +26,6 @@ public class HelpTests
             + "cd <폴더>         폴더 이동 (.. 는 상위 폴더)\n"
             + "cat <파일>        파일 내용 읽기\n"
             + "clear             화면 지우기\n"
-            + "sudo make game    관리자 권한으로 최종 게임 빌드\n"
             + "\n"
             + "[입력]\n"
             + "Tab               명령어, 파일 이름 자동 완성\n"));
@@ -49,6 +48,14 @@ public class HelpTests
 
         _state.RaiseSkill(SkillType.Compression);
         Assert.That(GetHelp(), Does.Contain("unzip <파일>").And.Not.Contain("grep"));
+    }
+
+    [Test]
+    public void Help_LeavesFinalCommandToDesignNote()
+    {
+        // 최종 명령어는 압축을 풀어야 읽을 수 있는 메모에서만 알려 줌
+        Assert.That(GetHelp(), Does.Not.Contain("sudo"));
+        Assert.That(SecretText.BuildDesignNote(_state.Secret), Does.Contain("sudo make game"));
     }
 
     [TestCase(SkillType.Tmux)]

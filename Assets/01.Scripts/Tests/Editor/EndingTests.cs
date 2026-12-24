@@ -35,13 +35,6 @@ public class EndingTests
     }
 
     [Test]
-    public void Sudo_IsListedInHelpFromStart()
-    {
-        _session.Submit("help");
-        Assert.That(GetOutput(), Does.Contain("sudo make game"));
-    }
-
-    [Test]
     public void Sudo_WrongPasswordRetriesThenWaits()
     {
         // 길이 힌트 없이 숨겨서 받고, 틀리면 Sorry, try again.만 출력

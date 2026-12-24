@@ -78,7 +78,8 @@ public class HelpCommand : ICommand
         _lines.Add("[기본 명령어]");
         foreach (ICommand command in _shell.Commands)
         {
-            if (!_shell.IsAvailable(command))
+            // 최종 명령어는 design_note.txt에서 알려 주므로 넣지 않음
+            if (!_shell.IsAvailable(command) || command is SudoCommand)
             {
                 continue;
             }
