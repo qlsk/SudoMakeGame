@@ -31,6 +31,12 @@ public class SkillText
             : $"{description} {value}{Arrow}{FormatValue(skill, level + 1)}";
     }
 
+    // 배운 뒤에 쓰는 단축키를 알려 준다(없으면 빈 문자열)
+    public static string GetControls(SkillBalance skill)
+    {
+        return skill.Type == SkillType.Tmux ? "Ctrl + T 추가, Ctrl + W 닫기, Ctrl + Tab 이동" : string.Empty;
+    }
+
     // 무엇이 좋아지는지 알려 주는 문구를 만든다
     private string GetDescription(SkillBalance skill, int level)
     {

@@ -131,6 +131,26 @@ public class UpgradeProgramTests
     }
 
     [Test]
+    public void Tmux_ShowsPaneControls()
+    {
+        _state.RaiseSkill(SkillType.BasicProgramming, 2);
+        OpenUpgrade();
+        Assert.That(GetScreen(), Does.Not.Contain("조작"));
+        while (!GetSelectedLine().Contains("tmux"))
+        {
+            _session.HandleKey(Key.DownArrow);
+        }
+
+        // 사기 전에도, 최대 레벨이 된 뒤에도 보임
+        const string controls = "\n조작 Ctrl + T 추가, Ctrl + W 닫기, Ctrl + Tab 이동\n";
+        Assert.That(GetScreen(), Does.Contain($"pane 1개 > 2개{controls}비용"));
+        _state.Add(ResourceType.Code, 6300d);
+        _session.HandleKey(Key.Enter);
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain($"pane 3개{controls}MAX"));
+    }
+
+    [Test]
     public void Colors_ShowSkillState()
     {
         // 기초 10레벨(완료), 빌드 스크립트(구매 가능), 딥 워크(코드 부족), 직감(잠김)

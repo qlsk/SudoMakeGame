@@ -180,6 +180,14 @@ public class UpgradeScreen
         _detail.Add($"{_frame.Accent(Selected.DisplayName)}"
             + $"  Lv.{_state.GetSkillLevel(Selected.Type)} / {Selected.MaxLevel}");
         AddDetail("효과", _text.GetEffect(Selected), string.Empty, columns);
+
+        // 단축키로 쓰는 스킬은 조작법도 보임
+        string controls = SkillText.GetControls(Selected);
+        if (controls.Length > 0)
+        {
+            AddDetail("조작", controls, string.Empty, columns);
+        }
+
         if (_shop.IsMaxLevel(Selected))
         {
             _detail.Add(ScreenFrame.Colorize(MaxText, MaxColor));
