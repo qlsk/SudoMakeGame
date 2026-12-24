@@ -157,6 +157,66 @@ public class BuildTests
     }
 
     [Test]
+    public void Ci_RepeatsSameScaleUntilCodeRunsOut()
+    {
+        // 가진 코드 400을 다 쓸 때까지 인디를 이어서 빌드
+        _state.RaiseSkill(SkillType.ContinuousIntegration);
+        double cost = GetScale(GameScale.Indie).RequiredCode;
+        int builds = (int)(400d / cost);
+        _session.Submit("./bin/build");
+        Assert.That(Strip(GetScreen()), Does.Contain("CI 켜짐"));
+        _session.Submit("2");
+        for (int i = 1; i < builds; i++)
+        {
+            FinishBuild();
+            Assert.That(_state.CurrentBuild.Scale.Scale, Is.EqualTo(GameScale.Indie));
+            Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(400d - cost * (i + 1)));
+
+            // 앞 빌드의 결과가 다음 빌드의 로그 위에 남음
+            Assert.That(GetScreen(), Does.Contain("인디 빌드 완료").And.Contain("패키지 10개"));
+        }
+
+        // 코드가 모자라면 시작하지 않고 규모 목록으로 돌아감
+        FinishBuild();
+        Assert.That(_state.CurrentBuild, Is.Null);
+        Assert.That(_state.BuildCount, Is.EqualTo(builds));
+        Assert.That(GetScreen(), Does.Contain("인디 빌드 완료").And.Contain("코드가 부족합니다."));
+    }
+
+    [Test]
+    public void Ci_TogglesWithLetterAndStopsOnExit()
+    {
+        // 배우기 전에는 표시하지 않고 C도 받지 않음
+        _session.Submit("./bin/build");
+        _session.Submit("c");
+        Assert.That(GetScreen(), Does.Contain("사이의 번호를 입력하세요.").And.Not.Contain("CI "));
+        Assert.That(_state.IsCiEnabled, Is.True);
+
+        // 빌드가 도는 동안 다른 pane에서 끄면 다음 빌드를 시작하지 않음
+        _state.RaiseSkill(SkillType.ContinuousIntegration);
+        _session.Submit("1");
+        TerminalSession other = new(_shell, _fileSystem);
+        other.Submit("./bin/build");
+        other.Submit("C");
+        Assert.That(Strip(string.Join("\n", other.ScreenLines)), Does.Contain("CI 꺼짐"));
+        FinishBuild();
+        Assert.That(_state.CurrentBuild, Is.Null);
+        Assert.That(Strip(GetScreen()), Does.Contain("CI 꺼짐"));
+
+        // 다시 켜면 이 pane의 목록도 바뀜
+        other.Submit("c");
+        _session.Tick(1f);
+        Assert.That(Strip(GetScreen()), Does.Contain("CI 켜짐"));
+
+        // build를 나가면 이어지지 않음
+        _session.Submit("1");
+        _session.InterruptProgram();
+        _state.Tick(10d);
+        Assert.That(_state.CurrentBuild, Is.Null);
+        Assert.That(_state.BuildCount, Is.EqualTo(1));
+    }
+
+    [Test]
     public void Finish_IgnoresKeysForOneSecond()
     {
         _session.Submit("./bin/build");
@@ -251,6 +311,13 @@ public class BuildTests
         _session.InterruptProgram();
         Assert.DoesNotThrow(() => _state.Add(ResourceType.Code, 1d));
         Assert.That(_session.ScreenLines, Is.Empty);
+    }
+
+    // 진행 중인 빌드를 끝까지 진행하고 화면에 반영한다
+    private void FinishBuild()
+    {
+        _state.Tick(_state.CurrentBuild.RemainingSeconds);
+        _session.Tick(0.1f);
     }
 
     // code에서 키를 치고 터진 크리티컬을 센다

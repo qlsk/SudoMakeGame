@@ -69,6 +69,13 @@ public class BuildScreen
         _frame.Begin(lines, columns, rows);
         _frame.AddBorder("현황");
         _frame.AddFramed($"보유 코드 {TerminalFormat.Number(_state.GetAmount(ResourceType.Code))}");
+        if (_state.HasSkill(SkillType.ContinuousIntegration))
+        {
+            _frame.AddFramed(_state.IsCiEnabled
+                ? $"CI {ScreenFrame.Colorize("켜짐", SuccessColor)}  {_frame.Accent("C")} 입력으로 끄기"
+                : $"CI {ScreenFrame.Colorize("꺼짐", CostText.DimColor)}  {_frame.Accent("C")} 입력으로 켜기");
+        }
+
         _frame.AddBorder("규모");
         string header = FormatRow("#", "규모", "코드", "시간", _frame.IsCompact ? "개수" : "패키지");
         _frame.AddFramed(ScreenFrame.Colorize(header, CostText.DimColor));

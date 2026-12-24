@@ -11,6 +11,9 @@ public class BuildProgram : IProgram
     private const string IdleStatus = "build";
     private const string ScalePrompt = "규모 번호:";
 
+    // 규모 번호 대신 입력하면 CI를 켜고 끄는 글자
+    private const string CiCommand = "c";
+
     private readonly GameState _state;
     private readonly UnlockRules _rules;
     private readonly BuildScreen _screen;
@@ -28,6 +31,10 @@ public class BuildProgram : IProgram
 
     // 규모 목록에 표시 중인 보유 코드(소수점 버림)
     private double _shownCode;
+
+    // 규모 목록에 표시 중인 CI 상태(다른 pane에서 배우거나 바꾸면 다시 그림)
+    private bool _shownHasCi;
+    private bool _shownCiEnabled;
 
     // 이 화면에서 시작한 빌드(없으면 null)와 출력한 로그 줄 수, 상태 줄에 표시 중인 값
     private BuildJob _job;
@@ -100,8 +107,10 @@ public class BuildProgram : IProgram
                 }
             }
 
-            // 규모 목록은 pane 크기가 달라졌을 때만 다시 그림
-            if (!HasSameSize())
+            // 규모 목록은 pane 크기나 CI 상태가 달라졌을 때만 다시 그림
+            if (!HasSameSize()
+                || _state.HasSkill(SkillType.ContinuousIntegration) != _shownHasCi
+                || _state.IsCiEnabled != _shownCiEnabled)
             {
                 RenderScales();
             }
@@ -158,6 +167,8 @@ public class BuildProgram : IProgram
     private void RenderScales()
     {
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
+        _shownHasCi = _state.HasSkill(SkillType.ContinuousIntegration);
+        _shownCiEnabled = _state.IsCiEnabled;
         _screen.BuildScales(_lines, _session.Columns, _session.Rows, _scales, _notes);
         _session.SetScreen(_lines);
     }
@@ -172,20 +183,20 @@ public class BuildProgram : IProgram
         }
     }
 
-    // 입력한 번호의 규모를 바로 빌드한다
+    // 입력한 번호의 규모를 바로 빌드한다(CI를 배웠으면 C로 켜고 끔)
     private void SelectScale(string line)
     {
-        if (!int.TryParse(line.Trim(), out int number) || number < 1 || number > _scales.Count)
+        if (_state.HasSkill(SkillType.ContinuousIntegration)
+            && line.Trim().Equals(CiCommand, StringComparison.OrdinalIgnoreCase))
         {
-            _notes.Add($"1부터 {_scales.Count} 사이의 번호를 입력하세요.");
+            _state.ToggleCi();
             ShowScales();
             return;
         }
 
-        // 다른 pane에서 빌드하는 중이면 코드를 쓰지 않고 알림
-        if (_state.CurrentBuild != null)
+        if (!int.TryParse(line.Trim(), out int number) || number < 1 || number > _scales.Count)
         {
-            _notes.Add("이미 빌드 중입니다.");
+            _notes.Add($"1부터 {_scales.Count} 사이의 번호를 입력하세요.");
             ShowScales();
             return;
         }
@@ -196,6 +207,14 @@ public class BuildProgram : IProgram
     // 코드를 내고 빌드를 시작한다(코드가 모자라면 알리고 규모 목록으로 돌아감)
     private void StartBuild(GameScaleBalance scale)
     {
+        // 다른 pane에서 빌드하는 중이면 코드를 쓰지 않고 알림
+        if (_state.CurrentBuild != null)
+        {
+            _notes.Add("이미 빌드 중입니다.");
+            ShowScales();
+            return;
+        }
+
         if (!BuildJob.TryStart(_state, scale, out _job))
         {
             string required = TerminalFormat.Number(scale.RequiredCode);
@@ -205,9 +224,11 @@ public class BuildProgram : IProgram
             return;
         }
 
-        // 입력줄을 끄고 로그 화면으로 전환
+        // 입력줄을 끄고 로그 화면으로 전환(CI로 이어졌으면 앞 빌드의 결과를 로그 위에 남김)
         _writtenLogLines = 0;
         _logLines.Clear();
+        _logLines.AddRange(_notes);
+        _notes.Clear();
         _session.DisableLineInput();
         WriteLog($"make {BuildLogText.GetTarget(scale.Scale)}");
         ShowProgress();
@@ -242,16 +263,24 @@ public class BuildProgram : IProgram
         }
     }
 
-    // 끝난 빌드의 결과를 규모 목록 아래에 보인다
+    // 끝난 빌드의 결과를 보이고, CI가 켜져 있으면 같은 규모로 다시 시작한다
     private void FinishBuild()
     {
         // 완료 표시를 로그에 남김
         WriteLog(BuildLogText.GetResultLine(_job.Scale.Scale));
         _notes.Clear();
         BuildScreen.AddResult(_notes, _job.Result);
+        GameScaleBalance scale = _job.Scale;
         _job = null;
         _inputDelay = _state.Balance.BuildInputDelay;
-        ShowScales();
+        if (_state.HasSkill(SkillType.ContinuousIntegration) && _state.IsCiEnabled)
+        {
+            StartBuild(scale);
+        }
+        else
+        {
+            ShowScales();
+        }
     }
 
     // 진행률에 맞는 줄까지 컴파일 로그를 출력한다

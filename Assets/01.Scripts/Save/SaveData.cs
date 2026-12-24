@@ -27,6 +27,9 @@ public class SaveData
     public BugListSaveData Bugs { get; set; } = new();
     public BuildSaveData Build { get; set; }
 
+    // CI로 다음 빌드를 자동으로 시작할지 여부
+    public bool IsCiEnabled { get; set; } = true;
+
     // 관리자 암호, zip 비밀번호, design_note.txt를 꺼냈는지 여부
     public string AdminPassword { get; set; }
     public string ZipPassword { get; set; }

@@ -34,6 +34,7 @@ public class SaveDataTests
         _state.RecordBuild();
         _state.RecordBuild();
         _state.RecordRelease();
+        _state.ToggleCi();
 
         GameState restored = SaveAndRestore();
         foreach (ResourceBalance resource in _balance.Resources)
@@ -49,6 +50,31 @@ public class SaveDataTests
         Assert.That(restored.TotalCode, Is.EqualTo(_state.TotalCode));
         Assert.That(restored.BuildCount, Is.EqualTo(2));
         Assert.That(restored.ReleaseCount, Is.EqualTo(1));
+        Assert.That(restored.IsCiEnabled, Is.False);
+    }
+
+    [Test]
+    public void Restore_StopsTemporaryBonuses()
+    {
+        // 몰입 폭발, 리팩터링, 방송이 모두 도는 상태에서 저장
+        _state.RaiseSkill(SkillType.FlowBurst);
+        _state.RaiseSkill(SkillType.Refactoring);
+        _state.RaiseSkill(SkillType.LiveStream);
+        for (int i = 0; i < 200; i++)
+        {
+            _state.WriteCode();
+        }
+
+        _state.StartRefactoring();
+        _state.LiveStream.Start(100d);
+        Assert.That(_state.IsFlowBursting && _state.LiveStream.IsLive, Is.True);
+
+        // 이미 진행하던 상태에 불러와도 꺼진 채로 시작함
+        _state.Restore(SaveJson.Deserialize(SaveJson.Serialize(_state.Capture())));
+        Assert.That(_state.IsFlowBursting, Is.False);
+        Assert.That(_state.LiveStream.IsLive, Is.False);
+        Assert.That(_state.RefactoringMultiplier, Is.EqualTo(1d));
+        Assert.That(_state.IsCiEnabled, Is.True);
     }
 
     [Test]

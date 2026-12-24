@@ -80,6 +80,9 @@ public class GameState
     // 진행 중인 빌드(없으면 null, 한 번에 하나만 할 수 있음)
     public BuildJob CurrentBuild { get; private set; }
 
+    // CI를 배웠을 때 다음 빌드를 자동으로 시작할지 여부(build에서 켜고 끔)
+    public bool IsCiEnabled { get; private set; } = true;
+
     // 세이브마다 다른 관리자 암호와 단서
     public AdminSecret Secret { get; }
 
@@ -298,6 +301,13 @@ public class GameState
         return true;
     }
 
+    // CI를 켜거나 끈다
+    public void ToggleCi()
+    {
+        IsCiEnabled = !IsCiEnabled;
+        MarkCheckpoint();
+    }
+
     // 빌드를 하나 끝냈다고 기록한다
     public void RecordBuild()
     {
@@ -396,6 +406,7 @@ public class GameState
             TotalKeystrokes = TotalKeystrokes,
             Bugs = Bugs.Capture(),
             Build = CurrentBuild?.Capture(),
+            IsCiEnabled = IsCiEnabled,
             AdminPassword = Secret.Password,
             ZipPassword = Secret.ZipPassword,
             HasExtractedNote = Secret.HasExtractedNote,
@@ -419,6 +430,7 @@ public class GameState
         BuildCount = data.BuildCount;
         ReleaseCount = data.ReleaseCount;
         TotalKeystrokes = data.TotalKeystrokes;
+        IsCiEnabled = data.IsCiEnabled;
         Flow = 0d;
         _idleSeconds = 0d;
         _autoCompletionKeys = 0;
