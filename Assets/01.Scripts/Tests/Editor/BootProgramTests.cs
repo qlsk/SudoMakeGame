@@ -9,7 +9,8 @@ public class BootProgramTests
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
     private const string Id = "dev_01";
     private const string Password = "hunter22";
-    private const string Tutorial = "<color=#6E7681>'help'를 입력해 사용할 수 있는 명령어를 확인하세요.</color>\n"
+    private const string HelpGuide = "<color=#6E7681>'help'를 입력해 사용할 수 있는 명령어를 확인하세요.</color>";
+    private const string Tutorial = HelpGuide + "\n"
         + "<color=#6E7681>'cat docs/README.txt'와 'cat docs/GUIDE.txt'로 두 문서를 모두 읽어 보세요.</color>";
 
     private string _path;
@@ -71,7 +72,7 @@ public class BootProgramTests
         Boot();
         Submit("3");
         Assert.That(_readyData.BuildCount, Is.EqualTo(3));
-        Assert.That(_readyNotice, Is.Empty);
+        Assert.That(_readyNotice, Is.EqualTo(HelpGuide));
     }
 
     [Test]
@@ -101,12 +102,12 @@ public class BootProgramTests
         Assert.That(_readyData, Is.Null);
         Assert.That(_readyNotice, Is.EqualTo(Tutorial));
 
-        // 진행을 저장한 계정으로 이어서 하면 안내하지 않음
+        // 진행을 저장한 계정으로 이어서 하면 help만 안내함
         _readyStore.SaveAsync(new SaveData()).Wait();
         Boot();
         Submit("1");
         Assert.That(_readyData, Is.Not.Null);
-        Assert.That(_readyNotice, Is.Empty);
+        Assert.That(_readyNotice, Is.EqualTo(HelpGuide));
     }
 
     [Test]
@@ -223,7 +224,7 @@ public class BootProgramTests
         Boot();
         Submit("1");
         Assert.That(_readyData, Is.Null);
-        Assert.That(_readyNotice, Does.Contain("올리지 못한 진행은 사라졌습니다"));
+        Assert.That(_readyNotice, Does.Contain("올리지 못한 진행은 사라졌습니다").And.EndWith($"\n{Tutorial}"));
     }
 
     // 게임을 새로 켠 것처럼 부팅 화면을 다시 띄운다

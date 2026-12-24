@@ -12,13 +12,17 @@ public class BootProgram : IProgram
     private const string MenuGuide = "번호를 입력하세요.";
     private const string Status = "boot";
 
-    // 저장된 진행 없이 처음 시작할 때 셸에 보일 안내
+    // 셸에 들어갈 때마다 보일 안내와, 저장된 진행 없이 처음 시작할 때만 덧붙일 안내
     private const string HelpText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
     private const string DocsText = "'cat docs/README.txt'와 'cat docs/GUIDE.txt'로 두 문서를 모두 읽어 보세요.";
 
     // 이어서 할 수 없는 예전 저장이 있을 때 셸에 보일 안내
     private const string OutdatedText =
         "게임이 크게 바뀌어 예전 저장은 이어서 할 수 없습니다. 이 PC에 따로 보관하고 새 게임으로 시작합니다.";
+
+    // 다른 PC의 진행을 불러와 이 PC의 진행이 사라졌을 때 셸에 보일 안내
+    private const string DiscardedText =
+        "다른 PC에서 새로 진행한 기록을 불러왔습니다. 이 PC에서 올리지 못한 진행은 사라졌습니다.";
 
     // 메뉴 번호
     private const string FirstMenu = "1";
@@ -54,9 +58,11 @@ public class BootProgram : IProgram
     private Task _task;
     private Action _onTaskCompleted;
 
-    // 회색으로 칠한 첫 명령어와 문서 안내(한 줄씩)
-    private static string Tutorial =>
-        $"{ScreenFrame.Colorize(HelpText, CostText.DimColor)}\n{ScreenFrame.Colorize(DocsText, CostText.DimColor)}";
+    // 회색으로 칠한 help 안내
+    private static string HelpGuide => ScreenFrame.Colorize(HelpText, CostText.DimColor);
+
+    // 회색으로 칠한 help와 문서 안내(한 줄씩)
+    private static string Tutorial => $"{HelpGuide}\n{ScreenFrame.Colorize(DocsText, CostText.DimColor)}";
 
     // 로그인을 유지하고 있는 계정이 있는지 여부(메뉴가 달라짐)
     private bool HasLogin => _account.Id != null;
@@ -236,22 +242,24 @@ public class BootProgram : IProgram
         return await store.LoadAsync();
     }
 
-    // 게임을 시작하면서 알려야 하는 일이 있으면 돌려준다
+    // 셸 첫머리에 보일 안내를 만든다(help 안내는 항상 들어감)
     private string GetNotice(ISaveStore store, SaveData data)
     {
+        // 저장된 진행이 없으면 처음 시작하는 것이므로 문서도 함께 알려 줌
+        string guide = data == null ? Tutorial : HelpGuide;
+
+        // 진행에 관해 알려야 하는 일이 있으면 윗줄에 붙임
         if (store.HasOutdatedSave)
         {
-            // 새 게임이므로 첫 명령어도 아래 줄에 함께 알려 줌
-            return $"{OutdatedText}\n{Tutorial}";
+            return $"{OutdatedText}\n{guide}";
         }
 
         if (store == _cloudStore && _cloudStore.HasDiscardedPending)
         {
-            return "다른 PC에서 새로 진행한 기록을 불러왔습니다. 이 PC에서 올리지 못한 진행은 사라졌습니다.";
+            return $"{DiscardedText}\n{guide}";
         }
 
-        // 저장된 진행이 없으면 처음 시작하는 것이므로 첫 명령어를 회색으로 알려 줌
-        return data == null ? Tutorial : string.Empty;
+        return guide;
     }
 
     // 입력을 막고 요청이 끝나기를 기다린다
