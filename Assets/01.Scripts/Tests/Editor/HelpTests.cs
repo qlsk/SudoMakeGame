@@ -62,7 +62,7 @@ public class HelpTests
         Assert.That(GetHelp(), Does.Not.Contain("[화면 분할]"));
 
         _state.RaiseSkill(skill);
-        Assert.That(GetHelp(), Does.Contain("[화면 분할]\nCtrl + T          화면 추가\n"));
+        Assert.That(GetHelp(), Does.Contain("[화면 분할]\nCtrl + Q          화면 추가\n"));
     }
 
     // 새 셸에서 help를 실행한 출력을 태그 없이 돌려준다

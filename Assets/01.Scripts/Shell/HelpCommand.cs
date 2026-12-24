@@ -31,10 +31,10 @@ public class HelpCommand : ICommand
     {
         "",
         "[화면 분할]",
-        "Ctrl + T          화면 추가",
-        "Ctrl + W          현재 화면 닫기",
-        "Ctrl + Tab        다음 화면으로 이동",
-        "Ctrl + Shift + Tab  이전 화면으로 이동",
+        "Ctrl + Q          화면 추가",
+        "Ctrl + D          현재 화면 닫기",
+        "Ctrl + →          다음 화면으로 이동",
+        "Ctrl + ←          이전 화면으로 이동",
     };
 
     // 파일 색 안내(unzip은 배우기 전에 알려 주지 않도록 압축파일에는 방법을 적지 않음)

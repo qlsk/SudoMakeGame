@@ -18,10 +18,10 @@ public class InputHandler : MonoBehaviour
     public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
     public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
     public event Action InterruptRequested; // Ctrl + X - 실행 중인 프로그램 중단
-    public event Action AddPaneRequested; // Ctrl + T - 화면 추가
-    public event Action ClosePaneRequested; // Ctrl + W - 화면 제거
-    public event Action SwitchPaneRequested; // Ctrl + Tab - 다음 화면으로 포커스 전환
-    public event Action SwitchPanePreviousRequested; // Ctrl + Shift + Tab - 이전 화면으로 포커스 전환
+    public event Action AddPaneRequested; // Ctrl + Q - 화면 추가
+    public event Action ClosePaneRequested; // Ctrl + D - 화면 제거
+    public event Action SwitchPaneRequested; // Ctrl + → - 다음 화면으로 포커스 전환
+    public event Action SwitchPanePreviousRequested; // Ctrl + ← - 이전 화면으로 포커스 전환
     public event Action PageUpRequested; // PgUp - 출력을 한 화면 위로 스크롤
     public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
     public event Action<Vector2> PointerPressed; // 마우스 왼쪽 클릭 - 클릭한 화면 위치
@@ -116,27 +116,24 @@ public class InputHandler : MonoBehaviour
             InterruptRequested?.Invoke();
         }
 
-        if (keyboard.tKey.wasPressedThisFrame)
+        if (keyboard.qKey.wasPressedThisFrame)
         {
             AddPaneRequested?.Invoke();
         }
 
-        if (keyboard.wKey.wasPressedThisFrame)
+        if (keyboard.dKey.wasPressedThisFrame)
         {
             ClosePaneRequested?.Invoke();
         }
 
-        // Shift를 함께 누르면 반대 방향
-        if (keyboard.tabKey.wasPressedThisFrame)
+        if (keyboard.rightArrowKey.wasPressedThisFrame)
         {
-            if (keyboard.shiftKey.isPressed)
-            {
-                SwitchPanePreviousRequested?.Invoke();
-            }
-            else
-            {
-                SwitchPaneRequested?.Invoke();
-            }
+            SwitchPaneRequested?.Invoke();
+        }
+
+        if (keyboard.leftArrowKey.wasPressedThisFrame)
+        {
+            SwitchPanePreviousRequested?.Invoke();
         }
     }
 
