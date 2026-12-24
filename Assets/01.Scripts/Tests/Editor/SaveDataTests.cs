@@ -241,19 +241,16 @@ public class SaveDataTests
     }
 
     [Test]
-    public void SavedAt_SurvivesJsonAndOldSaveHasNone()
+    public void OldSaveWithSavedAt_LoadsWithoutProgress()
     {
-        // 저장한 시각은 UTC 그대로 돌아와야 꺼 둔 시간을 잴 수 있음
-        System.DateTime savedAt = new(2026, 12, 24, 9, 30, 15, System.DateTimeKind.Utc);
-        SaveData data = _state.Capture();
-        data.SavedAt = savedAt;
+        // 저장 시각을 남기던 예전 저장도 읽히고, 꺼 둔 시간만큼 재화가 늘지 않음
+        _state.Restore(SaveJson.Deserialize(
+            "{\"version\":1,\"savedAt\":\"2026-01-01T00:00:00Z\","
+            + "\"amounts\":{\"Code\":12.0},\"upgradeLevels\":{\"Planning\":1}}"));
 
-        SaveData loaded = SaveJson.Deserialize(SaveJson.Serialize(data));
-        Assert.That(loaded.SavedAt, Is.Not.Null);
-        Assert.That(loaded.SavedAt.Value.ToUniversalTime(), Is.EqualTo(savedAt));
-
-        // 시각이 없던 예전 저장은 null(오프라인 진행을 적용하지 않음)
-        Assert.That(SaveJson.Deserialize("{\"version\":1}").SavedAt, Is.Null);
+        Assert.That(_state.GetUpgradeLevel(UpgradeType.Planning), Is.EqualTo(1));
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(12d));
+        Assert.That(_state.GetAmount(ResourceType.PlanningPower), Is.EqualTo(0d));
     }
 
     [Test]

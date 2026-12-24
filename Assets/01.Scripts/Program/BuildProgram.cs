@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 규모와 재료를 번호로 골라 게임을 빌드하는 프로그램
-// TODO: 저장을 만들면 게임을 꺼 둔 동안에도 빌드 진행
 public class BuildProgram : IProgram
 {
     // 화면에 남기는 최대 로그 줄 수
