@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 게임
 
-터미널 화면 하나에서 게임을 개발하는 PC용 2D 증분(incremental) 게임이다. `code`에서 키를 눌러 코드를 쓰고, `build`로 빌드하고, `release`로 배포해 번 재화로 학습(`learn`)과 업그레이드(`upgrade`)를 산다. 최종 목표는 관리자 암호를 찾아 `sudo make game`을 실행하는 것이다.
+터미널 화면 하나에서 게임을 개발하는 PC용 2D 증분(incremental) 게임이다. `code`에서 키를 눌러 코드를 쓰고, `build`로 빌드하고, `release`로 배포한다. 모은 코드·패키지·돈으로 스킬트리(`upgrade`)의 스킬을 산다. 최종 목표는 관리자 암호를 찾아 `sudo make game`을 실행하는 것이다.
 
 - 기획 문서: `Docs/GDD.md`. 기능, 수치, 해금 조건은 이 문서를 기준으로 한다.
 - Unity `6000.3.22f1`, URP 2D Renderer(`Assets/15.Settings/UniversalRP.asset`, `Renderer2D.asset`).
@@ -13,7 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## 범위
 
-- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`option`, `code`, `stats`, `build`, `release`, `learn`, `upgrade`, `debug`, `ai`, `format`), 재화와 능력치, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
+- 만드는 것: `Docs/GDD.md`에 적힌 프로그램(`option`, `code`, `stats`, `build`, `release`, `upgrade`, `debug`), 재화와 스킬트리, 해금 흐름, 관리자 암호 퍼즐과 엔딩.
 - 만들지 않는 것: GDD의 "보류한 아이디어"(배포 후 버그 리포트).
 - 버전(찍먹용·푹먹용)을 나누지 않는다. 밸런스 데이터(ScriptableObject)는 하나만 둔다.
 - 요청에 없는 기능은 추가하지 않는다.
@@ -25,15 +25,13 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 기획의 말 | 게임 속 이름 |
 | --- | --- |
 | 코드 작성 | `code` |
-| 재화·능력치 확인 | `stats` |
+| 재화·성장 상태 확인 | `stats` |
 | 빌드 | `build` |
 | 배포 | `release` |
-| 학습(1회성) | `learn` |
-| 업그레이드(다회성) | `upgrade` |
+| 스킬트리 | `upgrade` |
 | 디버거 | `debug` |
-| AI 자동화 | `ai` |
-| 포맷 | `format` |
 | 설정 | `option` |
+
 ## 파일 자리
 
 - `Assets` 아래 폴더는 번호 접두사로 정리되어 있다(`00.Scenes`, `01.Scripts`, `02.Prefabs`, `03.Sprites`, … `15.Settings`, `16.Editors`, `19.ThirdParty`). 새 에셋은 용도에 맞는 기존 번호 폴더에 둔다. 스크립트는 `Assets/01.Scripts`, 밸런스 데이터는 `Assets/11.Data`에 둔다.
@@ -46,7 +44,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 ## UI
 
 - 터미널 화면은 `Assets/02.Prefabs/TerminalCanvas.prefab`이다. 자식 구성: `Window` 아래 `TitleBar`(`Icon`, `Title`, `WindowButtons`의 `Minimize`/`Maximize`/`Close`), `Body`(`Output`, `InputLine`의 `Prompt`/`Input`).
-- 탭 바는 두지 않는다. 동시 작업은 tmux식 화면 분할(pane)로 하며, `Body` 안에 pane을 최대 6개까지 띄운다. 규칙은 `Docs/GDD.md` 2장에 있다.
+- 탭 바는 두지 않는다. 동시 작업은 tmux식 화면 분할(pane)로 하며, `Body` 안에 pane을 최대 4개까지 띄운다. 빌드는 pane 수와 상관없이 한 번에 하나만 한다. 화면 분할 규칙은 `Docs/GDD.md` 2장, 빌드 규칙은 3.3장에 있다.
 - 이 프리팹과 자식 이름을 그대로 사용한다. 코드로 UI를 새로 만들지 않는다.
 - uGUI와 TextMeshPro를 사용한다. 폰트는 `Assets/12.Fonts`의 `CascadiaMono SDF`이고, 한글은 대체 폰트로 등록된 `D2Coding SDF`가 맡는다. 기본 TMP 글꼴은 쓰지 않는다.
 - 트윈 연출은 DOTween을 쓴다.
