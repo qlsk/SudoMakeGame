@@ -26,8 +26,6 @@ public class SkillShopTests
     [TestCase(SkillType.BuildScript, 3, ResourceType.Package, 256d)]
     [TestCase(SkillType.Cpu, 1, ResourceType.Money, 91000d)]
     [TestCase(SkillType.AutoDebugging, 1, ResourceType.Code, 900000d)]
-    [TestCase(SkillType.IssueTracker, 0, ResourceType.Code, 50000d)]
-    [TestCase(SkillType.Multitasking, 1, ResourceType.Code, 675000d)]
     [TestCase(SkillType.Tmux, 2, ResourceType.Code, 120000d)]
     [TestCase(SkillType.RegularExpression, 0, ResourceType.Code, 150000000d)]
     public void GetCost_MatchesGdd(SkillType type, int level, ResourceType resource, double expected)
@@ -36,6 +34,44 @@ public class SkillShopTests
         ResourceAmount cost = _shop.GetCosts(_state.GetSkill(type)).Single();
         Assert.That(cost.Type, Is.EqualTo(resource));
         Assert.That(cost.Amount, Is.EqualTo(expected));
+    }
+
+    // 코드, 패키지, 돈을 함께 내는 스킬
+    [TestCase(SkillType.IssueTracker, 0, 150000d, 1000d, 100000d)]
+    [TestCase(SkillType.Multitasking, 0, 300000d, 1500d, 200000d)]
+    [TestCase(SkillType.Multitasking, 1, 1350000d, 6750d, 900000d)]
+    [TestCase(SkillType.Multitasking, 4, 123018750d, 615094d, 82012500d)]
+    public void GetCosts_MatchesGdd(SkillType type, int level, double code, double packages, double money)
+    {
+        _state.RaiseSkill(type, level);
+        Assert.That(_shop.GetCosts(_state.GetSkill(type)), Is.EqualTo(new[]
+        {
+            new ResourceAmount(ResourceType.Code, code),
+            new ResourceAmount(ResourceType.Package, packages),
+            new ResourceAmount(ResourceType.Money, money),
+        }));
+    }
+
+    // 하나라도 모자라면 다른 재화도 쓰지 않아야 함
+    [TestCase(149999d, 1000d, 100000d)]
+    [TestCase(150000d, 999d, 100000d)]
+    [TestCase(150000d, 1000d, 99999d)]
+    public void TryBuy_NeedsEveryResource(double code, double packages, double money)
+    {
+        SkillBalance skill = _state.GetSkill(SkillType.IssueTracker);
+        _state.RaiseSkill(SkillType.QualityAssurance);
+        _state.Add(ResourceType.Code, code);
+        _state.Add(ResourceType.Package, packages);
+        _state.Add(ResourceType.Money, money);
+        Assert.That(_shop.TryBuy(skill), Is.False);
+        AssertAmounts(code, packages, money);
+
+        // 모자란 만큼 채우면 세 재화를 모두 냄
+        _state.Add(ResourceType.Code, 150000d - code);
+        _state.Add(ResourceType.Package, 1000d - packages);
+        _state.Add(ResourceType.Money, 100000d - money);
+        Assert.That(_shop.TryBuy(skill), Is.True);
+        AssertAmounts(0d, 0d, 0d);
     }
 
     [Test]
@@ -107,6 +143,13 @@ public class SkillShopTests
         Assert.That(IsUnlocked(SkillType.DeepWork), Is.False);
         _state.RaiseSkill(SkillType.BasicProgramming, 2);
         Assert.That(IsUnlocked(SkillType.DeepWork), Is.True);
+    }
+
+    private void AssertAmounts(double code, double packages, double money)
+    {
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(code));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(packages));
+        Assert.That(_state.GetAmount(ResourceType.Money), Is.EqualTo(money));
     }
 
     private bool IsUnlocked(SkillType type)

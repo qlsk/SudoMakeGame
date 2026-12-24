@@ -264,8 +264,12 @@ MonoBehaviour:
     _requiredFans: 0
     _cost:
       _type: 0
-      _amount: 50000
-    _extraCosts: []
+      _amount: 150000
+    _extraCosts:
+    - _type: 1
+      _amount: 1000
+    - _type: 2
+      _amount: 100000
     _costGrowth: 1
     _maxLevel: 1
     _effectPerLevel: 0
@@ -277,8 +281,12 @@ MonoBehaviour:
     _requiredFans: 0
     _cost:
       _type: 0
-      _amount: 150000
-    _extraCosts: []
+      _amount: 300000
+    _extraCosts:
+    - _type: 1
+      _amount: 1500
+    - _type: 2
+      _amount: 200000
     _costGrowth: 4.5
     _maxLevel: 5
     _effectPerLevel: 0.1
