@@ -3080,7 +3080,6 @@ MonoBehaviour:
   - {fileID: 7977291467381502193}
   - {fileID: 1798749936741061729}
   - {fileID: 6455007541467488717}
-  _popupOffset: 12
 --- !u!1 &9203312617242821263
 GameObject:
   m_ObjectHideFlags: 0

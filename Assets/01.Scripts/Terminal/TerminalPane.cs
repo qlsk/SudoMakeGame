@@ -43,13 +43,8 @@ public class TerminalPane : MonoBehaviour
     [SerializeField] private Color _focusedBorderColor = new(0.247f, 0.725f, 0.314f, 1f);
     [SerializeField] private Color _unfocusedBorderColor = new(0.188f, 0.212f, 0.239f, 1f);
 
-    // 얻은 양이 떠오르며 지나가는 줄 수(커서가 있는 줄 포함)와 상자 테두리의 첫 글자
-    private const int PopupLines = 4;
-    private const char BorderCharacter = '+';
-
-    // 커서 옆에 얻은 양을 띄우는 글자(오래된 것부터 돌려 씀)와 글자에서 띄우는 거리
+    // 커서 자리에서 얻은 양을 띄우는 글자(오래된 것부터 돌려 씀)
     [SerializeField] private GainPopup[] _popups;
-    [SerializeField] private float _popupOffset = 12f;
     private int _nextPopup;
 
     // 출력 문자열을 조립할 때 재사용하는 버퍼
@@ -452,7 +447,7 @@ public class TerminalPane : MonoBehaviour
         }
     }
 
-    // 마지막으로 그린 글자(커서)가 있는 줄의 오른쪽에 얻은 양을 띄운다
+    // 마지막으로 그린 글자(커서)의 자리에서 얻은 양을 띄운다
     private void ShowPopup(string text, bool isCritical)
     {
         // 화면에 보이는 마지막 글자를 찾음
@@ -468,20 +463,9 @@ public class TerminalPane : MonoBehaviour
             return;
         }
 
-        // 떠오르면서 윗줄을 가리지 않게 지나갈 줄들보다 오른쪽에 둠(상자 테두리는 제외)
+        // 커서의 왼쪽 끝, 줄의 가운데 높이를 팝업 부모의 좌표로 바꿈
         TMP_CharacterInfo cursor = info.characterInfo[index];
-        float right = cursor.xAdvance;
-        for (int i = cursor.lineNumber - 1; i > cursor.lineNumber - PopupLines && i >= 0; i--)
-        {
-            TMP_LineInfo line = info.lineInfo[i];
-            if (info.characterInfo[line.firstCharacterIndex].character != BorderCharacter)
-            {
-                right = Mathf.Max(right, line.lineExtents.max.x);
-            }
-        }
-
-        // 커서가 있는 줄의 가운데 높이를 팝업 부모의 좌표로 바꿈
-        Vector3 local = new(right + _popupOffset, (cursor.ascender + cursor.descender) * 0.5f);
+        Vector3 local = new(cursor.origin, (cursor.ascender + cursor.descender) * 0.5f);
         GainPopup popup = _popups[_nextPopup];
         _nextPopup = (_nextPopup + 1) % _popups.Length;
         Vector3 position = popup.transform.parent.InverseTransformPoint(_outputText.transform.TransformPoint(local));

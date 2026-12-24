@@ -100,23 +100,19 @@ public class TerminalPaneTests
     }
 
     [Test]
-    public void Popup_AvoidsLinesAboveAndStaysInsidePane()
+    public void Popup_StartsAtCursorAndStaysInsidePane()
     {
         _pane.RectTransform.sizeDelta = new Vector2(800f, 400f);
         _pane.Bind(_session);
         _session.StartProgram(new CodeProgram(new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath))));
-        _session.SetScreen(new[] { "+------------+", "first", "abc_" });
+        _session.SetScreen(new[] { "first", "abc_" });
         _session.ShowPopup("+1", false);
         GainPopup popup = _pane.GetComponentInChildren<GainPopup>();
         TMP_Text output = (TMP_Text)new SerializedObject(_pane).FindProperty("_outputText").objectReferenceValue;
-        TMP_CharacterInfo cursor = output.textInfo.characterInfo[24];
-        TMP_CharacterInfo lineEnd = output.textInfo.characterInfo[19];
+        TMP_CharacterInfo cursor = output.textInfo.characterInfo[9];
         Vector3 position = output.transform.InverseTransformPoint(popup.transform.position);
         Assert.That(cursor.character, Is.EqualTo('_'));
-
-        // 윗줄 first보다는 오른쪽, 상자 테두리보다는 왼쪽
-        Assert.That(lineEnd.character, Is.EqualTo('t'));
-        Assert.That(position.x, Is.InRange(lineEnd.bottomRight.x, output.textInfo.characterInfo[13].bottomLeft.x));
+        Assert.That(position.x, Is.EqualTo(cursor.origin).Within(0.1f));
         Assert.That(position.y, Is.InRange(cursor.descender, cursor.ascender));
 
         // 오른쪽 끝에서는 pane 안으로 당김
