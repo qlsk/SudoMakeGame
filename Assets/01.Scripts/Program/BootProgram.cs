@@ -13,7 +13,8 @@ public class BootProgram : IProgram
     private const string Status = "boot";
 
     // 저장된 진행 없이 처음 시작할 때 셸에 보일 안내
-    private const string TutorialText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
+    private const string HelpText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
+    private const string DocsText = "'cat docs/README.txt'와 'cat docs/GUIDE.txt'로 두 문서를 모두 읽어 보세요.";
 
     // 이어서 할 수 없는 예전 저장이 있을 때 셸에 보일 안내
     private const string OutdatedText =
@@ -53,8 +54,9 @@ public class BootProgram : IProgram
     private Task _task;
     private Action _onTaskCompleted;
 
-    // 회색으로 칠한 첫 명령어 안내
-    private static string Tutorial => ScreenFrame.Colorize(TutorialText, CostText.DimColor);
+    // 회색으로 칠한 첫 명령어와 문서 안내(한 줄씩)
+    private static string Tutorial =>
+        $"{ScreenFrame.Colorize(HelpText, CostText.DimColor)}\n{ScreenFrame.Colorize(DocsText, CostText.DimColor)}";
 
     // 로그인을 유지하고 있는 계정이 있는지 여부(메뉴가 달라짐)
     private bool HasLogin => _account.Id != null;
