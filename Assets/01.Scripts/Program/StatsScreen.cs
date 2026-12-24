@@ -135,6 +135,11 @@ public class StatsScreen
             AddValue("자동 타수", Format("{0:0.0}타/초", _state.AutoKeysPerSecond), string.Empty);
         }
 
+        if (_state.HasSkill(SkillType.AutoDebugging))
+        {
+            AddValue("자동 수정", Format("{0:0.0}타/초", _state.AutoFixKeysPerSecond), string.Empty);
+        }
+
         AddFlow();
     }
 

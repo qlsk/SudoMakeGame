@@ -29,7 +29,7 @@ public class StatsProgramTests
         Assert.That(screen, Does.Contain("총 타이핑 1").And.Contain("키당 코드").And.Contain("몰입"));
 
         // 아직 얻을 수 없는 항목은 이름도 보이지 않음
-        foreach (string name in new[] { "패키지", "돈", "팬", "버그", "크리티컬", "자동 타수", "장비", "/초" })
+        foreach (string name in new[] { "패키지", "돈", "팬", "버그", "크리티컬", "자동 타수", "자동 수정", "장비", "/초" })
         {
             Assert.That(screen, Does.Not.Contain(name));
         }
@@ -50,6 +50,7 @@ public class StatsProgramTests
         _state.RaiseSkill(SkillType.OpenSourceLibrary);
         _state.RaiseSkill(SkillType.QualityAssurance);
         _state.RaiseSkill(SkillType.ArtificialIntelligence, 2);
+        _state.RaiseSkill(SkillType.AutoDebugging, 3);
         _state.RaiseSkill(SkillType.Cpu, 2);
         _state.RaiseSkill(SkillType.Tmux);
         _state.Bugs.Create();
@@ -61,6 +62,7 @@ public class StatsProgramTests
         string screen = OpenStats();
         Assert.That(screen, Does.Contain("판매액 ×9.42").And.Contain("버그 1개"));
         Assert.That(screen, Does.Contain("10%").And.Contain("데미지 ×3.00"));
+        Assert.That(screen, Does.Contain("자동 수정").And.Contain("0.6타/초"));
         Assert.That(screen, Does.Contain("2.0타/초").And.Contain("<color=#3FB950>+2/초"));
         Assert.That(screen, Does.Contain("[############----]").And.Contain("78 / 100").And.Contain("코드 ×1.39"));
         Assert.That(screen, Does.Contain("CPU Lv.2  빌드 시간 -36%").And.Contain("tmux Lv.1  pane 2개"));
