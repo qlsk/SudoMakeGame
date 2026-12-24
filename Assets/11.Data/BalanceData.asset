@@ -442,7 +442,7 @@ MonoBehaviour:
   - _scale: 1
     _requiredCode: 300
     _buildSeconds: 20
-    _basePackages: 10
+    _basePackages: 15
     _requiredFans: 15
   - _scale: 2
     _requiredCode: 10000

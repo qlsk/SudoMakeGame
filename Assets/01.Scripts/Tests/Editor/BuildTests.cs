@@ -36,10 +36,10 @@ public class BuildTests
     {
         Assert.That(GetResult(GameScale.Mini).Packages, Is.EqualTo(1));
 
-        // GDD 3.3 예시: 기본 10 × 획득량 2.20 × 획득률 1.20 = 26.4
+        // 기본 15 × 획득량 2.20 × 획득률 1.20 = 39.6
         _state.RaiseSkill(SkillType.BuildScript, 3);
         _state.RaiseSkill(SkillType.MultiPlatform);
-        Assert.That(GetResult(GameScale.Indie).Packages, Is.EqualTo(26));
+        Assert.That(GetResult(GameScale.Indie).Packages, Is.EqualTo(40));
 
         // 모두 최대: 600 × 5 × 2 × 7 = 42,000
         _state.RaiseSkill(SkillType.BuildScript, 10);
@@ -103,9 +103,9 @@ public class BuildTests
         _state.Tick(10d);
         _session.Tick(0.1f);
         Assert.That(_state.CurrentBuild, Is.Null);
-        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(10d));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(15d));
         Assert.That(_state.BuildCount, Is.EqualTo(1));
-        Assert.That(GetScreen(), Does.Contain("인디 빌드 완료\n패키지 10개 (기본 10)"));
+        Assert.That(GetScreen(), Does.Contain("인디 빌드 완료\n패키지 15개 (기본 15)"));
         Assert.That(_fileSystem.GetBuildLog(), Does.StartWith("make indie").And.EndsWith("Build succeeded: indie"));
     }
 
@@ -130,7 +130,7 @@ public class BuildTests
         // 가만히 있어도 진행되고, 키로 끝내면 바로 결과가 보임
         _state.Tick(9.75d);
         _session.HandleKey(Key.A);
-        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(10d));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(15d));
         Assert.That(GetScreen(), Does.Contain("인디 빌드 완료"));
     }
 
@@ -152,7 +152,7 @@ public class BuildTests
         // 크리티컬만으로도 빌드가 끝나고, 빌드가 없으면 아무 일도 없음
         CountCriticals(400);
         Assert.That(job.IsCompleted, Is.True);
-        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(10d));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(15d));
         Assert.That(_state.BuildCount, Is.EqualTo(1));
     }
 
@@ -173,7 +173,7 @@ public class BuildTests
             Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(400d - cost * (i + 1)));
 
             // 앞 빌드의 결과가 다음 빌드의 로그 위에 남음
-            Assert.That(GetScreen(), Does.Contain("인디 빌드 완료").And.Contain("패키지 10개"));
+            Assert.That(GetScreen(), Does.Contain("인디 빌드 완료").And.Contain("패키지 15개"));
         }
 
         // 코드가 모자라면 시작하지 않고 규모 목록으로 돌아감
@@ -243,10 +243,10 @@ public class BuildTests
     [Test]
     public void Critical_PausesThenRollsPackages()
     {
-        // 인디 10개 × 크리티컬 2.00
+        // 인디 15개 × 크리티컬 2.00
         _session.Rows = 40;
         FinishCriticalBuild();
-        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(20d));
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(30d));
         Assert.That(GetScreen(), Does.Contain("100%").And.Not.Contain("CRITICAL!"));
 
         // 멈춘 동안 코드가 바뀌거나 키를 쳐도 화면이 넘어가지 않음
@@ -262,14 +262,14 @@ public class BuildTests
         Assert.That(shakes, Is.EqualTo(1));
         Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 0개").And.Contain("|_| |___"));
         _session.Tick(0.25f);
-        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 10개"));
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 15개"));
         _session.Tick(0.25f);
-        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개 (기본 10 × 크리티컬 2.00)"));
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 30개 (기본 15 × 크리티컬 2.00)"));
 
         // 좁아지면 큰 글자를 빼고, 1초가 지나면 다시 번호를 받음
         _session.Columns = 34;
         _session.Tick(0.3f);
-        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개").And.Not.Contain("|_| |___"));
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 30개").And.Not.Contain("|_| |___"));
         Assert.That(_session.IsLineInputEnabled, Is.True);
         _session.Submit("9");
         Assert.That(GetScreen(), Does.Contain("사이의 번호를 입력하세요.").And.Not.Contain("CRITICAL!"));
@@ -284,7 +284,7 @@ public class BuildTests
         Assert.That(_state.CurrentBuild, Is.Null);
         _session.Tick(0.3f);
         Assert.That(_state.CurrentBuild, Is.Not.Null);
-        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 20개"));
+        Assert.That(GetScreen(), Does.Contain("CRITICAL! 패키지 30개"));
 
         // 멈춘 동안 나가면 다음 빌드를 시작하지 않음
         FinishCriticalBuild();
@@ -300,9 +300,9 @@ public class BuildTests
         _state.RaiseSkill(SkillType.MultiPlatform);
         BuildResult normal = new(_state, GetScale(GameScale.Indie));
         BuildResult critical = new(_state, GetScale(GameScale.Indie), true);
-        Assert.That(FormatResult(normal), Does.EndWith("패키지 36개 (기본 10 × 획득량 3.00 × 획득률 1.20)"));
+        Assert.That(FormatResult(normal), Does.EndWith("패키지 54개 (기본 15 × 획득량 3.00 × 획득률 1.20)"));
         Assert.That(FormatResult(critical), Does.EndWith(
-            "CRITICAL! 패키지 72개 (기본 10 × 획득량 3.00 × 획득률 1.20 × 크리티컬 2.00)"));
+            "CRITICAL! 패키지 108개 (기본 15 × 획득량 3.00 × 획득률 1.20 × 크리티컬 2.00)"));
     }
 
     [Test]
