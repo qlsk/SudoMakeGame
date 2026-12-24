@@ -46,7 +46,6 @@ public class HelpCommand : ICommand
         Paint("흰색      일반 파일 (README.txt)", VirtualFileType.File) + "    cat으로 읽을 수 있습니다",
         Paint("파란색    폴더 (docs/)", VirtualFileType.Directory) + "              cd로 들어갈 수 있습니다",
         Paint("초록색    실행 파일 (bin/code)", VirtualFileType.Executable) + "      ./bin/code 처럼 실행할 수 있습니다",
-        Paint("하늘색    바로가기", VirtualFileType.Shortcut),
         Paint("빨간색    압축파일", VirtualFileType.Archive),
         "",
         "※ 모든 파일이 눈에 보이는 것은 아닙니다.",

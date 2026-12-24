@@ -40,7 +40,6 @@ public class HelpTests
     [TestCase("흰색      일반 파일 (README.txt)", "#E6EDF3")]
     [TestCase("파란색    폴더 (docs/)", "#58A6FF")]
     [TestCase("초록색    실행 파일 (bin/code)", "#3FB950")]
-    [TestCase("하늘색    바로가기", "#39C5CF")]
     [TestCase("빨간색    압축파일", "#F85149")]
     public void Help_PaintsFileTypesInTheirColors(string text, string color)
     {
