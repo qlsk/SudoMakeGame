@@ -26,17 +26,6 @@ public class HelpCommand : ICommand
         "Ctrl + X          실행 중인 프로그램 중단",
     };
 
-    // 화면 분할 안내(화면을 나눌 수 있게 된 뒤에만 표시)
-    private static readonly string[] PaneLines =
-    {
-        "",
-        "[화면 분할]",
-        "Ctrl + Q          화면 추가",
-        "Ctrl + D          현재 화면 닫기",
-        "Ctrl + →          다음 화면으로 이동",
-        "Ctrl + ←          이전 화면으로 이동",
-    };
-
     // 파일 색 안내(색 이름과 종류는 ls와 같은 색으로 칠함)
     // unzip은 배우기 전에 알려 주지 않도록 압축파일에는 방법을 적지 않음
     private static readonly string[] FileLines =
@@ -89,7 +78,7 @@ public class HelpCommand : ICommand
         _lines.AddRange(KeyLines);
         if (_state.PaneCapacity > 1)
         {
-            _lines.AddRange(PaneLines);
+            _lines.AddRange(PaneShortcuts.Current.HelpLines);
         }
 
         _lines.AddRange(FileLines);

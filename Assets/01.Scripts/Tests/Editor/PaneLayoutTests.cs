@@ -89,7 +89,7 @@ public class PaneLayoutTests
         AssertSize(_panes[3], 2000f, 500f);
     }
 
-    // focused에 포커스가 있을 때 Ctrl + Q를 누른 것처럼 pane을 하나 더 띄운다
+    // focused에 포커스가 있을 때 화면 추가 단축키를 누른 것처럼 pane을 하나 더 띄운다
     private void SplitFrom(TerminalPane focused)
     {
         TerminalPane target = _layout.FindSplitTarget(focused);

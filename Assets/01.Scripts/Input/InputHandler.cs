@@ -18,10 +18,10 @@ public class InputHandler : MonoBehaviour
     public event Action ClearLineRequested; // Ctrl + U - 입력 중인 줄 지우기
     public event Action ClearScreenRequested; // Ctrl + L - 화면 지우기
     public event Action InterruptRequested; // Ctrl + X - 실행 중인 프로그램 중단
-    public event Action AddPaneRequested; // Ctrl + Q - 화면 추가
-    public event Action ClosePaneRequested; // Ctrl + D - 화면 제거
-    public event Action SwitchPaneRequested; // Ctrl + → - 다음 화면으로 포커스 전환
-    public event Action SwitchPanePreviousRequested; // Ctrl + ← - 이전 화면으로 포커스 전환
+    public event Action AddPaneRequested; // 화면 추가(화면 분할 단축키는 PaneShortcuts가 플랫폼마다 정함)
+    public event Action ClosePaneRequested; // 화면 제거
+    public event Action SwitchPaneRequested; // 다음 화면으로 포커스 전환
+    public event Action SwitchPanePreviousRequested; // 이전 화면으로 포커스 전환
     public event Action PageUpRequested; // PgUp - 출력을 한 화면 위로 스크롤
     public event Action PageDownRequested; // PgDn - 출력을 한 화면 아래로 스크롤
     public event Action<Vector2> PointerPressed; // 마우스 왼쪽 클릭 - 클릭한 화면 위치
@@ -116,22 +116,24 @@ public class InputHandler : MonoBehaviour
             InterruptRequested?.Invoke();
         }
 
-        if (keyboard.qKey.wasPressedThisFrame)
+        // 화면 분할 단축키는 웹과 PC가 다름
+        PaneShortcuts shortcuts = PaneShortcuts.Current;
+        if (shortcuts.Add.WasPressed(keyboard))
         {
             AddPaneRequested?.Invoke();
         }
 
-        if (keyboard.dKey.wasPressedThisFrame)
+        if (shortcuts.Close.WasPressed(keyboard))
         {
             ClosePaneRequested?.Invoke();
         }
 
-        if (keyboard.rightArrowKey.wasPressedThisFrame)
+        if (shortcuts.Next.WasPressed(keyboard))
         {
             SwitchPaneRequested?.Invoke();
         }
 
-        if (keyboard.leftArrowKey.wasPressedThisFrame)
+        if (shortcuts.Previous.WasPressed(keyboard))
         {
             SwitchPanePreviousRequested?.Invoke();
         }

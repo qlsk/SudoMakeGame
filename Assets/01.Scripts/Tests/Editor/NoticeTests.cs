@@ -77,7 +77,7 @@ public class NoticeTests
 
         // 가장 좁은 pane(34열)에도 한 줄로 들어가야 함
         string notice = ProgramInstaller.GetNotice(ProgramNames.Debug);
-        Assert.That(notice, Is.EqualTo("debug 해금, pane +1 (Ctrl + Q)"));
+        Assert.That(notice, Is.EqualTo("debug 해금, pane +1 (Ctrl + T)"));
         Assert.That(TerminalColumns.Measure(notice), Is.LessThanOrEqualTo(34));
     }
 

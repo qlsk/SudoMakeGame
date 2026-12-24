@@ -160,7 +160,7 @@ public class UpgradeProgramTests
         }
 
         // 사기 전에도, 최대 레벨이 된 뒤에도 보임
-        const string controls = "\n조작 Ctrl + Q 추가, Ctrl + D 닫기, Ctrl + ← → 이동\n";
+        const string controls = "\n조작 Ctrl + T 추가, Ctrl + W 닫기, Ctrl + Tab 이동\n";
         Assert.That(GetScreen(), Does.Contain($"pane 1개 > 2개{controls}비용"));
         _state.Add(ResourceType.Code, 126300d);
         for (int i = 0; i < 3; i++)
