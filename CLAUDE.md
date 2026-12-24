@@ -53,7 +53,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - 신형 Input System(`com.unity.inputsystem`) API를 쓴다. `UnityEngine.Input` 클래스(`Input.GetKeyDown` 등)는 쓰지 않는다.
 - 액션 파일은 `Assets/15.Settings/InputSystem_Actions.inputactions`다. `EventSystem`에는 `InputSystemUIInputModule`이 붙어 있다.
-- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키는 Ctrl + Q(추가), Ctrl + D(닫기), Ctrl + →(다음 pane), Ctrl + ←(이전 pane)이다. PgUp / PgDn은 출력 스크롤이다. 전체 목록은 `Docs/GDD.md` 9장의 help 원문에 있다.
+- 터미널 단축키는 bash 방식이다. 예외로 Ctrl + X는 실행 중인 프로그램 중단이다. 화면 분할 단축키는 PC에서 Ctrl + T(추가), Ctrl + W(닫기), Ctrl + Tab(다음 pane), Ctrl + Shift + Tab(이전 pane)이고, 웹에서는 Ctrl + Q, Ctrl + D, Ctrl + →, Ctrl + ←이다. 키와 안내 문구는 `PaneShortcuts`에서 함께 정한다. PgUp / PgDn은 출력 스크롤이다. 전체 목록은 `Docs/GDD.md` 9장의 help 원문에 있다.
 
 ## 코드 규칙
 

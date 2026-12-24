@@ -48,7 +48,7 @@ return string.Join("\n", pane.Session.ScreenLines);
 
 `Session.Submit`은 키 입력 경로를 거치지 않는다. 단축키나 타이핑이 바뀌었으면 `runtime_simulate_key`로 실제 키도 눌러 본다.
 
-pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + Q를 누른다. 키를 보낼 수 없으면 `TerminalManager`의 비공개 메서드 `AddPane`을 리플렉션으로 부른다.
+pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + T를(에디터는 PC 단축키를 씀) 누른다. 키를 보낼 수 없으면 `TerminalManager`의 비공개 메서드 `AddPane`을 리플렉션으로 부른다.
 
 ## 볼 것
 
