@@ -29,6 +29,26 @@ public class BootProgram : IProgram
     private const string SecondMenu = "2";
     private const string LocalMenu = "3";
 
+    // 화면 위쪽 가운데에 보일 게임 로고(육각형 안의 S)와 가장 넓은 줄의 글자 수
+    private const int LogoWidth = 26;
+
+    private static readonly string[] Logo =
+    {
+        @"      ______________",
+        @"     /              \",
+        @"    /                \",
+        @"   /    ##########    \",
+        @"  /    ############    \",
+        @" /     ###              \",
+        @"/      ###########       \",
+        @"\       ###########      /",
+        @" \              ###     /",
+        @"  \    ############    /",
+        @"   \    ##########    /",
+        @"    \                /",
+        @"     \______________/",
+    };
+
     private static readonly string[] BootLog =
     {
         "Started Terminal Service.",
@@ -47,6 +67,10 @@ public class BootProgram : IProgram
     private readonly List<string> _lines = new();
 
     private TerminalSession _session;
+
+    // 지금 보이는 안내와 화면을 그릴 때의 폭(폭이 바뀌면 다시 그림)
+    private string _message = string.Empty;
+    private int _columns;
 
     // 지금 입력받는 것과 회원가입 중인지 여부, 지금까지 입력한 값
     private BootStep _step;
@@ -112,6 +136,12 @@ public class BootProgram : IProgram
 
     public void Tick(float deltaTime)
     {
+        // 폭이 바뀌면 로고를 다시 가운데에 맞춤
+        if (_columns != _session.Columns)
+        {
+            Render(_message);
+        }
+
         if (_task == null || !_task.IsCompleted)
         {
             return;
@@ -281,10 +311,21 @@ public class BootProgram : IProgram
         _session.EnableLineInput(MenuPrompt);
     }
 
-    // 부팅 로그와 메뉴를 그리고 아래에 안내 한 줄을 붙인다
+    // 로고와 부팅 로그, 메뉴를 그리고 아래에 안내 한 줄을 붙인다
     private void Render(string message)
     {
+        _message = message;
+        _columns = _session.Columns;
         _lines.Clear();
+
+        // 로고를 가로 가운데에 놓음
+        string indent = new(' ', Mathf.Max(0, (_columns - LogoWidth) / 2));
+        foreach (string line in Logo)
+        {
+            _lines.Add(ScreenFrame.Colorize(indent + line, SuccessColor));
+        }
+
+        _lines.Add(string.Empty);
         foreach (string line in BootLog)
         {
             _lines.Add($"[  <color={SuccessColor}>OK</color>  ] {line}");

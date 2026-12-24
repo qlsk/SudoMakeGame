@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
@@ -42,10 +43,11 @@ public class BootProgramTests
     }
 
     [Test]
-    public void Menu_ShowsBootLogAndChoices()
+    public void Menu_ShowsLogoBootLogAndChoices()
     {
         Assert.That(GetScreen(), Does.StartWith(
-            "[  OK  ] Started Terminal Service.\n"
+            GetLogo(27)
+            + "\n[  OK  ] Started Terminal Service.\n"
             + "[  OK  ] Mounted /home.\n"
             + "[  OK  ] Reached target SudoMakeGame.\n"
             + "\n 1. 로그인\n 2. 회원가입\n 3. 로컬\n"));
@@ -55,6 +57,20 @@ public class BootProgramTests
         Submit("ls");
         Assert.That(GetScreen(), Does.Contain("1부터 3 사이의 번호"));
         Assert.That(_readyStore, Is.Null);
+    }
+
+    [Test]
+    public void Logo_StaysCenteredWhenWidthChanges()
+    {
+        // 폭이 바뀌면 다시 가운데에 맞춤
+        _session.Columns = 126;
+        _session.Tick(0f);
+        Assert.That(GetScreen(), Does.StartWith(GetLogo(50)));
+
+        // 로고보다 좁으면 왼쪽에 붙임
+        _session.Columns = 20;
+        _session.Tick(0f);
+        Assert.That(GetScreen(), Does.StartWith(GetLogo(0)));
     }
 
     [Test]
@@ -275,5 +291,28 @@ public class BootProgramTests
     private string GetScreen()
     {
         return Regex.Replace(string.Join("\n", _session.ScreenLines), "</?(color|noparse)[^>]*>", string.Empty);
+    }
+
+    // 왼쪽을 indent칸 띄운 로고
+    private static string GetLogo(int indent)
+    {
+        string[] logo =
+        {
+            @"      ______________",
+            @"     /              \",
+            @"    /                \",
+            @"   /    ##########    \",
+            @"  /    ############    \",
+            @" /     ###              \",
+            @"/      ###########       \",
+            @"\       ###########      /",
+            @" \              ###     /",
+            @"  \    ############    /",
+            @"   \    ##########    /",
+            @"    \                /",
+            @"     \______________/",
+        };
+        string space = new(' ', indent);
+        return string.Concat(Array.ConvertAll(logo, line => $"{space}{line}\n"));
     }
 }
