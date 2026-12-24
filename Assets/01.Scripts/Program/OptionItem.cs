@@ -4,6 +4,7 @@ public enum OptionItem
     TypingSound,
     Volume,
     MusicVolume,
+    Sync,
     Logout,
     Quit,
     Reset,

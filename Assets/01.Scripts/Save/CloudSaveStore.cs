@@ -95,6 +95,35 @@ public class CloudSaveStore : ISaveStore
         WritePending(JToken.Parse(SaveJson.Serialize(data)));
     }
 
+    // 로그인한 계정에 진행이 있는지 확인한다(접속 번호를 바꾸지 않으므로 다른 곳에서 하던 플레이는 그대로)
+    public async Task<bool> HasProgressAsync()
+    {
+        _userId = _account.UserId;
+        JObject row = await SendAsync("GET", $"?user_id=eq.{_userId}&select=data");
+        return ReadPending() != null || row?["data"] is { Type: not JTokenType.Null };
+    }
+
+    // 계정의 진행을 통째로 바꾸고 이 게임에서 이어서 저장할 수 있게 한다
+    public async Task ReplaceAsync(SaveData data)
+    {
+        _userId = _account.UserId;
+        JToken json = JToken.Parse(SaveJson.Serialize(data));
+        string sessionId = Guid.NewGuid().ToString();
+        for (int i = 0; i < MaxClaims; i++)
+        {
+            // 번호와 진행을 한 번에 적으므로 도중에 실패하면 계정의 진행은 그대로 남음
+            JObject row = await SendAsync("GET", $"?user_id=eq.{_userId}&select=session_id");
+            if (await ClaimAsync(row, sessionId, json) != null)
+            {
+                _sessionId = sessionId;
+                _folder.Delete(PendingFileName);
+                return;
+            }
+        }
+
+        throw new ServerException(ServerError.Unknown, "접속 번호를 적지 못했습니다.");
+    }
+
     // 서버에서 받은 진행을 되돌린다(이어서 할 수 없는 예전 저장이면 PC에 남기고 null)
     private SaveData Read(string json)
     {
@@ -108,19 +137,19 @@ public class CloudSaveStore : ISaveStore
         return null;
     }
 
-    // 서버의 행에 이 게임의 번호를 적고 진행을 받는다(그 사이 다른 곳에서 먼저 적었으면 null)
-    private Task<JObject> ClaimAsync(JObject row, string sessionId, JToken pendingData)
+    // 서버의 행에 이 게임의 번호를 적고 진행을 받는다(data를 넣으면 진행도 바꿈, 그 사이 다른 곳에서 먼저 적었으면 null)
+    private Task<JObject> ClaimAsync(JObject row, string sessionId, JToken data)
     {
         JObject body = new() { ["session_id"] = sessionId };
+        if (data != null)
+        {
+            body["data"] = data;
+        }
+
         if (row == null)
         {
             body["user_id"] = _userId;
             return SendAsync("POST", "?select=data", body, $"resolution=ignore-duplicates,{ReturnRow}");
-        }
-
-        if (pendingData != null)
-        {
-            body["data"] = pendingData;
         }
 
         string query = $"?user_id=eq.{_userId}&session_id=eq.{row["session_id"]}&select=data";

@@ -80,6 +80,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerScrolled += ScrollPointedPane;
         _programInstaller.ProgramInstalled += NotifyProgramInstalled;
         _saveManager.SaveStatusChanged += BroadcastNotice;
+        _saveManager.LoginIdChanged += RefreshPrompts;
     }
 
     private void OnDisable()
@@ -104,6 +105,7 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerScrolled -= ScrollPointedPane;
         _programInstaller.ProgramInstalled -= NotifyProgramInstalled;
         _saveManager.SaveStatusChanged -= BroadcastNotice;
+        _saveManager.LoginIdChanged -= RefreshPrompts;
     }
 
     private void Start()
@@ -219,6 +221,15 @@ public class TerminalManager : MonoBehaviour
         foreach (TerminalPane pane in _panes)
         {
             pane.Session.ShowNotice(text);
+        }
+    }
+
+    // 계정이 바뀌면 모든 pane의 프롬프트에 보이는 이름을 바꾼다
+    private void RefreshPrompts()
+    {
+        foreach (TerminalPane pane in _panes)
+        {
+            pane.RenderPrompt();
         }
     }
 

@@ -202,7 +202,7 @@ public class BootProgram : IProgram
         }
         catch (Exception exception)
         {
-            ShowMenu(GetErrorText(exception));
+            ShowMenu(ServerErrorText.Get(exception));
         }
     }
 
@@ -448,20 +448,5 @@ public class BootProgram : IProgram
         }
 
         return builder.ToString();
-    }
-
-    // 실패한 이유를 한 줄로 바꾼다(예상하지 못한 오류는 콘솔에도 남김)
-    private static string GetErrorText(Exception exception)
-    {
-        switch (exception)
-        {
-            case SaveDataException:
-                return exception.Message;
-            case ServerException { Error: not ServerError.Unknown } server:
-                return ServerErrorText.Get(server.Error);
-            default:
-                Debug.LogException(exception);
-                return ServerErrorText.Get(ServerError.Unknown);
-        }
     }
 }

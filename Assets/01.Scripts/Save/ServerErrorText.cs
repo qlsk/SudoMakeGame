@@ -1,6 +1,24 @@
-﻿// 서버 요청이 실패한 이유를 화면에 보일 한 줄로 바꾸는 클래스
+﻿using System;
+using UnityEngine;
+
+// 서버 요청이 실패한 이유를 화면에 보일 한 줄로 바꾸는 클래스
 public static class ServerErrorText
 {
+    // 불러오거나 저장하다 난 오류를 바꾼다(예상하지 못한 오류는 콘솔에도 남김)
+    public static string Get(Exception exception)
+    {
+        switch (exception)
+        {
+            case SaveDataException:
+                return exception.Message;
+            case ServerException { Error: not ServerError.Unknown } server:
+                return Get(server.Error);
+            default:
+                Debug.LogException(exception);
+                return Get(ServerError.Unknown);
+        }
+    }
+
     public static string Get(ServerError error)
     {
         return error switch

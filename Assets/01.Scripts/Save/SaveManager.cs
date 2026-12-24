@@ -13,6 +13,9 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 저장하지 못했거나 다시 저장됐을 때 공지할 문구를 알림
     public event Action<string> SaveStatusChanged;
 
+    // 로컬에서 계정으로 옮겨 프롬프트에 보일 이름이 바뀌었을 때 알림
+    public event Action LoginIdChanged;
+
     // 접속할 Supabase 프로젝트
     [SerializeField] private SupabaseSettings _settings;
 
@@ -143,11 +146,48 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
         GameManager.Instance.StartGame(data);
         StartNotice = notice;
         StartLayout = data?.Layout;
+        StartSaving(store);
+    }
+
+    // 이제부터 store에 자동으로 저장한다(저장하던 곳이 있으면 그곳에는 더 저장하지 않음)
+    private void StartSaving(ISaveStore store)
+    {
+        if (_saver != null)
+        {
+            _saver.ErrorChanged -= NotifySaveStatus;
+            GameManager.Instance.State.CheckpointReached -= _saver.Request;
+        }
+
         _store = store;
         LoginId = IsLocal ? null : _account.Id;
+        _saveStatus = null;
         _saver = new AutoSaver(store, Capture);
         _saver.ErrorChanged += NotifySaveStatus;
         GameManager.Instance.State.CheckpointReached += _saver.Request;
+    }
+
+    // 로컬 진행을 옮길 계정으로 로그인하고, 그 계정에 이미 진행이 있는지 돌려준다
+    public async Task<bool> SignInForSyncAsync(string id, string password)
+    {
+        await _account.SignInAsync(id, password);
+        return await _cloudStore.HasProgressAsync();
+    }
+
+    // 로컬 진행을 로그인한 계정에 덮어쓰고 이제부터 그 계정에 저장한다
+    public async Task SyncAsync()
+    {
+        await _cloudStore.ReplaceAsync(Capture());
+
+        // 기다리는 동안 시작 메뉴로 돌아갔으면 저장할 게임이 없음
+        if (this == null)
+        {
+            return;
+        }
+
+        // 로컬에는 옮긴 때까지의 진행을 남김
+        _saver.SaveToDisk();
+        StartSaving(_cloudStore);
+        LoginIdChanged?.Invoke();
     }
 
     // 저장한 뒤 부팅 화면의 시작 메뉴로 돌아간다(계정이면 이 PC의 로그인 정보도 지움)

@@ -1,5 +1,6 @@
 ﻿using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
@@ -44,7 +45,7 @@ public class OptionProgramTests
     public void Arrows_MoveInOrderAndStopAtEnds()
     {
         _session.HandleKey(Key.UpArrow);
-        string[] names = { "타건음", "볼륨", "배경음악", "시작 메뉴로", "게임 종료", "진행도 초기화", "화면 흔들림" };
+        string[] names = { "타건음", "볼륨", "배경음악", "동기화", "시작 메뉴로", "게임 종료", "진행도 초기화", "화면 흔들림" };
         foreach (string name in names)
         {
             Assert.That(GetSelectedLine(), Does.Contain(name));
@@ -199,6 +200,89 @@ public class OptionProgramTests
         Assert.That(_host.LogoutCount, Is.EqualTo(0));
     }
 
+    [TestCase(true)]
+    [TestCase(false)]
+    public void Sync_LogsInAndNeedsYes(bool hasProgress)
+    {
+        _host.HasAccountProgress = hasProgress;
+        LoginForSync();
+        Assert.That(_host.SyncLogin, Is.EqualTo("dev_01/hunter22"));
+
+        // 어느 계정인지 보이고, 계정에 진행이 있으면 사라진다고 알림
+        Assert.That(GetScreen(), Does.Contain("dev_01"));
+        Assert.That(GetScreen().Contains("계정에 있던 진행"), Is.EqualTo(hasProgress));
+        Assert.That(_session.LineInputPrompt, Does.Contain("yes/no"));
+        Assert.That(_host.SyncCount, Is.EqualTo(0));
+
+        _session.Submit("yes");
+        _session.Tick(0.1f);
+        Assert.That(_host.SyncCount, Is.EqualTo(1));
+        Assert.That(GetScreen(), Does.Contain("동기화했습니다").And.Contain("로컬 전용").And.Contain("로그아웃"));
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+
+        // 계정으로 바뀐 뒤에는 다시 할 수 없음
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Assert.That(GetScreen(), Does.Contain("로컬로 시작했을 때만"));
+    }
+
+    [Test]
+    public void Sync_HidesOnlyPassword()
+    {
+        Select(OptionItem.Sync);
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("아이디:"));
+        Assert.That(_session.IsLineInputSecret, Is.False);
+        _session.Submit("dev_01");
+        Assert.That(_session.LineInputPrompt, Is.EqualTo("비밀번호:"));
+        Assert.That(_session.IsLineInputSecret, Is.True);
+    }
+
+    [Test]
+    public void Sync_IsCanceledWithoutYes()
+    {
+        LoginForSync();
+        _session.Submit("no");
+        Assert.That(_host.SyncCount, Is.EqualTo(0));
+        Assert.That(GetScreen(), Does.Contain("동기화를 취소했습니다"));
+        Assert.That(GetSelectedLine(), Does.Contain("동기화"));
+
+        // 아이디를 비워도 취소
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+        _session.Submit(string.Empty);
+        Assert.That(GetScreen(), Does.Contain("동기화를 취소했습니다"));
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+    }
+
+    [Test]
+    public void Sync_ShowsWhyItFailed()
+    {
+        _host.SyncError = new ServerException(ServerError.InvalidCredentials);
+        LoginForSync();
+        Assert.That(GetScreen(), Does.Contain("아이디나 비밀번호가 맞지 않습니다"));
+
+        // 옮기다가 실패하면 로컬 그대로
+        _host.SyncError = null;
+        LoginForSync();
+        _host.SyncError = new ServerException(ServerError.Offline);
+        _session.Submit("yes");
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain("서버에 연결할 수 없습니다"));
+        Assert.That(_host.IsLocal, Is.True);
+    }
+
+    [Test]
+    public void Sync_ConfirmFitsQuarterPane()
+    {
+        _session.Columns = 34;
+        _host.HasAccountProgress = true;
+        LoginForSync();
+        AssertFits(34);
+    }
+
     [Test]
     public void Reset_NeedsYesAfterShowingWhatIsLost()
     {
@@ -269,12 +353,7 @@ public class OptionProgramTests
     {
         _session.Columns = 34;
         AskReset();
-        foreach (string line in _session.ScreenLines)
-        {
-            // 한글은 한 글자가 2칸
-            string text = Regex.Replace(line, "<[^>]*>", string.Empty);
-            Assert.That(text.Sum(c => c >= '가' && c <= '힣' ? 2 : 1), Is.LessThanOrEqualTo(34), text);
-        }
+        AssertFits(34);
     }
 
     [Test]
@@ -322,6 +401,28 @@ public class OptionProgramTests
         }
     }
 
+    // 동기화를 고르고 로그인이 끝날 때까지 진행한다
+    private void LoginForSync()
+    {
+        Select(OptionItem.Sync);
+        _session.HandleKey(Key.Enter);
+        _session.Tick(0.1f);
+        _session.Submit("dev_01");
+        _session.Submit("hunter22");
+        _session.Tick(0.1f);
+    }
+
+    // 화면의 모든 줄이 폭 안에 들어가는지 확인한다
+    private void AssertFits(int columns)
+    {
+        foreach (string line in _session.ScreenLines)
+        {
+            // 한글은 한 글자가 2칸
+            string text = Regex.Replace(line, "<[^>]*>", string.Empty);
+            Assert.That(text.Sum(c => c >= '가' && c <= '힣' ? 2 : 1), Is.LessThanOrEqualTo(columns), text);
+        }
+    }
+
     // 진행도 초기화를 고르고 다음 프레임까지 진행한다
     private void AskReset()
     {
@@ -362,6 +463,28 @@ public class OptionProgramTests
         public int QuitCount { get; private set; }
         public int ResetCount { get; private set; }
         public bool CanReset { get; set; } = true;
+        public bool HasAccountProgress { get; set; }
+        public ServerException SyncError { get; set; }
+        public string SyncLogin { get; private set; }
+        public int SyncCount { get; private set; }
+
+        public Task<bool> SignInForSyncAsync(string id, string password)
+        {
+            SyncLogin = $"{id}/{password}";
+            return SyncError != null ? Task.FromException<bool>(SyncError) : Task.FromResult(HasAccountProgress);
+        }
+
+        public Task SyncAsync()
+        {
+            if (SyncError != null)
+            {
+                return Task.FromException(SyncError);
+            }
+
+            SyncCount++;
+            IsLocal = false;
+            return Task.CompletedTask;
+        }
 
         public void Logout()
         {

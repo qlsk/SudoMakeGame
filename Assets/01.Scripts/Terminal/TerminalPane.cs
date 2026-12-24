@@ -631,7 +631,7 @@ public class TerminalPane : MonoBehaviour
     }
 
     // 셸이면 현재 경로, 프로그램 입력줄이면 프로그램이 정한 프롬프트를 그린다
-    private void RenderPrompt()
+    public void RenderPrompt()
     {
         if (Session.IsProgramRunning)
         {

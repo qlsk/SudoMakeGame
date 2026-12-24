@@ -158,11 +158,58 @@ public class CloudSaveTests
         Assert.That(data.BuildCount, Is.EqualTo(3));
     }
 
-    private CloudSaveStore Login(string path, out SaveData data)
+    [Test]
+    public void Replace_FillsEmptyAccountAndKeepsSaving()
+    {
+        CloudSaveStore store = SignIn(_firstPath);
+        Assert.That(store.HasProgressAsync().GetAwaiter().GetResult(), Is.False);
+        store.ReplaceAsync(CreateData(7)).GetAwaiter().GetResult();
+        Assert.That(GetServerBuildCount(), Is.EqualTo(7));
+        Save(store, 8);
+        Assert.That(GetServerBuildCount(), Is.EqualTo(8));
+    }
+
+    [Test]
+    public void Replace_OverwritesProgressAndStopsOtherPc()
+    {
+        CloudSaveStore other = Login(_secondPath, out _);
+        Save(other, 1);
+
+        // 확인만 할 때는 다른 PC에서 계속 저장할 수 있음
+        CloudSaveStore store = SignIn(_firstPath);
+        Assert.That(store.HasProgressAsync().GetAwaiter().GetResult(), Is.True);
+        Save(other, 2);
+
+        store.ReplaceAsync(CreateData(7)).GetAwaiter().GetResult();
+        AssertFails(other.SaveAsync(CreateData(3)), ServerError.SavedElsewhere);
+        Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.BuildCount, Is.EqualTo(7));
+    }
+
+    [Test]
+    public void Replace_LeavesAccountUntouchedWhenOffline()
+    {
+        Save(Login(_secondPath, out _), 1);
+        CloudSaveStore store = SignIn(_firstPath);
+        _server.IsOffline = true;
+        AssertFails(store.ReplaceAsync(CreateData(7)), ServerError.Offline);
+        _server.IsOffline = false;
+        Assert.That(GetPendingFiles(_firstPath), Is.Empty);
+        Login(_firstPath, out SaveData loaded);
+        Assert.That(loaded.BuildCount, Is.EqualTo(1));
+    }
+
+    // 진행을 불러오지 않고 로그인만 한다
+    private CloudSaveStore SignIn(string path)
     {
         Account account = CreateAccount(path);
         account.SignInAsync(Id, Password).Wait();
-        CloudSaveStore store = new(CreateClient(), account, new SaveFolder(path));
+        return new CloudSaveStore(CreateClient(), account, new SaveFolder(path));
+    }
+
+    private CloudSaveStore Login(string path, out SaveData data)
+    {
+        CloudSaveStore store = SignIn(path);
         data = store.LoadAsync().GetAwaiter().GetResult();
         return store;
     }

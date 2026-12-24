@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
@@ -172,6 +173,16 @@ public class ScreenFrameTests
     {
         public bool IsLocal => true;
         public bool CanReset => true;
+
+        public Task<bool> SignInForSyncAsync(string id, string password)
+        {
+            return Task.FromResult(false);
+        }
+
+        public Task SyncAsync()
+        {
+            return Task.CompletedTask;
+        }
 
         public void Logout()
         {

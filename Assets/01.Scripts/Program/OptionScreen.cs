@@ -15,7 +15,7 @@ public class OptionScreen
     private const int VolumeBarLength = 10;
     private const double MaxVolume = 100d;
 
-    // 진행도를 초기화하면 사라지는 것과 남는 것
+    // 진행도를 초기화하거나 계정의 진행을 덮어쓰면 사라지는 것과 남는 것
     private const string LostTitle = "사라짐";
     private const string KeptTitle = "남음";
 
@@ -61,6 +61,10 @@ public class OptionScreen
         AddVolume(OptionItem.MusicVolume, "배경음악", settings.MusicVolume);
 
         _frame.AddBorder("게임");
+        AddItem(
+            OptionItem.Sync,
+            "동기화",
+            isLocal ? string.Empty : ScreenFrame.Colorize("로컬 전용", CostText.DimColor));
         AddItem(OptionItem.Logout, isLocal ? "시작 메뉴로" : "로그아웃");
         AddItem(OptionItem.Quit, "게임 종료");
         AddItem(OptionItem.Reset, "진행도 초기화");
@@ -87,6 +91,26 @@ public class OptionScreen
         _frame.AddFramed("build.log, 찾은 암호 단서");
         _frame.AddBorder(KeptTitle, OnColor);
         _frame.AddFramed("소리와 화면 설정, 계정");
+        _frame.AddBorder();
+        _frame.InsertFittingHeader();
+    }
+
+    // 로컬 진행을 계정으로 옮기기 전에 어느 계정인지와 사라지는 것, 남는 것을 보인다
+    public void BuildSyncConfirm(List<string> lines, int columns, int rows, string id, bool hasProgress)
+    {
+        _frame.Begin(lines, columns, rows);
+        lines.Add("로컬 진행을 계정으로 옮깁니다.");
+        lines.Add("이제부터 계정에 저장합니다.");
+        if (hasProgress)
+        {
+            _frame.AddBorder(LostTitle, CostText.ShortageColor);
+            _frame.AddFramed("계정에 있던 진행 (복구 불가)");
+        }
+
+        _frame.AddBorder("계정");
+        _frame.AddFramed($"<noparse>{id}</noparse>");
+        _frame.AddBorder(KeptTitle, OnColor);
+        _frame.AddFramed("이 PC의 로컬 진행");
         _frame.AddBorder();
         _frame.InsertFittingHeader();
     }
