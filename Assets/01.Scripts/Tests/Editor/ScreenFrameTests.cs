@@ -32,6 +32,7 @@ public class ScreenFrameTests
         }
 
         _state.MarkReadmeRead();
+        _state.MarkGuideRead();
         _state.MarkStatsRun();
         _state.RecordBuild();
         _state.RecordRelease();

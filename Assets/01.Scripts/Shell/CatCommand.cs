@@ -55,10 +55,14 @@ public class CatCommand : ICommand
             return;
         }
 
-        // README.txt를 읽으면 code가 열림
+        // README.txt와 GUIDE.txt를 둘 다 읽으면 code가 열림
         if (file == session.FileSystem.Readme)
         {
             _state.MarkReadmeRead();
+        }
+        else if (file == session.FileSystem.Guide)
+        {
+            _state.MarkGuideRead();
         }
 
         // 내용 속 <, > 가 태그로 처리되지 않도록 줄마다 그대로 표시

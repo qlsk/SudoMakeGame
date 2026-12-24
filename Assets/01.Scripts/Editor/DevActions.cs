@@ -59,6 +59,7 @@ public class DevActions
         {
             case ProgramNames.Code:
                 _state.MarkReadmeRead();
+                _state.MarkGuideRead();
                 break;
             case ProgramNames.Stats:
                 RaiseTotalCode(1d);

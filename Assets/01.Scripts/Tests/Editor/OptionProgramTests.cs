@@ -166,6 +166,7 @@ public class OptionProgramTests
         BalanceData balance = AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath);
         GameState old = new(balance);
         old.MarkReadmeRead();
+        old.MarkGuideRead();
         old.RaiseSkill(SkillType.Tmux);
         old.Add(ResourceType.Money, 100d);
         old.RecordBuild();

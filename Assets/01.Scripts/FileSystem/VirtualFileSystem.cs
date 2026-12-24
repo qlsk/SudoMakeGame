@@ -24,11 +24,12 @@ public class VirtualFileSystem
     // 루트 폴더(프롬프트에는 ~로 표시)
     public VirtualFile Root { get; }
 
-    // 해금된 프로그램이 생기는 폴더(option만 루트에 둠)
+    // 해금된 프로그램이 생기는 폴더(option만 루트에 두며, 첫 프로그램이 생길 때 루트에 나타남)
     public VirtualFile Bin { get; }
 
-    // docs/의 README.txt(읽으면 code가 열림)
+    // docs/의 README.txt와 GUIDE.txt(둘 다 읽으면 code가 열림)
     public VirtualFile Readme { get; }
+    public VirtualFile Guide { get; }
 
     // 루트의 .secret.zip(unzip으로 design_note.txt를 꺼냄, 단서를 넣기 전이면 null)
     public VirtualFile SecretZip { get; private set; }
@@ -38,23 +39,29 @@ public class VirtualFileSystem
 
     public VirtualFileSystem()
     {
-        // 처음에는 루트에 bin/과 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 AddProgram으로 넣음
+        // 처음에는 루트에 docs/만 있고, 프로그램은 ProgramInstaller가 해금될 때 AddProgram으로 넣음
         Root = new VirtualFile(string.Empty, VirtualFileType.Directory);
         Bin = new VirtualFile(BinDirectoryName, VirtualFileType.Directory);
-        Root.Add(Bin);
         VirtualFile docs = new(DocsDirectoryName, VirtualFileType.Directory);
         Root.Add(docs);
 
         // docs/에 조작법과 게임 설명을 둠(화면 분할 안내는 tmux를 배운 뒤 ShowPaneGuide로 표시)
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
         docs.Add(Readme);
-        docs.Add(new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content));
+        Guide = new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content);
+        docs.Add(Guide);
     }
 
-    // 프로그램의 실행 파일을 만든다
+    // 프로그램의 실행 파일을 만든다(bin/에 처음 넣을 때 폴더도 루트에 만듦)
     public void AddProgram(string name)
     {
-        GetProgramDirectory(name).Add(new VirtualFile(name, VirtualFileType.Executable));
+        VirtualFile directory = GetProgramDirectory(name);
+        if (directory == Bin && Bin.Parent == null)
+        {
+            Root.Add(Bin);
+        }
+
+        directory.Add(new VirtualFile(name, VirtualFileType.Executable));
     }
 
     // 프로그램의 실행 파일을 찾는다(아직 해금되지 않았으면 null)

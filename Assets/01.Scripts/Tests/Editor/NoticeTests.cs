@@ -65,15 +65,17 @@ public class NoticeTests
         installed.Clear();
 
         _state.MarkReadmeRead();
+        _state.MarkGuideRead();
         installer.Update();
         installer.Update();
         Assert.That(installed, Is.EqualTo(new[] { ProgramNames.Code }));
     }
 
-    // README를 읽고 code를 실행한다
+    // 두 문서를 읽고 code를 실행한다
     private void StartCode()
     {
         _state.MarkReadmeRead();
+        _state.MarkGuideRead();
         new ProgramInstaller(_state, _fileSystem).Update();
         _session.Submit("./bin/code");
         Assert.That(_session.IsProgramRunning, Is.True);
