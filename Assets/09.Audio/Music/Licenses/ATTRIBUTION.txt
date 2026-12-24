@@ -1,0 +1,17 @@
+Background music
+
+All tracks are by The Cynic Project (cynicmusic, https://cynicmusic.com / https://pixelsphere.org),
+written for the game Pixelsphere.
+License: CC0 1.0 Universal (stated on each page, https://creativecommons.org/publicdomain/zero/1.0/)
+
+"Calm Ambient 1 (Synthwave 4k)" -> Synthwave4k.ogg
+https://opengameart.org/content/calm-ambient-1-synthwave-4k
+
+"Calm Relax 1 (Synthwave 421k)" -> Synthwave421k.ogg
+https://opengameart.org/content/calm-relax-1-synthwave-421k
+
+"November Snow" -> NovemberSnow.ogg
+https://opengameart.org/content/november-snow
+
+They were modified for this project: silence at both ends was cut, a fade in and a fade out were added,
+the dynamics were lightly compressed, the loudness was matched, and they were converted to Ogg Vorbis.
