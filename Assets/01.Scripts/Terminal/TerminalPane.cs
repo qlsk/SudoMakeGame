@@ -328,6 +328,12 @@ public class TerminalPane : MonoBehaviour
         ScrollBy(direction * _outputScroll.viewport.rect.height);
     }
 
+    // 화면에 다 들어가지 않아 스크롤할 내용이 한 줄 이상 있는지 확인한다
+    public bool CanScroll()
+    {
+        return GetMaxScrollY() >= MeasureLineHeight();
+    }
+
     // 출력을 줄 수만큼 위(-)나 아래(+)로 스크롤한다
     public void ScrollLines(float lines)
     {

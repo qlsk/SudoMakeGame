@@ -38,6 +38,9 @@ public class TerminalManager : MonoBehaviour
     // 저장 상태를 알려 주는 저장 담당(씬이 닫힐 때 먼저 없어져도 구독을 해제할 수 있게 보관)
     private SaveManager _saveManager;
 
+    // 휠로 항목을 옮길 때 아직 한 칸이 되지 않은 양(터치패드는 한 칸보다 작게 들어옴)
+    private float _selectionTicks;
+
     // 부팅 화면이 떠 있는지 여부
     private bool _isBooting = true;
 
@@ -362,10 +365,35 @@ public class TerminalManager : MonoBehaviour
         {
             if (pane.Contains(screenPoint))
             {
+                // upgrade처럼 화면에 맞춰 잘라 그리는 프로그램은 스크롤할 내용이 없으므로 고른 항목을 옮김
+                if (!pane.CanScroll() && pane.Session.CurrentProgram is ISelectionProgram)
+                {
+                    MoveSelectionByWheel(pane, ticks);
+                    return;
+                }
+
                 // 휠을 위로 굴리면 위쪽 출력이 보임
                 pane.ScrollLines(-ticks * LinesPerWheelTick);
                 return;
             }
+        }
+    }
+
+    // 휠 한 칸마다 프로그램에서 고른 항목을 하나씩 옮긴다(위로 굴리면 위로)
+    private void MoveSelectionByWheel(TerminalPane pane, float ticks)
+    {
+        // 굴리는 방향이 바뀌면 모으던 양을 버림
+        if (_selectionTicks * ticks < 0f)
+        {
+            _selectionTicks = 0f;
+        }
+
+        _selectionTicks += ticks;
+        while (Mathf.Abs(_selectionTicks) >= 1f)
+        {
+            int direction = _selectionTicks > 0f ? -1 : 1;
+            _selectionTicks += direction;
+            pane.Session.RepeatSelection(direction);
         }
     }
 
