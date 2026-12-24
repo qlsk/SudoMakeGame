@@ -22,32 +22,6 @@ public class PaneLayout
     private readonly Dictionary<TerminalPane, Node> _leaves = new();
     private Node _root;
 
-    // focused를 나눌 수 있으면 그대로, 더 나눌 수 없으면 나눌 수 있는 pane 중 가장 큰 것을 돌려준다(없으면 null)
-    public TerminalPane FindSplitTarget(TerminalPane focused)
-    {
-        if (CanSplit(focused))
-        {
-            return focused;
-        }
-
-        // 크기가 같으면 화면 위치가 앞선 pane을 고름
-        List<TerminalPane> panes = new();
-        CollectPanes(panes);
-        TerminalPane largest = null;
-        int fewestHalvings = int.MaxValue;
-        foreach (TerminalPane pane in panes)
-        {
-            int halvings = CountHalvings(pane, false) + CountHalvings(pane, true);
-            if (CanSplit(pane) && halvings < fewestHalvings)
-            {
-                largest = pane;
-                fewestHalvings = halvings;
-            }
-        }
-
-        return largest;
-    }
-
     // pane을 위아래로 나눌지 정한다(긴 쪽을 나누고, 그쪽을 더 줄일 수 없으면 다른 쪽을 나눔)
     public bool ShouldSplitVertically(TerminalPane pane)
     {
@@ -55,8 +29,8 @@ public class PaneLayout
         return rect.height > rect.width ? CanHalve(pane, true) : !CanHalve(pane, false);
     }
 
-    // 폭이나 높이를 한 번 더 줄일 수 있는지 확인한다
-    private bool CanSplit(TerminalPane pane)
+    // 폭이나 높이를 한 번 더 줄일 수 있는지 확인한다(가장 작은 pane은 나눌 수 없음)
+    public bool CanSplit(TerminalPane pane)
     {
         return CanHalve(pane, false) || CanHalve(pane, true);
     }

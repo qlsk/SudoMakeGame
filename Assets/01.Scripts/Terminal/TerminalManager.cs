@@ -8,6 +8,9 @@ public class TerminalManager : MonoBehaviour
     // 마우스 휠 한 칸에 스크롤하는 줄 수
     private const float LinesPerWheelTick = 3f;
 
+    // 가장 작은 pane을 나누려고 할 때의 경고(가장 좁은 pane에도 한 줄에 들어가는 길이)
+    private const string MinimumPaneText = "최소 칸이라 더 나눌 수 없습니다";
+
     [SerializeField] private InputHandler _inputHandler;
 
     // pane 프리팹과 pane을 띄울 영역(TerminalCanvas의 Body)
@@ -171,9 +174,6 @@ public class TerminalManager : MonoBehaviour
     private void Submit()
     {
         _focusedPane.Submit();
-    }
-
-    // 활성 pane에 입력 중인 단어를 자동 완성한다(Tab)
 
         // 암호를 맞혀 엔딩이 시작되면 엔딩만 화면 전체에 보임
         if (IsEndingPlaying())
@@ -199,6 +199,9 @@ public class TerminalManager : MonoBehaviour
                 RemovePane(pane);
             }
         }
+    }
+
+    // 활성 pane에 입력 중인 단어를 자동 완성한다(Tab)
     private void AutoComplete()
     {
         _focusedPane.AutoComplete();
@@ -279,20 +282,23 @@ public class TerminalManager : MonoBehaviour
         return _panes.Count < _state.PaneCapacity;
     }
 
-    // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다(더 나눌 수 없으면 가장 큰 pane을 나눔)
+    // 활성 pane을 반으로 나눠 새 pane을 추가하고 포커스를 옮긴다(더 나눌 수 없으면 경고만 띄움)
     private void AddPane()
     {
-        if (!HasPaneRoom())
+        // 엔딩은 화면 전체에서 보여 줌
+        if (!HasPaneRoom() || IsEndingPlaying())
         {
             return;
         }
 
         // 첫 pane은 나눌 pane이 없음
-        TerminalPane target = _focusedPane == null ? null : _layout.FindSplitTarget(_focusedPane);
-        if (target != null || _panes.Count == 0)
+        if (_focusedPane != null && !_layout.CanSplit(_focusedPane))
         {
-            Focus(OpenPane(target));
+            _focusedPane.Session.ShowNotice(MinimumPaneText);
+            return;
         }
+
+        Focus(OpenPane(_focusedPane));
     }
 
     // target pane을 반으로 나눠 새 세션을 연결한 pane을 띄운다(target이 null이면 첫 pane)

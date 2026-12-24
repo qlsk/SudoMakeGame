@@ -28,7 +28,7 @@ public class PaneLayoutTests
     }
 
     [Test]
-    public void SplittingNewPane_StopsAtMinimumAndUsesLargestPane()
+    public void SplittingNewPane_StopsAtMinimum()
     {
         // 새 pane을 이어서 나누면 1/2, 1/4, 1/8로 작아짐
         SplitFrom(_panes[0]);
@@ -38,9 +38,10 @@ public class PaneLayoutTests
         SplitFrom(_panes[2]);
         AssertSize(_panes[3], 480f, 540f);
 
-        // 다섯 번째는 더 나눌 수 없는 네 번째 대신 가장 큰 첫 pane을 나눔
-        Assert.That(_layout.FindSplitTarget(_panes[3]), Is.EqualTo(_panes[0]));
-        SplitFrom(_panes[3]);
+        // 가장 작은 네 번째는 더 나눌 수 없고, 다른 pane은 나눌 수 있음
+        Assert.That(_layout.CanSplit(_panes[3]), Is.False);
+        Assert.That(_layout.CanSplit(_panes[0]), Is.True);
+        SplitFrom(_panes[0]);
         AssertSize(_panes[0], 960f, 540f);
         AssertSize(_panes[4], 960f, 540f);
         AssertSize(_panes[3], 480f, 540f);
@@ -52,13 +53,13 @@ public class PaneLayoutTests
         // 폭 4칸 × 높이 2칸이 모두 차면 더 나눌 pane이 없음
         for (int i = 0; i < 7; i++)
         {
-            SplitFrom(_panes[^1]);
+            SplitFrom(_panes.Find(pane => _layout.CanSplit(pane)));
         }
 
         foreach (TerminalPane pane in _panes)
         {
             AssertSize(pane, 480f, 540f);
-            Assert.That(_layout.FindSplitTarget(pane), Is.Null);
+            Assert.That(_layout.CanSplit(pane), Is.False);
         }
     }
 
@@ -74,7 +75,7 @@ public class PaneLayoutTests
         _layout.Remove(_panes[3]);
         _layout.Apply();
         AssertSize(_panes[2], 960f, 540f);
-        Assert.That(_layout.FindSplitTarget(_panes[2]), Is.EqualTo(_panes[2]));
+        Assert.That(_layout.CanSplit(_panes[2]), Is.True);
     }
 
     [Test]
@@ -89,10 +90,9 @@ public class PaneLayoutTests
         AssertSize(_panes[3], 2000f, 500f);
     }
 
-    // focused에 포커스가 있을 때 화면 추가 단축키를 누른 것처럼 pane을 하나 더 띄운다
-    private void SplitFrom(TerminalPane focused)
+    // target에 포커스가 있을 때 화면 추가 단축키를 누른 것처럼 pane을 하나 더 띄운다
+    private void SplitFrom(TerminalPane target)
     {
-        TerminalPane target = _layout.FindSplitTarget(focused);
         TerminalPane pane = CreatePane();
         _layout.Split(target, pane, _layout.ShouldSplitVertically(target));
         _layout.Apply();
