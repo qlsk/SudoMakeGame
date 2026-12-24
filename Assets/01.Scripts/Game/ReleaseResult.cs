@@ -38,6 +38,7 @@ public class ReleaseResult
         state.TrySpend(new ResourceAmount(ResourceType.Package, Packages));
         state.Add(ResourceType.Money, Revenue);
         state.Add(ResourceType.Fans, Fans);
+        state.LiveStream.Start(Fans);
         state.RecordRelease();
     }
 }

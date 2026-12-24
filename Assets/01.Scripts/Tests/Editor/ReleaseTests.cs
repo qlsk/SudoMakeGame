@@ -92,6 +92,64 @@ public class ReleaseTests
         AssertClose(Release(10).Fans, 120d);
     }
 
+    [Test]
+    public void LiveStream_GivesFansPerKeyForThirtySeconds()
+    {
+        // 5레벨은 키 1번에 배포로 얻은 팬의 1%
+        _state.RaiseSkill(SkillType.LiveStream, 5);
+        _state.RecordKeystroke();
+        AssertAmount(ResourceType.Fans, 0d);
+        Release(10);
+        _state.WriteCode();
+        _state.RecordKeystroke();
+        AssertAmount(ResourceType.Fans, 40.8d);
+
+        // 다시 배포하면 새 배포를 기준으로 30초를 다시 셈
+        _state.Tick(29d);
+        Release(20);
+        AssertClose(_state.LiveStream.GainedFans, 0d);
+        _state.Tick(29d);
+        _state.RecordKeystroke();
+        AssertAmount(ResourceType.Fans, 121.6d);
+
+        // 30초가 지나면 더 받지 않음
+        _state.Tick(1d);
+        _state.RecordKeystroke();
+        AssertAmount(ResourceType.Fans, 121.6d);
+    }
+
+    [Test]
+    public void LiveStream_NeedsSkill()
+    {
+        Release(10);
+        _state.RecordKeystroke();
+        Assert.That(_state.LiveStream.IsLive, Is.False);
+        AssertAmount(ResourceType.Fans, 40d);
+    }
+
+    [Test]
+    public void LiveStream_ShowsRemainingTimeOnlyWhileLive()
+    {
+        // 배포하는 Enter로는 방송 팬이 늘지 않음
+        _state.RaiseSkill(SkillType.LiveStream, 5);
+        _state.Add(ResourceType.Package, 100d);
+        _session.Submit("./bin/release");
+        Assert.That(GetScreen(), Does.Not.Contain("라이브 방송"));
+        _session.HandleKey(Key.Enter);
+        Assert.That(GetScreen(), Does.Contain("라이브 방송").And.Contain("30초").And.Contain("늘어난 팬"));
+        AssertAmount(ResourceType.Fans, 400d);
+
+        // 다른 pane에서 친 키로 얻은 팬이 다음 갱신에 보임
+        _state.WriteCode();
+        _state.WriteCode();
+        _state.Tick(10d);
+        _session.Tick(0.2f);
+        Assert.That(GetScreen(), Does.Contain("20초").And.Contain("+8<"));
+        _state.Tick(20d);
+        _session.Tick(0.2f);
+        Assert.That(GetScreen(), Does.Not.Contain("라이브 방송").And.Contain("배포 완료"));
+    }
+
     // 패키지를 채우고 배포한 결과를 돌려준다
     private ReleaseResult Release(int packages)
     {

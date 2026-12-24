@@ -8,6 +8,7 @@ public class ReleaseScreen
     private const int CompactValueColumn = 12;
 
     private const string SuccessColor = "#3FB950";
+    private const string LiveColor = "#E3B341";
 
     // 맨 위에 그리는 release 글자와 대표 색
     private const string TitleColor = "#F778BA";
@@ -23,13 +24,25 @@ public class ReleaseScreen
 
     // 미리보기와 마지막 결과를 상자로 넣는다(결과가 없으면 null, 안내가 있으면 맨 아래에 보임)
     public void Build(
-        List<string> lines, int columns, int rows, ReleaseResult preview, ReleaseResult lastResult, string message)
+        List<string> lines,
+        int columns,
+        int rows,
+        ReleaseResult preview,
+        ReleaseResult lastResult,
+        LiveStream liveStream,
+        string message)
     {
         _frame.Begin(lines, columns, rows);
         AddPreview(preview);
         if (lastResult != null)
         {
             AddResult(lastResult);
+        }
+
+        // 방송 중에만 남은 시간과 얻은 팬을 보임
+        if (liveStream.IsLive)
+        {
+            AddLiveStream(liveStream);
         }
 
         _frame.AddBorder();
@@ -58,6 +71,14 @@ public class ReleaseScreen
         AddValue("판매량", $"{TerminalFormat.Number(result.Packages)}개");
         AddValue("수익", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Revenue)}", SuccessColor));
         AddValue("획득 팬", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Fans)}", SuccessColor));
+    }
+
+    // 진행 중인 라이브 방송을 넣는다
+    private void AddLiveStream(LiveStream liveStream)
+    {
+        _frame.AddBorder("라이브 방송", LiveColor);
+        AddValue("남은 시간", TerminalFormat.Duration(liveStream.RemainingSeconds));
+        AddValue("늘어난 팬", ScreenFrame.Colorize($"+{TerminalFormat.Number(liveStream.GainedFans)}", LiveColor));
     }
 
     private void AddValue(string name, string value)

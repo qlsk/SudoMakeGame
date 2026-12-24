@@ -80,7 +80,13 @@ public class ReleaseProgram : IProgram
     {
         _elapsedSeconds = 0f;
         _screen.Build(
-            _lines, _session.Columns, _session.Rows, ReleaseResult.Preview(_state), _lastResult, _message);
+            _lines,
+            _session.Columns,
+            _session.Rows,
+            ReleaseResult.Preview(_state),
+            _lastResult,
+            _state.LiveStream,
+            _message);
         _session.SetScreen(_lines);
     }
 }

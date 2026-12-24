@@ -74,6 +74,9 @@ public class GameState
     // 고치면 코드를 받는 버그 목록
     public BugTracker Bugs { get; }
 
+    // 배포한 뒤 키를 칠 때마다 팬을 주는 방송
+    public LiveStream LiveStream { get; }
+
     // 진행 중인 빌드(없으면 null, 한 번에 하나만 할 수 있음)
     public BuildJob CurrentBuild { get; private set; }
 
@@ -157,6 +160,9 @@ public class GameState
         1d + Math.Sqrt(GetAmount(ResourceType.Fans)) / _balance.FanRevenueDivisor;
     public double MarketingMultiplier => 1d + GetSkillEffect(SkillType.Marketing);
 
+    // 라이브 방송 중에 키 1번으로 더 얻는 팬의 비율(배포로 얻은 팬 기준)
+    public double LiveStreamFanRate => GetSkillEffect(SkillType.LiveStream);
+
     // 띄울 수 있는 pane 수
     public int PaneCapacity =>
         Math.Min(_balance.BasePanes + (int)GetSkillEffect(SkillType.Tmux), _balance.MaxPanes);
@@ -170,6 +176,7 @@ public class GameState
         _balance = balance;
         _random = random ?? new Random();
         Bugs = new BugTracker(balance, _random);
+        LiveStream = new LiveStream(this);
 
         // 암호는 따로 만들어 버그와 크리티컬의 무작위 순서를 바꾸지 않음
         Secret = AdminSecret.Create(balance, new Random());
@@ -345,15 +352,16 @@ public class GameState
         }
     }
 
-    // 키 1번을 기록하고 몰입을 채운다(code, build, debug가 함께 씀)
+    // 키 1번을 기록하고 몰입과 방송의 팬을 채운다(code, build, debug가 함께 씀)
     public void RecordKeystroke()
     {
         TotalKeystrokes++;
         _idleSeconds = 0d;
         Flow = Math.Min(_balance.MaxFlow, Flow + _balance.FlowPerKey);
+        LiveStream.Type();
     }
 
-    // 흐른 시간만큼 자동 타이핑, 몰입 감소, 잠깐 붙는 배율, 진행 중인 빌드를 적용한다
+    // 흐른 시간만큼 자동 타이핑, 몰입 감소, 잠깐 붙는 배율, 방송, 진행 중인 빌드를 적용한다
     public void Tick(double deltaTime)
     {
         if (deltaTime <= 0d)
@@ -370,10 +378,11 @@ public class GameState
         DecayFlow(deltaTime);
         _refactoringSeconds = Math.Max(0d, _refactoringSeconds - deltaTime);
         FlowBurstSeconds = Math.Max(0d, FlowBurstSeconds - deltaTime);
+        LiveStream.Tick(deltaTime);
         CurrentBuild?.Advance(deltaTime);
     }
 
-    // 저장할 진행을 담아 돌려준다(몰입과 잠깐 붙는 배율은 타이핑하는 동안만 유지되므로 저장하지 않음)
+    // 저장할 진행을 담아 돌려준다(몰입, 잠깐 붙는 배율, 방송은 타이핑하는 동안만 유지되므로 저장하지 않음)
     public SaveData Capture()
     {
         SaveData data = new()
@@ -416,6 +425,7 @@ public class GameState
         _flowBurstKeys = 0;
         _refactoringSeconds = 0d;
         FlowBurstSeconds = 0d;
+        LiveStream.Stop();
 
         // 스킬을 되살림
         _skillLevels.Clear();
