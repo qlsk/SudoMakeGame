@@ -23,12 +23,14 @@ public class ReleaseScreen
     private readonly ScreenFrame _frame = new(ProgramNames.Release, Art, TitleColor);
 
     // 미리보기와 마지막 결과를 상자로 넣는다(결과가 없으면 null, 안내가 있으면 맨 아래에 보임)
+    // resultRatio는 결과의 숫자를 얼마나 올려 보일지 정하는 비율(0~1)
     public void Build(
         List<string> lines,
         int columns,
         int rows,
         ReleaseResult preview,
         ReleaseResult lastResult,
+        double resultRatio,
         LiveStream liveStream,
         string message)
     {
@@ -36,7 +38,7 @@ public class ReleaseScreen
         AddPreview(preview);
         if (lastResult != null)
         {
-            AddResult(lastResult);
+            AddResult(lastResult, resultRatio);
         }
 
         // 방송 중에만 남은 시간과 얻은 팬을 보임
@@ -65,12 +67,12 @@ public class ReleaseScreen
     }
 
     // 마지막 배포의 결과를 넣는다
-    private void AddResult(ReleaseResult result)
+    private void AddResult(ReleaseResult result, double ratio)
     {
         _frame.AddBorder("배포 완료", SuccessColor);
-        AddValue("판매량", $"{TerminalFormat.Number(result.Packages)}개");
-        AddValue("수익", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Revenue)}", SuccessColor));
-        AddValue("획득 팬", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Fans)}", SuccessColor));
+        AddValue("판매량", $"{TerminalFormat.Number(result.Packages * ratio)}개");
+        AddValue("수익", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Revenue * ratio)}", SuccessColor));
+        AddValue("획득 팬", ScreenFrame.Colorize($"+{TerminalFormat.Number(result.Fans * ratio)}", SuccessColor));
     }
 
     // 진행 중인 라이브 방송을 넣는다

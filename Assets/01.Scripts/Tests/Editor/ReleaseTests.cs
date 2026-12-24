@@ -40,7 +40,13 @@ public class ReleaseTests
         AssertAmount(ResourceType.Fans, 52d);
         Assert.That(_state.ReleaseCount, Is.EqualTo(1));
         Assert.That(_session.IsProgramRunning, Is.True);
-        Assert.That(GetScreen(), Does.Contain("배포 완료").And.Contain("판매량"));
+        Assert.That(GetScreen(), Does.Contain("배포 완료").And.Contain("판매량").And.Not.Contain("+195"));
+
+        // 결과는 0에서 0.6초 동안 올라감
+        _session.Tick(0.3f);
+        Assert.That(GetScreen(), Does.Contain("+97<").And.Contain("+26<"));
+        _session.Tick(0.3f);
+        Assert.That(GetScreen(), Does.Contain("13개").And.Contain("+195<").And.Contain("+52<"));
     }
 
     [Test]

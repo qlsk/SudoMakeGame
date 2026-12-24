@@ -27,6 +27,9 @@ public class CodeProgram : IProgram
 
     private TerminalSession _session;
 
+    // 얻은 코드가 올라가며 보이게 하는 숫자
+    private readonly RollingNumber _code;
+
     // 상태 줄에 표시 중인 코드(소수점은 버림)와 키당 코드
     private double _shownCode;
     private double _shownCodePerKey;
@@ -41,6 +44,7 @@ public class CodeProgram : IProgram
     public CodeProgram(GameState state)
     {
         _state = state;
+        _code = new RollingNumber(state.GetAmount(ResourceType.Code));
     }
 
     public void Start(TerminalSession session)
@@ -88,6 +92,10 @@ public class CodeProgram : IProgram
             isChanged = true;
         }
 
+        // 다른 pane이나 AI가 바꾼 코드까지 올라가며 보임
+        _code.SetTarget(_state.GetAmount(ResourceType.Code));
+        _code.Tick(deltaTime);
+
         // 시간이 지난 크리티컬 표시를 지움
         if (_criticalSeconds > 0f)
         {
@@ -99,9 +107,9 @@ public class CodeProgram : IProgram
             }
         }
 
-        // 다른 pane이나 AI가 코드를 바꾸거나 시간이 흘러 값이 달라졌을 때만 상태 줄을 다시 그림
+        // 보이는 값이 달라졌을 때만 상태 줄을 다시 그림
         if (isChanged
-            || Math.Floor(_state.GetAmount(ResourceType.Code)) != _shownCode
+            || Math.Floor(_code.Value) != _shownCode
             || _state.CodePerKey != _shownCodePerKey
             || Math.Ceiling(_state.FlowBurstSeconds) != _shownBurstSeconds)
         {
@@ -124,7 +132,8 @@ public class CodeProgram : IProgram
     // 현재 코드와 키당 코드, 크리티컬, 몰입 폭발을 상태 줄에 표시한다
     private void ShowStatus()
     {
-        _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
+        _code.SetTarget(_state.GetAmount(ResourceType.Code));
+        _shownCode = Math.Floor(_code.Value);
         _shownCodePerKey = _state.CodePerKey;
         _shownBurstSeconds = Math.Ceiling(_state.FlowBurstSeconds);
 

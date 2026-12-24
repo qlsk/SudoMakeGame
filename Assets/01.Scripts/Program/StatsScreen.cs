@@ -40,10 +40,31 @@ public class StatsScreen
     private readonly GameState _state;
     private readonly UnlockRules _rules;
 
+    // 얻은 재화가 올라가며 보이게 하는 숫자
+    private readonly Dictionary<ResourceType, RollingNumber> _amounts = new();
+
     public StatsScreen(GameState state)
     {
         _state = state;
         _rules = new UnlockRules(state);
+        foreach (ResourceBalance resource in state.Balance.Resources)
+        {
+            _amounts[resource.Type] = new RollingNumber(state.GetAmount(resource.Type));
+        }
+    }
+
+    // 재화의 숫자를 흐른 시간만큼 올리고, 올라가는 중이거나 방금 다 올라간 숫자가 있는지 돌려준다
+    public bool TickAmounts(float deltaTime)
+    {
+        bool isRolling = false;
+        foreach (KeyValuePair<ResourceType, RollingNumber> amount in _amounts)
+        {
+            amount.Value.SetTarget(_state.GetAmount(amount.Key));
+            isRolling |= amount.Value.IsRolling;
+            amount.Value.Tick(deltaTime);
+        }
+
+        return isRolling;
     }
 
     // 화면 폭에 맞는 줄을 만들어 목록에 담는다
@@ -88,7 +109,7 @@ public class StatsScreen
             {
                 AddValue(
                     resource.DisplayName,
-                    TerminalFormat.Number(_state.GetAmount(resource.Type)),
+                    TerminalFormat.Number(_amounts[resource.Type].Value),
                     GetResourceInfo(resource.Type));
             }
         }

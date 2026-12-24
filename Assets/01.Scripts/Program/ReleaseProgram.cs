@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
 // 지금 배포하면 받을 값을 실시간으로 보여 주고, Enter를 누를 때마다 가진 패키지를 모두 배포하는 프로그램
@@ -6,6 +7,10 @@ public class ReleaseProgram : IProgram
 {
     // 미리보기를 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
+
+    // 배포 결과가 0에서 끝까지 올라가는 시간과 그동안 다시 그리는 간격(초)
+    private const float RollSeconds = 0.6f;
+    private const float RollRefreshSeconds = 0.05f;
 
     private const string StatusText = "release  Enter 배포";
 
@@ -23,6 +28,9 @@ public class ReleaseProgram : IProgram
 
     // 마지막으로 그린 뒤 흐른 시간
     private float _elapsedSeconds;
+
+    // 마지막 결과가 끝까지 올라가기까지 남은 시간(초)
+    private float _rollSeconds;
 
     public ReleaseProgram(GameState state)
     {
@@ -54,8 +62,12 @@ public class ReleaseProgram : IProgram
     public void Tick(float deltaTime)
     {
         // 다른 pane의 빌드나 시간이 바꾼 값을 정해진 간격마다 반영
+        // 결과가 올라가는 동안에는 더 자주 그림
         _elapsedSeconds += deltaTime;
-        if (_elapsedSeconds >= RefreshSeconds)
+        bool isRolling = _rollSeconds > 0f;
+        _rollSeconds = Math.Max(0f, _rollSeconds - deltaTime);
+        bool isRollFinished = isRolling && _rollSeconds <= 0f;
+        if (isRollFinished || _elapsedSeconds >= (isRolling ? RollRefreshSeconds : RefreshSeconds))
         {
             Render();
         }
@@ -72,6 +84,7 @@ public class ReleaseProgram : IProgram
         _message = ReleaseResult.TryRelease(_state, out _lastResult)
             ? string.Empty
             : "배포할 패키지가 없습니다. 먼저 build로 빌드하세요.";
+        _rollSeconds = _lastResult != null ? RollSeconds : 0f;
         Render();
     }
 
@@ -85,6 +98,7 @@ public class ReleaseProgram : IProgram
             _session.Rows,
             ReleaseResult.Preview(_state),
             _lastResult,
+            1d - _rollSeconds / RollSeconds,
             _state.LiveStream,
             _message);
         _session.SetScreen(_lines);

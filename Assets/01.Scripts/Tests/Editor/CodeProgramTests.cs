@@ -36,9 +36,11 @@ public class CodeProgramTests
     [Test]
     public void Status_ChangesOnlyWithValues()
     {
-        // 다른 pane이 코드를 얻으면 다음 프레임에 반영
+        // 다른 pane이 코드를 얻으면 0.3초 동안 올라가며 반영
         _state.Add(ResourceType.Code, 1234d);
-        _session.Tick(0.1f);
+        _session.Tick(0.15f);
+        Assert.That(_session.StatusText, Is.EqualTo("코드 617  키당 1"));
+        _session.Tick(0.15f);
         Assert.That(_session.StatusText, Is.EqualTo("코드 1.23k  키당 1"));
 
         // 다른 재화가 바뀌거나 보이는 값이 같으면 다시 그리지 않음
@@ -53,6 +55,16 @@ public class CodeProgramTests
         _state.RaiseSkill(SkillType.BasicProgramming);
         _session.Tick(0.1f);
         Assert.That(_session.StatusText, Is.EqualTo("코드 1.23k  키당 3"));
+    }
+
+    [Test]
+    public void Status_DropsAtOnceWhenCodeIsSpent()
+    {
+        _state.Add(ResourceType.Code, 1234d);
+        _session.Tick(0.3f);
+        _state.TrySpend(new ResourceAmount(ResourceType.Code, 1000d));
+        _session.Tick(0.01f);
+        Assert.That(_session.StatusText, Is.EqualTo("코드 234  키당 1"));
     }
 
     [Test]
@@ -133,7 +145,7 @@ public class CodeProgramTests
         _state.RaiseSkill(SkillType.FileSystem);
         _state.RaiseSkill(SkillType.Compression);
         _session.Columns = 34;
-        _session.Tick(0.1f);
+        _session.Tick(0.3f);
         Assert.That(_session.StatusText, Is.EqualTo("9.99k 키당 840"));
 
         // 크리티컬은 얻은 코드만, 몰입 폭발은 남은 시간까지 보임

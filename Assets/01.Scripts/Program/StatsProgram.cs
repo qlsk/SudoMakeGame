@@ -7,6 +7,9 @@ public class StatsProgram : IProgram
     // 화면을 다시 그리는 간격(초)
     private const float RefreshSeconds = 0.2f;
 
+    // 재화가 올라가는 동안 다시 그리는 간격(초)
+    private const float RollRefreshSeconds = 0.05f;
+
     private const string StatusText = "stats";
 
     private readonly GameState _state;
@@ -49,9 +52,10 @@ public class StatsProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 정해진 간격마다 최신 값으로 다시 그림
+        // 정해진 간격마다 최신 값으로 다시 그림(재화가 올라가는 동안에는 더 자주)
         _elapsedSeconds += deltaTime;
-        if (_elapsedSeconds >= RefreshSeconds)
+        bool isRolling = _screen.TickAmounts(deltaTime);
+        if (_elapsedSeconds >= (isRolling ? RollRefreshSeconds : RefreshSeconds))
         {
             Render();
         }

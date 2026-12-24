@@ -71,7 +71,9 @@ public class StatsProgramTests
     {
         OpenStats();
         _state.Add(ResourceType.Code, 499d);
-        _session.Tick(0.2f);
+        _session.Tick(0.15f);
+        Assert.That(GetScreen(), Does.Not.Contain("500"));
+        _session.Tick(0.15f);
         Assert.That(GetScreen(), Does.Contain("500"));
     }
 
