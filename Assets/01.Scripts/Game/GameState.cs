@@ -495,11 +495,11 @@ public class GameState
         LiveStream.Stop();
         _autoDebugger.Reset();
 
-        // 스킬을 되살림(최대 레벨이 줄어든 스킬은 지금 최대 레벨로 맞춤)
+        // 스킬을 되살림
         _skillLevels.Clear();
         foreach (KeyValuePair<SkillType, int> skill in data.SkillLevels)
         {
-            _skillLevels[skill.Key] = Math.Min(skill.Value, _skills[skill.Key].MaxLevel);
+            _skillLevels[skill.Key] = skill.Value;
         }
 
         // 저장에 없는 재화는 0으로 둠

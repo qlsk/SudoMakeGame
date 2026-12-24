@@ -24,7 +24,7 @@ public class SkillTextTests
         AssertEffect(type, level, expected);
     }
 
-    [TestCase(SkillType.Tmux, 2, "동시에 띄울 수 있는 pane 3개")]
+    [TestCase(SkillType.Tmux, 3, "동시에 띄울 수 있는 pane 4개")]
     [TestCase(SkillType.BasicProgramming, 10, "코드 획득량 21")]
     [TestCase(SkillType.GoldMaster, 5, "빌드 크리티컬 데미지 ×7.00")]
     [TestCase(SkillType.QualityAssurance, 5, "버그 보상 ×2.80")]

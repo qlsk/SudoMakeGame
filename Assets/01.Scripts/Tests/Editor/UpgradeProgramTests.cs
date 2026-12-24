@@ -52,7 +52,7 @@ public class UpgradeProgramTests
             "  │   ├── CPU [1/5]",
             "  │   └── 스토어 입점 [2/10]",
             "  │       └── 마케팅 [0/10]",
-            "  ├── tmux [1/2]",
+            "  ├── tmux [1/3]",
             "  │   └── 마우스 [0/1]",
             "  └── ???",
             "====")));
@@ -144,10 +144,13 @@ public class UpgradeProgramTests
         // 사기 전에도, 최대 레벨이 된 뒤에도 보임
         const string controls = "\n조작 Ctrl + T 추가, Ctrl + W 닫기, Ctrl + Tab 이동\n";
         Assert.That(GetScreen(), Does.Contain($"pane 1개 > 2개{controls}비용"));
-        _state.Add(ResourceType.Code, 6300d);
-        _session.HandleKey(Key.Enter);
-        _session.HandleKey(Key.Enter);
-        Assert.That(GetScreen(), Does.Contain($"pane 3개{controls}MAX"));
+        _state.Add(ResourceType.Code, 126300d);
+        for (int i = 0; i < 3; i++)
+        {
+            _session.HandleKey(Key.Enter);
+        }
+
+        Assert.That(GetScreen(), Does.Contain($"pane 4개{controls}MAX"));
     }
 
     [Test]

@@ -309,19 +309,19 @@ public class GameStateTests
     }
 
     [Test]
-    public void PaneCapacity_GrowsWithTmuxAndQaUpToFour()
+    public void PaneCapacity_GrowsWithTmuxAndQaUpToFive()
     {
         Assert.That(_state.PaneCapacity, Is.EqualTo(1));
         _state.RaiseSkill(SkillType.Tmux);
         Assert.That(_state.PaneCapacity, Is.EqualTo(2));
-        _state.RaiseSkill(SkillType.Tmux, 2);
-        Assert.That(_state.PaneCapacity, Is.EqualTo(3));
+        _state.RaiseSkill(SkillType.Tmux, 3);
+        Assert.That(_state.PaneCapacity, Is.EqualTo(4));
 
         // QA는 레벨과 상관없이 배울 때 한 번만 늘림
         _state.RaiseSkill(SkillType.QualityAssurance);
-        Assert.That(_state.PaneCapacity, Is.EqualTo(4));
+        Assert.That(_state.PaneCapacity, Is.EqualTo(5));
         _state.RaiseSkill(SkillType.QualityAssurance, 5);
-        Assert.That(_state.PaneCapacity, Is.EqualTo(4));
+        Assert.That(_state.PaneCapacity, Is.EqualTo(5));
     }
 
     [Test]
