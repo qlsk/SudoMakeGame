@@ -46,7 +46,7 @@ public class BootProgramTests
     public void Menu_ShowsLogoBootLogAndChoices()
     {
         Assert.That(GetScreen(), Does.StartWith(
-            GetLogo(27)
+            GetLogo(25)
             + "\n[  OK  ] Started Terminal Service.\n"
             + "[  OK  ] Mounted /home.\n"
             + "[  OK  ] Reached target SudoMakeGame.\n"
@@ -65,12 +65,21 @@ public class BootProgramTests
         // 폭이 바뀌면 다시 가운데에 맞춤
         _session.Columns = 126;
         _session.Tick(0f);
-        Assert.That(GetScreen(), Does.StartWith(GetLogo(50)));
+        Assert.That(GetScreen(), Does.StartWith(GetLogo(48)));
 
         // 로고보다 좁으면 왼쪽에 붙임
         _session.Columns = 20;
         _session.Tick(0f);
         Assert.That(GetScreen(), Does.StartWith(GetLogo(0)));
+    }
+
+    [Test]
+    public void Logo_UsesThreeColors()
+    {
+        // S의 첫 줄에는 육각형 위쪽(파랑)과 S(초록), 마지막 줄에는 아래쪽(노랑)이 있음
+        Assert.That(_session.ScreenLines[4], Does.Contain("<color=#58A6FF>####</color>")
+            .And.Contain("<color=#3FB950>##########</color>"));
+        Assert.That(_session.ScreenLines[15], Does.Contain("<color=#E3B341>################</color>"));
     }
 
     [Test]
@@ -298,19 +307,22 @@ public class BootProgramTests
     {
         string[] logo =
         {
-            @"      ______________",
-            @"     /              \",
-            @"    /                \",
-            @"   /    ##########    \",
-            @"  /    ############    \",
-            @" /     ###              \",
-            @"/      ###########       \",
-            @"\       ###########      /",
-            @" \              ###     /",
-            @"  \    ############    /",
-            @"   \    ##########    /",
-            @"    \                /",
-            @"     \______________/",
+            "       ################",
+            "      ##################",
+            "     ####            ####",
+            "    ####              ####",
+            "   ####   ##########   ####",
+            "  ####   ############   ####",
+            " ####    ###             ####",
+            "####     ###########      ####",
+            "####      ###########     ####",
+            " ####             ###    ####",
+            "  ####   ############   ####",
+            "   ####   ##########   ####",
+            "    ####              ####",
+            "     ####            ####",
+            "      ##################",
+            "       ################",
         };
         string space = new(' ', indent);
         return string.Concat(Array.ConvertAll(logo, line => $"{space}{line}\n"));

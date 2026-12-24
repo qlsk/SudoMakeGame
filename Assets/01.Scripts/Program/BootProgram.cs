@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,24 +30,32 @@ public class BootProgram : IProgram
     private const string SecondMenu = "2";
     private const string LocalMenu = "3";
 
+    // 로고 육각형의 위쪽 절반과 아래쪽 절반 색(S는 SuccessColor)
+    private const string LogoTopColor = "#58A6FF";
+    private const string LogoBottomColor = "#E3B341";
+
     // 화면 위쪽 가운데에 보일 게임 로고(육각형 안의 S)와 가장 넓은 줄의 글자 수
-    private const int LogoWidth = 26;
+    // 글자는 색을 뜻하고(b 파랑, y 노랑, g 초록) 화면에는 모두 #으로 나옴
+    private const int LogoWidth = 30;
 
     private static readonly string[] Logo =
     {
-        @"      ______________",
-        @"     /              \",
-        @"    /                \",
-        @"   /    ##########    \",
-        @"  /    ############    \",
-        @" /     ###              \",
-        @"/      ###########       \",
-        @"\       ###########      /",
-        @" \              ###     /",
-        @"  \    ############    /",
-        @"   \    ##########    /",
-        @"    \                /",
-        @"     \______________/",
+        "       bbbbbbbbbbbbbbbb",
+        "      bbbbbbbbbbbbbbbbbb",
+        "     bbbb            bbbb",
+        "    bbbb              bbbb",
+        "   bbbb   gggggggggg   bbbb",
+        "  bbbb   gggggggggggg   bbbb",
+        " bbbb    ggg             bbbb",
+        "bbbb     ggggggggggg      bbbb",
+        "yyyy      ggggggggggg     yyyy",
+        " yyyy             ggg    yyyy",
+        "  yyyy   gggggggggggg   yyyy",
+        "   yyyy   gggggggggg   yyyy",
+        "    yyyy              yyyy",
+        "     yyyy            yyyy",
+        "      yyyyyyyyyyyyyyyyyy",
+        "       yyyyyyyyyyyyyyyy",
     };
 
     private static readonly string[] BootLog =
@@ -322,7 +331,7 @@ public class BootProgram : IProgram
         string indent = new(' ', Mathf.Max(0, (_columns - LogoWidth) / 2));
         foreach (string line in Logo)
         {
-            _lines.Add(ScreenFrame.Colorize(indent + line, SuccessColor));
+            _lines.Add(indent + PaintLogoLine(line));
         }
 
         _lines.Add(string.Empty);
@@ -339,6 +348,21 @@ public class BootProgram : IProgram
         _lines.Add(string.Empty);
         _lines.Add(message);
         _session.SetScreen(_lines);
+    }
+
+    // 로고 한 줄에서 같은 글자가 이어진 곳마다 그 색의 #으로 바꾼다
+    private static string PaintLogoLine(string line)
+    {
+        return Regex.Replace(line, "b+|y+|g+", match =>
+        {
+            string color = match.Value[0] switch
+            {
+                'b' => LogoTopColor,
+                'y' => LogoBottomColor,
+                _ => SuccessColor,
+            };
+            return ScreenFrame.Colorize(new string('#', match.Length), color);
+        });
     }
 
     // 실패한 이유를 한 줄로 바꾼다(예상하지 못한 오류는 콘솔에도 남김)
