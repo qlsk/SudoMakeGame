@@ -297,6 +297,12 @@ public class GameState
         Add(ResourceType.Code, amount + bonus);
         RecordKeystroke();
 
+        // 크리티컬이 터지면 핫 리로드 레벨만큼 진행 중인 빌드를 앞당김
+        if (isCritical && HasSkill(SkillType.HotReload))
+        {
+            CurrentBuild?.Advance(GetSkillEffect(SkillType.HotReload));
+        }
+
         // 버그는 QA를 배운 뒤부터 생김
         if (HasSkill(SkillType.QualityAssurance))
         {

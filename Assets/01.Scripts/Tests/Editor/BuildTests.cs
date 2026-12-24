@@ -135,6 +135,28 @@ public class BuildTests
     }
 
     [Test]
+    public void HotReload_ShortensBuildOnCodeCritical()
+    {
+        // 배우기 전에는 크리티컬이 터져도 그대로
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        Assert.That(BuildJob.TryStart(_state, GetScale(GameScale.Indie), out BuildJob job), Is.True);
+        CountCriticals(20);
+        Assert.That(job.RemainingSeconds, Is.EqualTo(20d).Within(Tolerance));
+
+        // 2레벨은 크리티컬 1번에 0.2초
+        _state.RaiseSkill(SkillType.HotReload, 2);
+        int criticals = CountCriticals(50);
+        Assert.That(criticals, Is.GreaterThan(0));
+        Assert.That(job.RemainingSeconds, Is.EqualTo(20d - criticals * 0.2d).Within(Tolerance));
+
+        // 크리티컬만으로도 빌드가 끝나고, 빌드가 없으면 아무 일도 없음
+        CountCriticals(400);
+        Assert.That(job.IsCompleted, Is.True);
+        Assert.That(_state.GetAmount(ResourceType.Package), Is.EqualTo(10d));
+        Assert.That(_state.BuildCount, Is.EqualTo(1));
+    }
+
+    [Test]
     public void Finish_IgnoresKeysForOneSecond()
     {
         _session.Submit("./bin/build");
@@ -229,6 +251,12 @@ public class BuildTests
         _session.InterruptProgram();
         Assert.DoesNotThrow(() => _state.Add(ResourceType.Code, 1d));
         Assert.That(_session.ScreenLines, Is.Empty);
+    }
+
+    // code에서 키를 치고 터진 크리티컬을 센다
+    private int CountCriticals(int keys)
+    {
+        return Enumerable.Range(0, keys).Count(_ => _state.WriteCode().IsCritical);
     }
 
     private GameScaleBalance GetScale(GameScale scale)
