@@ -92,6 +92,99 @@ public class DebugProgramTests
         Assert.That(_session.IsLineInputEnabled, Is.True);
     }
 
+    [Test]
+    public void Fix_DoesNotContinueWithoutIssueTracker()
+    {
+        Bug first = CreateBug(BugSeverity.Minor);
+        Bug second = CreateBug(BugSeverity.Minor);
+        Open();
+        _session.Submit($"fix {first.Id}");
+        PressKeys(15);
+        Assert.That(first.State, Is.EqualTo(BugState.Fixed));
+        Assert.That(second.FixProgress, Is.EqualTo(0d));
+        Assert.That(GetScreen(), Does.EndWith("Enter를 누르면 돌아갑니다."));
+    }
+
+    [Test]
+    public void IssueTracker_ContinuesWithOldestBugUntilNoneLeft()
+    {
+        _state.RaiseSkill(SkillType.IssueTracker);
+        Bug first = CreateBug(BugSeverity.Minor);
+        Bug second = CreateBug(BugSeverity.Minor);
+        Bug third = CreateBug(BugSeverity.Minor);
+        Open();
+        _session.Submit($"fix {second.Id}");
+        PressKeys(10);
+
+        // 고친 결과를 남긴 채 가장 오래된 버그가 바로 시작됨
+        Assert.That(second.State, Is.EqualTo(BugState.Fixed));
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+        Assert.That(GetScreen(), Does.Contain($"#{first.Id}<pos").And.Contain(" 0 / 10"));
+        Assert.That(GetScreen(), Does.Match(
+            $"#{second.Id} 수정 완료  코드 \\+[\\d.]+\n아무 키나 눌러 고치세요.\nEnter를 누르면 돌아갑니다.$"));
+
+        // 치기 시작하면 앞 결과만 남고 Enter도 고치는 키가 됨
+        PressKeys(1);
+        _session.HandleKey(Key.Enter);
+        Assert.That(first.FixProgress, Is.EqualTo(2d));
+        Assert.That(GetScreen(), Does.Contain($"#{second.Id} 수정 완료").And.EndWith("아무 키나 눌러 고치세요."));
+
+        // 남은 버그가 없으면 예전처럼 Enter를 기다림
+        PressKeys(18);
+        Assert.That(first.State, Is.EqualTo(BugState.Fixed));
+        Assert.That(third.State, Is.EqualTo(BugState.Fixed));
+        Assert.That(GetScreen(), Does.Contain($"#{third.Id} 수정 완료").And.EndWith("Enter를 누르면 돌아갑니다."));
+        PressKeys(3);
+        Assert.That(_session.IsLineInputEnabled, Is.False);
+
+        // 돌아가면 고친 결과가 순서대로 남아 있음
+        _session.HandleKey(Key.Enter);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(GetScreen(), Does.Match(
+            $"fix {second.Id}\n#{second.Id} 수정 완료.*\n#{first.Id} 수정 완료.*\n#{third.Id} 수정 완료"));
+    }
+
+    [Test]
+    public void IssueTracker_ReturnsWithEnterBeforeTypingNextBug()
+    {
+        _state.RaiseSkill(SkillType.IssueTracker);
+        Bug first = CreateBug(BugSeverity.Minor);
+        Bug second = CreateBug(BugSeverity.Minor);
+        Open();
+        _session.Submit($"fix {first.Id}");
+        PressKeys(10);
+        _session.HandleKey(Key.Enter);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+        Assert.That(second.FixProgress, Is.EqualTo(0d));
+
+        // 직접 fix를 실행하면 첫 키부터 Enter도 고치는 키
+        _session.Submit($"fix {second.Id}");
+        Assert.That(GetScreen(), Does.Not.Contain("수정 완료").And.Not.Contain("돌아갑니다"));
+        _session.HandleKey(Key.Enter);
+        Assert.That(second.FixProgress, Is.EqualTo(1d));
+    }
+
+    [Test]
+    public void IssueTracker_ContinuesWhenBugIsFixedElsewhere()
+    {
+        _state.RaiseSkill(SkillType.IssueTracker);
+        Bug first = CreateBug(BugSeverity.Minor);
+        Bug second = CreateBug(BugSeverity.Minor);
+        Open();
+        _session.Submit($"fix {first.Id}");
+        PressKeys(3);
+        _state.Bugs.Remove(first);
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain($"#{first.Id} 이미 고쳐짐").And.Contain($"#{second.Id}<pos"));
+
+        // 자동 디버깅이 다음 버그를 고쳐도 안내는 그대로이고 Enter로 돌아갈 수 있음
+        second.FixProgress = 4d;
+        _session.Tick(0.1f);
+        Assert.That(GetScreen(), Does.Contain(" 4 / 10").And.EndWith("Enter를 누르면 돌아갑니다."));
+        _session.HandleKey(Key.Enter);
+        Assert.That(_session.IsLineInputEnabled, Is.True);
+    }
+
     [TestCase("fix", "사용법: fix <id>")]
     [TestCase("fix abc", "사용법: fix <id>")]
     [TestCase("fix 99", "#99 버그가 없습니다")]

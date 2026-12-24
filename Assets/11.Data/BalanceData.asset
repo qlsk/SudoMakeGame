@@ -238,6 +238,18 @@ MonoBehaviour:
     _costGrowth: 6.8
     _maxLevel: 5
     _effectPerLevel: 0.45
+  - _type: 28
+    _displayName: "\uC774\uC288 \uD2B8\uB798\uCEE4"
+    _hasPrerequisite: 1
+    _prerequisite: 17
+    _requiredLevel: 1
+    _requiredFans: 0
+    _cost:
+      _type: 0
+      _amount: 50000
+    _costGrowth: 1
+    _maxLevel: 1
+    _effectPerLevel: 0
   - _type: 18
     _displayName: "\uB9AC\uD329\uD130\uB9C1"
     _hasPrerequisite: 1

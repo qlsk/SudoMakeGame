@@ -49,4 +49,11 @@ public class BugFixer
         _state.StartRefactoring();
         return true;
     }
+
+    // 이어서 고칠 가장 오래된 버그를 찾는다(이슈 트래커를 배우지 않았거나 남은 버그가 없으면 null)
+    public Bug FindNext()
+    {
+        bool hasNext = _state.HasSkill(SkillType.IssueTracker) && _state.Bugs.Items.Count > 0;
+        return hasNext ? _state.Bugs.Items[0] : null;
+    }
 }

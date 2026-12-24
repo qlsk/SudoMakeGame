@@ -70,7 +70,7 @@ public class DebugScreen
         _frame.AddFramed($"{_frame.BuildBar(bug.FixProgress / amount, BarLength)}"
             + $" {TerminalFormat.Number(bug.FixProgress)} / {TerminalFormat.Number(amount)}");
         _frame.AddBorder();
-        lines.Add(message);
+        lines.AddRange(message.Split('\n'));
         _frame.InsertFittingHeader();
     }
 

@@ -62,6 +62,7 @@ public class SkillText
             SkillType.HotReload => "코드 크리티컬이 나면 빌드 시간",
             SkillType.QualityAssurance => $"debug 사용, pane +{balance.QualityAssurancePanes}, "
                 + (level == 0 ? "고치면 코드를 받는 버그 발생" : "버그 보상"),
+            SkillType.IssueTracker => "버그를 고치면 다음 버그의 fix 자동 실행",
             SkillType.Refactoring => $"버그를 고치고 {balance.RefactoringSeconds:0}초 동안 키당 코드",
             SkillType.AutoDebugging => "버그를 대신 고치는 타수",
             SkillType.ArtificialIntelligence => "코드를 대신 치는 자동 타수",

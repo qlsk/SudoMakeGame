@@ -17,6 +17,7 @@ public class SkillTextTests
     [TestCase(SkillType.QualityAssurance, 0, "debug 사용, pane +1, 고치면 코드를 받는 버그 발생")]
     [TestCase(SkillType.QualityAssurance, 1, "debug 사용, pane +1, 버그 보상 ×1.00 > ×1.45")]
     [TestCase(SkillType.AutoDebugging, 0, "버그를 대신 고치는 타수 0.0타/초 > 0.2타/초")]
+    [TestCase(SkillType.IssueTracker, 0, "버그를 고치면 다음 버그의 fix 자동 실행")]
     [TestCase(SkillType.LiveStream, 0, "배포하고 30초 동안 키마다 얻은 팬의 0% > 0.2%")]
     [TestCase(SkillType.FileSystem, 0, "ls -a 사용, 키당 코드 ×5")]
     public void Effect_ShowsNowAndNext(SkillType type, int level, string expected)

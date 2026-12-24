@@ -30,4 +30,5 @@ public enum SkillType
     ContinuousIntegration = 25, // CI
     RegularExpression = 26, // 이정표 정규표현식(grep)
     AutoDebugging = 27, // 자동 디버깅(버그 자동 수정)
+    IssueTracker = 28, // 이슈 트래커(다음 버그의 fix 자동 실행)
 }

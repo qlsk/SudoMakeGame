@@ -13,6 +13,10 @@ public class DebugProgram : IProgram, IFlowProgram
     private const string BugsArgument = "bugs";
     private const string FixCommand = "fix";
 
+    // 수정 화면 아래에 보이는 조작 안내
+    private const string TypingGuide = "아무 키나 눌러 고치세요.";
+    private const string ReturnGuide = "Enter를 누르면 돌아갑니다.";
+
     private static readonly char[] Separators = { ' ', '\t' };
 
     private readonly GameState _state;
@@ -34,6 +38,12 @@ public class DebugProgram : IProgram, IFlowProgram
 
     // 수정이 끝나 Enter를 기다리는 중인지 여부
     private bool _isWaitingEnter;
+
+    // 다음 버그로 이어진 뒤 첫 키를 기다리는 중인지 여부(이때는 Enter로 돌아갈 수 있음)
+    private bool _isNextReady;
+
+    // 다음 버그를 고치는 동안 남겨 두는 앞 버그의 결과(이어서 고치는 중이 아니면 빈 문자열)
+    private string _lastResult = string.Empty;
 
     // 상태 줄에 표시 중인 버그 수(표시하기 전에는 -1)
     private int _shownBugs = -1;
@@ -64,16 +74,21 @@ public class DebugProgram : IProgram, IFlowProgram
         }
 
         // 고치던 손으로 명령어 입력줄에 글자가 들어가지 않게 Enter를 눌러야 돌아감
-        if (_isWaitingEnter)
+        bool isEnter = key == Key.Enter || key == Key.NumpadEnter;
+        if (isEnter && (_isWaitingEnter || _isNextReady))
         {
-            if (key == Key.Enter || key == Key.NumpadEnter)
-            {
-                _bug = null;
-                ShowPrompt();
-            }
-
+            _bug = null;
+            ShowPrompt();
             return;
         }
+
+        if (_isWaitingEnter)
+        {
+            return;
+        }
+
+        // 다음 버그를 치기 시작하면 Enter도 고치는 키가 됨
+        _isNextReady = false;
 
         // 다른 곳에서 먼저 없어진 버그는 고칠 수 없음
         if (_bug.State != BugState.Open)
@@ -88,7 +103,7 @@ public class DebugProgram : IProgram, IFlowProgram
             return;
         }
 
-        ShowFix("아무 키나 눌러 고치세요.");
+        ShowTyping();
     }
 
     public void HandleLine(string line)
@@ -139,7 +154,7 @@ public class DebugProgram : IProgram, IFlowProgram
         }
         else if (_bug.FixProgress != _shownProgress)
         {
-            ShowFix("아무 키나 눌러 고치세요.");
+            ShowTyping();
         }
     }
 
@@ -193,22 +208,40 @@ public class DebugProgram : IProgram, IFlowProgram
         _screen.AddBugs(_lines, _state.Bugs.Items, _session.Columns);
     }
 
-    // 수정 화면으로 바꾸고 키를 받기 시작한다
-    private void StartFix(Bug bug)
+    // 수정 화면으로 바꾸고 키를 받기 시작한다(다른 버그에 이어서 고치면 그 결과를 함께 받음)
+    private void StartFix(Bug bug, string lastResult = "")
     {
         _bug = bug;
+        _lastResult = lastResult;
+        _isNextReady = lastResult.Length > 0;
         _isWaitingEnter = false;
         _session.DisableLineInput();
-        ShowFix("아무 키나 눌러 고치세요.");
+        ShowTyping();
     }
 
-    // 수정이 끝난 결과를 보이고 Enter를 기다린다
+    // 수정이 끝난 결과를 보이고, 이어서 고칠 버그가 있으면 시작하고 없으면 Enter를 기다린다
     private void FinishFix(string result)
     {
-        _isWaitingEnter = true;
         _lines.Add(result);
-        ShowFix($"{result}\nEnter를 누르면 돌아갑니다.");
+        Bug next = _fixer.FindNext();
+        if (next != null)
+        {
+            StartFix(next, result);
+        }
+        else
+        {
+            _isWaitingEnter = true;
+            ShowFix($"{result}\n{ReturnGuide}");
+        }
+
         RefreshStatus();
+    }
+
+    // 타이핑해서 고치는 화면을 안내와 함께 그린다
+    private void ShowTyping()
+    {
+        string message = _lastResult.Length > 0 ? $"{_lastResult}\n{TypingGuide}" : TypingGuide;
+        ShowFix(_isNextReady ? $"{message}\n{ReturnGuide}" : message);
     }
 
     // 고치는 버그와 진행 막대, 안내를 그린다
