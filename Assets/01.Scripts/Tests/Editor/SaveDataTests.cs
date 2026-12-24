@@ -55,6 +55,16 @@ public class SaveDataTests
     }
 
     [Test]
+    public void Restore_LimitsLevelToCurrentMax()
+    {
+        // tmux가 3레벨까지 있던 때의 저장
+        SaveData data = _state.Capture();
+        data.SkillLevels[SkillType.Tmux] = 3;
+        _state.Restore(data);
+        Assert.That(_state.GetSkillLevel(SkillType.Tmux), Is.EqualTo(2));
+    }
+
+    [Test]
     public void Restore_StopsTemporaryBonuses()
     {
         // 몰입 폭발, 리팩터링, 방송이 모두 도는 상태에서 저장

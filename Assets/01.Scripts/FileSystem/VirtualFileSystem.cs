@@ -45,7 +45,7 @@ public class VirtualFileSystem
         VirtualFile docs = new(DocsDirectoryName, VirtualFileType.Directory);
         Root.Add(docs);
 
-        // docs/에 조작법과 게임 설명을 둠(화면 분할 안내는 tmux를 배운 뒤 ShowPaneGuide로 표시)
+        // docs/에 조작법과 게임 설명을 둠(화면 분할 안내는 화면을 나눌 수 있게 된 뒤 ShowPaneGuide로 표시)
         Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
         docs.Add(Readme);
         Guide = new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content);

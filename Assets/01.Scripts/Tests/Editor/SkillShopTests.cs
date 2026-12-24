@@ -26,7 +26,7 @@ public class SkillShopTests
     [TestCase(SkillType.BuildScript, 3, ResourceType.Package, 256d)]
     [TestCase(SkillType.Cpu, 1, ResourceType.Money, 91000d)]
     [TestCase(SkillType.AutoDebugging, 1, ResourceType.Code, 900000d)]
-    [TestCase(SkillType.Tmux, 2, ResourceType.Code, 120000d)]
+    [TestCase(SkillType.Tmux, 1, ResourceType.Code, 6000d)]
     [TestCase(SkillType.RegularExpression, 0, ResourceType.Code, 150000000d)]
     public void GetCost_MatchesGdd(SkillType type, int level, ResourceType resource, double expected)
     {

@@ -51,6 +51,9 @@ public class BalanceData : ScriptableObject
     // 최대 pane 수
     [SerializeField][Min(1)] private int _maxPanes;
 
+    // QA를 배우면 늘어나는 pane 수
+    [SerializeField][Min(0)] private int _qualityAssurancePanes;
+
     [Header("빌드")]
     // 게임 규모
     [SerializeField] private GameScaleBalance[] _scales;
@@ -106,6 +109,7 @@ public class BalanceData : ScriptableObject
     public double MaxFlowBonus => _maxFlowBonus;
     public int BasePanes => _basePanes;
     public int MaxPanes => _maxPanes;
+    public int QualityAssurancePanes => _qualityAssurancePanes;
     public IReadOnlyList<GameScaleBalance> Scales => _scales;
     public double BuildSecondsPerKey => _buildSecondsPerKey;
     public double BuildInputDelay => _buildInputDelay;

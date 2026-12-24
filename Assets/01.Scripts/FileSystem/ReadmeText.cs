@@ -42,7 +42,7 @@ public static class ReadmeText
         "",
     };
 
-    // 화면 분할 안내(tmux를 배운 뒤에만 표시)
+    // 화면 분할 안내(화면을 나눌 수 있게 된 뒤에만 표시)
     private static readonly string[] PaneLines =
     {
         "[화면 분할]",
@@ -62,7 +62,7 @@ public static class ReadmeText
     // README.txt 내용을 만든다
     public static string Build(bool showPaneSection)
     {
-        // 앞부분, 화면 분할 안내(배운 뒤에만), 뒷부분 순서로 이어 붙임
+        // 앞부분, 화면 분할 안내(나눌 수 있을 때만), 뒷부분 순서로 이어 붙임
         List<string> lines = new(HeadLines);
         if (showPaneSection)
         {

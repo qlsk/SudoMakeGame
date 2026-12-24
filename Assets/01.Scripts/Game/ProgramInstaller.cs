@@ -32,6 +32,13 @@ public class ProgramInstaller
         _fileSystem = fileSystem;
     }
 
+    // 프로그램이 생겼다고 알리는 공지를 만든다(debug는 함께 늘어난 pane도 알려 줌)
+    public static string GetNotice(string name)
+    {
+        string notice = $"{name} 프로그램이 생겼습니다.";
+        return name == ProgramNames.Debug ? $"{notice} pane +1 (Ctrl + T)" : notice;
+    }
+
     // 새로 해금된 프로그램과 안내가 있으면 파일 시스템에 반영한다
     public void Update()
     {
@@ -48,8 +55,8 @@ public class ProgramInstaller
         // 파일 시스템 스킬을 배우면 숨김 파일이 보임
         _fileSystem.CanSeeHidden = _state.HasSkill(SkillType.FileSystem);
 
-        // tmux를 배우면 화면 분할 단축키를 알려 줌
-        if (!_hasPaneGuide && _state.HasSkill(SkillType.Tmux))
+        // 화면을 나눌 수 있게 되면 화면 분할 단축키를 알려 줌
+        if (!_hasPaneGuide && _state.PaneCapacity > 1)
         {
             _hasPaneGuide = true;
             _fileSystem.ShowPaneGuide();

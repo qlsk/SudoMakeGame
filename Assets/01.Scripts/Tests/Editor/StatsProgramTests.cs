@@ -65,7 +65,7 @@ public class StatsProgramTests
         Assert.That(screen, Does.Contain("자동 수정").And.Contain("0.6타/초"));
         Assert.That(screen, Does.Contain("2.0타/초").And.Contain("<color=#3FB950>+2/초"));
         Assert.That(screen, Does.Contain("[############----]").And.Contain("78 / 100").And.Contain("코드 ×1.39"));
-        Assert.That(screen, Does.Contain("CPU Lv.2  빌드 시간 -36%").And.Contain("tmux Lv.1  pane 2개"));
+        Assert.That(screen, Does.Contain("CPU Lv.2  빌드 시간 -36%").And.Contain("tmux Lv.1  pane 3개"));
     }
 
     [Test]

@@ -74,7 +74,7 @@ public class DevActionsTests
     public void AddLevels_StopsAtMaxLevel()
     {
         _actions.AddLevels(_state.GetSkill(SkillType.Tmux), 10);
-        Assert.That(_state.GetSkillLevel(SkillType.Tmux), Is.EqualTo(3));
+        Assert.That(_state.GetSkillLevel(SkillType.Tmux), Is.EqualTo(2));
 
         _actions.MaxAllSkills();
         Assert.That(

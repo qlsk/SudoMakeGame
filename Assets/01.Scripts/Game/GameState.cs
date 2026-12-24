@@ -186,8 +186,7 @@ public class GameState
     public double LiveStreamFanRate => GetSkillEffect(SkillType.LiveStream);
 
     // 띄울 수 있는 pane 수
-    public int PaneCapacity =>
-        Math.Min(_balance.BasePanes + (int)GetSkillEffect(SkillType.Tmux), _balance.MaxPanes);
+    public int PaneCapacity => GetPaneCapacity(GetSkillLevel(SkillType.Tmux));
 
     // 클릭으로 활성 pane을 바꾸고 휠로 스크롤할 수 있는지 여부
     public bool HasMouse => HasSkill(SkillType.Mouse);
@@ -276,6 +275,14 @@ public class GameState
     public bool HasSkill(SkillType type)
     {
         return GetSkillLevel(type) > 0;
+    }
+
+    // tmux가 tmuxLevel일 때 띄울 수 있는 pane 수를 구한다(QA를 배웠으면 더 늘어남)
+    public int GetPaneCapacity(int tmuxLevel)
+    {
+        int bonus = HasSkill(SkillType.QualityAssurance) ? _balance.QualityAssurancePanes : 0;
+        int panes = _balance.BasePanes + bonus + (int)(tmuxLevel * _skills[SkillType.Tmux].EffectPerLevel);
+        return Math.Min(panes, _balance.MaxPanes);
     }
 
     // 스킬 레벨을 1 올린다(비용은 부르는 쪽에서 냄)
@@ -488,11 +495,11 @@ public class GameState
         LiveStream.Stop();
         _autoDebugger.Reset();
 
-        // 스킬을 되살림
+        // 스킬을 되살림(최대 레벨이 줄어든 스킬은 지금 최대 레벨로 맞춤)
         _skillLevels.Clear();
         foreach (KeyValuePair<SkillType, int> skill in data.SkillLevels)
         {
-            _skillLevels[skill.Key] = skill.Value;
+            _skillLevels[skill.Key] = Math.Min(skill.Value, _skills[skill.Key].MaxLevel);
         }
 
         // 저장에 없는 재화는 0으로 둠

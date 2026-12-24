@@ -147,7 +147,7 @@ public class TerminalManager : MonoBehaviour
     // 새 프로그램이 생겼다고 알린다
     private void NotifyProgramInstalled(string name)
     {
-        BroadcastNotice($"{name} 프로그램이 생겼습니다.");
+        BroadcastNotice(ProgramInstaller.GetNotice(name));
     }
 
     // 모든 pane에 공지를 띄운다(부팅 중은 제외)
@@ -245,7 +245,7 @@ public class TerminalManager : MonoBehaviour
         }
     }
 
-    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, tmux로 최대 4개)
+    // pane을 하나 더 띄울 수 있는지 확인한다(처음 1개, tmux와 QA로 최대 4개)
     private bool HasPaneRoom()
     {
         return _panes.Count < _state.PaneCapacity;

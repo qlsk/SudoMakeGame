@@ -176,7 +176,7 @@ MonoBehaviour:
       _type: 0
       _amount: 300
     _costGrowth: 20
-    _maxLevel: 3
+    _maxLevel: 2
     _effectPerLevel: 1
   - _type: 13
     _displayName: "\uB9C8\uC6B0\uC2A4"
@@ -370,6 +370,7 @@ MonoBehaviour:
   _maxFlowBonus: 0.5
   _basePanes: 1
   _maxPanes: 4
+  _qualityAssurancePanes: 1
   _scales:
   - _scale: 0
     _requiredCode: 30

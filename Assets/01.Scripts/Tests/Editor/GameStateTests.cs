@@ -309,13 +309,26 @@ public class GameStateTests
     }
 
     [Test]
-    public void PaneCapacity_GrowsWithTmuxUpToFour()
+    public void PaneCapacity_GrowsWithTmuxAndQaUpToFour()
     {
         Assert.That(_state.PaneCapacity, Is.EqualTo(1));
         _state.RaiseSkill(SkillType.Tmux);
         Assert.That(_state.PaneCapacity, Is.EqualTo(2));
-        _state.RaiseSkill(SkillType.Tmux, 3);
+        _state.RaiseSkill(SkillType.Tmux, 2);
+        Assert.That(_state.PaneCapacity, Is.EqualTo(3));
+
+        // QA는 레벨과 상관없이 배울 때 한 번만 늘림
+        _state.RaiseSkill(SkillType.QualityAssurance);
         Assert.That(_state.PaneCapacity, Is.EqualTo(4));
+        _state.RaiseSkill(SkillType.QualityAssurance, 5);
+        Assert.That(_state.PaneCapacity, Is.EqualTo(4));
+    }
+
+    [Test]
+    public void PaneCapacity_GrowsWithQaBeforeTmux()
+    {
+        _state.RaiseSkill(SkillType.QualityAssurance);
+        Assert.That(_state.PaneCapacity, Is.EqualTo(2));
     }
 
     // code에서 친 키 중 크리티컬이 터진 수를 세고, 얻은 코드가 데미지만큼인지 확인한다

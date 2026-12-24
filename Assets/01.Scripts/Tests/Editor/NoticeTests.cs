@@ -72,6 +72,28 @@ public class NoticeTests
     }
 
     [Test]
+    public void DebugNotice_TellsNewPane()
+    {
+        Assert.That(ProgramInstaller.GetNotice(ProgramNames.Stats), Is.EqualTo("stats 프로그램이 생겼습니다."));
+        Assert.That(
+            ProgramInstaller.GetNotice(ProgramNames.Debug),
+            Is.EqualTo("debug 프로그램이 생겼습니다. pane +1 (Ctrl + T)"));
+    }
+
+    [TestCase(SkillType.Tmux)]
+    [TestCase(SkillType.QualityAssurance)]
+    public void Readme_ShowsPaneGuideWhenPaneIsAdded(SkillType skill)
+    {
+        ProgramInstaller installer = new(_state, _fileSystem);
+        installer.Update();
+        Assert.That(_fileSystem.Readme.Content, Does.Not.Contain("[화면 분할]"));
+
+        _state.RaiseSkill(skill);
+        installer.Update();
+        Assert.That(_fileSystem.Readme.Content, Does.Contain("[화면 분할]"));
+    }
+
+    [Test]
     public void SaveStatus_TellsFailureAndRecovery()
     {
         Assert.That(
