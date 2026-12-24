@@ -9,9 +9,8 @@ public class SaveData
 
     public int Version { get; set; } = CurrentVersion;
 
-    // README.txt와 GUIDE.txt를 읽었는지, stats를 실행했는지 여부
+    // README.txt를 읽었는지, stats를 실행했는지 여부
     public bool HasReadReadme { get; set; }
-    public bool HasReadGuide { get; set; }
     public bool HasRunStats { get; set; }
 
     // 재화의 현재 양과 스킬 레벨

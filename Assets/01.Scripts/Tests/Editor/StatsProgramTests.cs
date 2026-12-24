@@ -13,11 +13,11 @@ public class StatsProgramTests
     [SetUp]
     public void SetUp()
     {
-        // 두 문서를 읽고 코드를 하나 얻은 상태에서 시작
+        // README.txt를 읽고 코드를 하나 얻은 상태에서 시작
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         VirtualFileSystem fileSystem = new();
         _session = new TerminalSession(new CommandShell(_state), fileSystem);
-        _session.Submit("cat docs/README.txt docs/GUIDE.txt");
+        _session.Submit("cat docs/README.txt");
         _state.WriteCode();
         new ProgramInstaller(_state, fileSystem).Update();
     }

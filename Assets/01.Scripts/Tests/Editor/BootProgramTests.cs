@@ -11,7 +11,7 @@ public class BootProgramTests
     private const string Password = "hunter22";
     private const string HelpGuide = "<color=#6E7681>'help'를 입력해 사용할 수 있는 명령어를 확인하세요.</color>";
     private const string Tutorial = HelpGuide + "\n"
-        + "<color=#6E7681>'cat docs/README.txt'와 'cat docs/GUIDE.txt'로 두 문서를 모두 읽어 보세요.</color>";
+        + "<color=#6E7681>'cat docs/README.txt'로 게임 안내를 읽어 보세요.</color>";
 
     private string _path;
     private SaveFolder _folder;

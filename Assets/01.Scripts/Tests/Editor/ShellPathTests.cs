@@ -15,10 +15,9 @@ public class ShellPathTests
     [SetUp]
     public void SetUp()
     {
-        // 두 문서를 읽어 루트에 option, bin/에 code가 있는 상태에서 시작
+        // README.txt를 읽어 루트에 option, bin/에 code가 있는 상태에서 시작
         GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         state.MarkReadmeRead();
-        state.MarkGuideRead();
         _fileSystem = new VirtualFileSystem();
         new ProgramInstaller(state, _fileSystem).Update();
         _session = new TerminalSession(new CommandShell(state), _fileSystem);

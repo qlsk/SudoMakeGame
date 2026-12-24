@@ -15,11 +15,11 @@ public class CodeProgramTests
     [SetUp]
     public void SetUp()
     {
-        // 두 문서를 읽어 열린 ./code를 실행한 상태로 시작
+        // README.txt를 읽어 열린 ./code를 실행한 상태로 시작
         _state = new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath), new Random(1));
         VirtualFileSystem fileSystem = new();
         _session = new TerminalSession(new CommandShell(_state), fileSystem);
-        _session.Submit("cat docs/README.txt docs/GUIDE.txt");
+        _session.Submit("cat docs/README.txt");
         new ProgramInstaller(_state, fileSystem).Update();
         _session.Submit("./bin/code");
     }

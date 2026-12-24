@@ -24,28 +24,25 @@ public class UnlockTests
     [Test]
     public void Root_AtStart_HasOnlyDocsAndOption()
     {
-        // 루트에는 docs/와 option만 있고, docs 안에 조작법과 게임 설명이 있음
+        // 루트에는 docs/와 option만 있고, docs 안에 게임 설명이 있음
         _installer.Update();
         Assert.That(
             _fileSystem.Root.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "docs", "option" }));
         VirtualFile docs = _fileSystem.Root.GetChild("docs");
-        Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt", "GUIDE.txt" }));
+        Assert.That(docs.Children.Select(file => file.Name), Is.EquivalentTo(new[] { "README.txt" }));
     }
 
-    [TestCase("README.txt", "GUIDE.txt")]
-    [TestCase("GUIDE.txt", "README.txt")]
-    public void BinAndCode_AppearAfterReadingBothDocuments(string first, string second)
+    [Test]
+    public void BinAndCode_AppearAfterReadingReadme()
     {
-        // 하나만 여러 번 읽는 것으로는 bin/도 생기지 않음
+        // 없는 파일을 읽는 것으로는 bin/도 생기지 않음
         _session.Submit("cat nothing.txt");
         _session.Submit("cd docs");
-        _session.Submit($"cat {first}");
-        _session.Submit($"cat {first}");
         AssertInstalled(ProgramNames.Code, false);
         Assert.That(_fileSystem.Root.GetChild("bin"), Is.Null);
 
-        // 나머지까지 읽으면 순서와 상관없이 bin/과 code가 함께 생김
-        _session.Submit($"cat {second}");
+        // README.txt를 읽으면 bin/과 code가 함께 생김
+        _session.Submit("cat README.txt");
         AssertInstalled(ProgramNames.Code, true);
         AssertInstalled(ProgramNames.Stats, false);
         Assert.That(

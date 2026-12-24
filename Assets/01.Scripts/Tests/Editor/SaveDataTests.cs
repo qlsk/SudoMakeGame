@@ -22,7 +22,6 @@ public class SaveDataTests
     {
         // 재화마다 다른 소수를 넣어 값이 섞이거나 잘리지 않는지 확인
         _state.MarkReadmeRead();
-        _state.MarkGuideRead();
         _state.MarkStatsRun();
         _state.RaiseSkill(SkillType.BasicProgramming, 3);
         _state.RaiseSkill(SkillType.Tmux);
@@ -43,7 +42,6 @@ public class SaveDataTests
         }
 
         Assert.That(restored.HasReadReadme, Is.True);
-        Assert.That(restored.HasReadGuide, Is.True);
         Assert.That(restored.HasRunStats, Is.True);
         Assert.That(restored.GetSkillLevel(SkillType.BasicProgramming), Is.EqualTo(3));
         Assert.That(restored.HasSkill(SkillType.Tmux), Is.True);
@@ -78,34 +76,14 @@ public class SaveDataTests
         Assert.That(_state.IsCiEnabled, Is.True);
     }
 
-    [TestCase(0d, false)]
-    [TestCase(1d, true)]
-    public void Restore_KeepsCodeProgramOfSaveWithoutGuide(double totalCode, bool isUnlocked)
+    [TestCase("true", "false", true)]
+    [TestCase("false", "true", false)]
+    public void Restore_IgnoresGuideOfOldSave(string hasReadReadme, string hasReadGuide, bool isUnlocked)
     {
-        // GUIDE.txt를 읽었는지 기록하지 않던 저장
-        string json = $"{{\"version\":2,\"hasReadReadme\":true,\"totalCode\":{totalCode}}}";
+        // GUIDE.txt가 있던 때의 저장도 README.txt를 읽었는지만 봄
+        string json = $"{{\"version\":2,\"hasReadReadme\":{hasReadReadme},\"hasReadGuide\":{hasReadGuide}}}";
         _state.Restore(SaveJson.Deserialize(json));
         Assert.That(new UnlockRules(_state).IsProgramUnlocked(ProgramNames.Code), Is.EqualTo(isUnlocked));
-    }
-
-    [TestCase(true, false)]
-    [TestCase(false, true)]
-    public void Restore_RemembersOneReadDocument(bool hasReadReadme, bool hasReadGuide)
-    {
-        // 하나만 읽고 껐다 켜도 나머지 하나만 읽으면 됨
-        if (hasReadReadme)
-        {
-            _state.MarkReadmeRead();
-        }
-
-        if (hasReadGuide)
-        {
-            _state.MarkGuideRead();
-        }
-
-        GameState restored = SaveAndRestore();
-        Assert.That(restored.HasReadReadme, Is.EqualTo(hasReadReadme));
-        Assert.That(restored.HasReadGuide, Is.EqualTo(hasReadGuide));
     }
 
     [Test]

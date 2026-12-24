@@ -14,7 +14,7 @@ public class BootProgram : IProgram
 
     // 셸에 들어갈 때마다 보일 안내와, 저장된 진행 없이 처음 시작할 때만 덧붙일 안내
     private const string HelpText = "'help'를 입력해 사용할 수 있는 명령어를 확인하세요.";
-    private const string DocsText = "'cat docs/README.txt'와 'cat docs/GUIDE.txt'로 두 문서를 모두 읽어 보세요.";
+    private const string DocsText = "'cat docs/README.txt'로 게임 안내를 읽어 보세요.";
 
     // 이어서 할 수 없는 예전 저장이 있을 때 셸에 보일 안내
     private const string OutdatedText =

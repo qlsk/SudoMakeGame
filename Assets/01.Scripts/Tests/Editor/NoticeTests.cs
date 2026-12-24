@@ -65,7 +65,6 @@ public class NoticeTests
         installed.Clear();
 
         _state.MarkReadmeRead();
-        _state.MarkGuideRead();
         installer.Update();
         installer.Update();
         Assert.That(installed, Is.EqualTo(new[] { ProgramNames.Code }));
@@ -82,19 +81,6 @@ public class NoticeTests
         Assert.That(TerminalColumns.Measure(notice), Is.LessThanOrEqualTo(34));
     }
 
-    [TestCase(SkillType.Tmux)]
-    [TestCase(SkillType.QualityAssurance)]
-    public void Readme_ShowsPaneGuideWhenPaneIsAdded(SkillType skill)
-    {
-        ProgramInstaller installer = new(_state, _fileSystem);
-        installer.Update();
-        Assert.That(_fileSystem.Readme.Content, Does.Not.Contain("[화면 분할]"));
-
-        _state.RaiseSkill(skill);
-        installer.Update();
-        Assert.That(_fileSystem.Readme.Content, Does.Contain("[화면 분할]"));
-    }
-
     [Test]
     public void SaveStatus_TellsFailureAndRecovery()
     {
@@ -104,11 +90,10 @@ public class NoticeTests
         Assert.That(SaveStatusText.Get(null), Is.EqualTo("다시 저장되었습니다."));
     }
 
-    // 두 문서를 읽고 code를 실행한다
+    // README.txt를 읽고 code를 실행한다
     private void StartCode()
     {
         _state.MarkReadmeRead();
-        _state.MarkGuideRead();
         new ProgramInstaller(_state, _fileSystem).Update();
         _session.Submit("./bin/code");
         Assert.That(_session.IsProgramRunning, Is.True);

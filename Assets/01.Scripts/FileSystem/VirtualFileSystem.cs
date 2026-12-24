@@ -12,7 +12,6 @@ public class VirtualFileSystem
     private const string BinDirectoryName = "bin";
     private const string LogsDirectoryName = "logs";
     private const string ReadmeFileName = "README.txt";
-    private const string GuideFileName = "GUIDE.txt";
     private const string BuildLogFileName = "build.log";
     private const string BashHistoryFileName = ".bash_history";
     private const string SecretZipFileName = ".secret.zip";
@@ -27,9 +26,8 @@ public class VirtualFileSystem
     // 해금된 프로그램이 생기는 폴더(option만 루트에 두며, 첫 프로그램이 생길 때 루트에 나타남)
     public VirtualFile Bin { get; }
 
-    // docs/의 README.txt와 GUIDE.txt(둘 다 읽으면 code가 열림)
+    // docs/의 README.txt(읽으면 code가 열림)
     public VirtualFile Readme { get; }
-    public VirtualFile Guide { get; }
 
     // 루트의 .secret.zip(unzip으로 design_note.txt를 꺼냄, 단서를 넣기 전이면 null)
     public VirtualFile SecretZip { get; private set; }
@@ -45,11 +43,9 @@ public class VirtualFileSystem
         VirtualFile docs = new(DocsDirectoryName, VirtualFileType.Directory);
         Root.Add(docs);
 
-        // docs/에 조작법과 게임 설명을 둠(화면 분할 안내는 화면을 나눌 수 있게 된 뒤 ShowPaneGuide로 표시)
-        Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Build(false));
+        // docs/에 게임 설명을 둠(조작법은 help가 알려 줌)
+        Readme = new VirtualFile(ReadmeFileName, VirtualFileType.File, ReadmeText.Content);
         docs.Add(Readme);
-        Guide = new VirtualFile(GuideFileName, VirtualFileType.File, GuideText.Content);
-        docs.Add(Guide);
     }
 
     // 프로그램의 실행 파일을 만든다(bin/에 처음 넣을 때 폴더도 루트에 만듦)
@@ -69,12 +65,6 @@ public class VirtualFileSystem
     {
         VirtualFile file = GetProgramDirectory(name).GetChild(name);
         return file?.Type == VirtualFileType.Executable ? file : null;
-    }
-
-    // README.txt에 화면 분할 안내를 넣는다
-    public void ShowPaneGuide()
-    {
-        Readme.Content = ReadmeText.Build(true);
     }
 
     // 관리자 암호의 단서를 루트에 넣는다(암호가 바뀌는 불러오기 뒤에 다시 부름)

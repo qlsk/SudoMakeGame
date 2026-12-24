@@ -58,9 +58,8 @@ public class GameState
     // 계산에 쓰는 밸런스 수치
     public BalanceData Balance => _balance;
 
-    // README.txt와 GUIDE.txt를 읽었는지 여부(둘 다 읽는 것이 code의 해금 조건)
+    // README.txt를 읽었는지 여부(code의 해금 조건)
     public bool HasReadReadme { get; private set; }
-    public bool HasReadGuide { get; private set; }
 
     // stats를 실행했는지 여부(build의 해금 조건)
     public bool HasRunStats { get; private set; }
@@ -310,12 +309,6 @@ public class GameState
         HasReadReadme = true;
     }
 
-    // GUIDE.txt를 읽었다고 기록한다
-    public void MarkGuideRead()
-    {
-        HasReadGuide = true;
-    }
-
     // stats를 실행했다고 기록한다
     public void MarkStatsRun()
     {
@@ -443,7 +436,6 @@ public class GameState
         SaveData data = new()
         {
             HasReadReadme = HasReadReadme,
-            HasReadGuide = HasReadGuide,
             HasRunStats = HasRunStats,
             SkillLevels = new Dictionary<SkillType, int>(_skillLevels),
             TotalCode = TotalCode,
@@ -477,9 +469,6 @@ public class GameState
     {
         // 기록을 되살리고 타이핑 상태는 처음으로 되돌림
         HasReadReadme = data.HasReadReadme;
-
-        // GUIDE.txt를 기록하기 전의 저장은 코드를 얻었으면 읽은 것으로 보고 code를 그대로 둠
-        HasReadGuide = data.HasReadGuide || data.TotalCode > 0d;
         HasRunStats = data.HasRunStats;
         TotalCode = data.TotalCode;
         BuildCount = data.BuildCount;

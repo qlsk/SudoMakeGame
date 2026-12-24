@@ -16,7 +16,7 @@ public class UnlockRules
         return name switch
         {
             ProgramNames.Option => true,
-            ProgramNames.Code => _state.HasReadReadme && _state.HasReadGuide,
+            ProgramNames.Code => _state.HasReadReadme,
             ProgramNames.Stats => _state.TotalCode > 0d,
             ProgramNames.Build => _state.HasRunStats,
             ProgramNames.Release => _state.BuildCount > 0,
