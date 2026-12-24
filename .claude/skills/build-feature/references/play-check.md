@@ -15,7 +15,7 @@
 
 게임을 켜면 부팅 화면이 나오고, 여기서 고르기 전에는 시간이 흐르지 않는다. 상태를 만들기 전에 로컬(`3`)로 시작한다. 불러오기가 끝난 다음 프레임에 셸이 나온다.
 
-로컬로 시작하면 사용자의 로컬 저장 파일을 불러오고 덮어쓴다. 시작하기 전에 `%USERPROFILE%\AppData\LocalLow\DefaultCompany\sudomakegame\save.json`이 있으면 다른 곳에 복사해 두고, 플레이 모드를 끈 뒤 되돌린다. 없었으면 확인하면서 생긴 파일을 지운다.
+로컬로 시작하면 사용자의 로컬 저장 파일을 불러오고 덮어쓴다. 시작하기 전에 `%USERPROFILE%\AppData\LocalLow\qlsk\sudomakegame\save.json`이 있으면 다른 곳에 복사해 두고, 플레이 모드를 끈 뒤 되돌린다. 없었으면 확인하면서 생긴 파일을 지운다.
 
 ## 상태 만들기
 
@@ -48,7 +48,7 @@ return string.Join("\n", pane.Session.ScreenLines);
 
 `Session.Submit`은 키 입력 경로를 거치지 않는다. 단축키나 타이핑이 바뀌었으면 `runtime_simulate_key`로 실제 키도 눌러 본다.
 
-pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + T를 누른다. 키를 보낼 수 없으면 `TerminalManager`의 비공개 메서드 `AddPane`을 리플렉션으로 부른다.
+pane을 나누려면 화면 분할이 해금된 상태에서 Ctrl + Q를 누른다. 키를 보낼 수 없으면 `TerminalManager`의 비공개 메서드 `AddPane`을 리플렉션으로 부른다.
 
 ## 볼 것
 
