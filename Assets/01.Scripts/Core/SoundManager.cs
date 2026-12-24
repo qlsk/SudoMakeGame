@@ -9,6 +9,7 @@ public class SoundManager : SingletonBehaviour<SoundManager>
 {
     private const string TypingSoundKey = "option.typingSound";
     private const string VolumeKey = "option.volume";
+    private const string MusicVolumeKey = "option.musicVolume";
     private const string ScreenShakeKey = "option.screenShake";
 
     // 데미지를 키우지 않은 크리티컬의 크기와, 끝까지 키웠을 때 높아지는 정도
@@ -51,7 +52,7 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     // 마지막으로 크리티컬 효과음을 낸 때(초)
     private float _lastCriticalTime = float.MinValue;
 
-    // 타건음, 볼륨, 화면 흔들림(진행 데이터와 따로 PC에 남음)
+    // 타건음, 볼륨, 배경음악 볼륨, 화면 흔들림(진행 데이터와 따로 PC에 남음)
     public OptionSettings Settings { get; private set; }
 
     protected override void Awake()
@@ -62,11 +63,12 @@ public class SoundManager : SingletonBehaviour<SoundManager>
             return;
         }
 
-        // 저장된 설정이 없으면 기본값(켜짐, 70)
+        // 저장된 설정이 없으면 기본값(켜짐, 볼륨 70, 배경음악 50)
         bool isTypingSoundOn = PlayerPrefs.GetInt(TypingSoundKey, 1) == 1;
         int volume = PlayerPrefs.GetInt(VolumeKey, OptionSettings.DefaultVolume);
+        int musicVolume = PlayerPrefs.GetInt(MusicVolumeKey, OptionSettings.DefaultMusicVolume);
         bool isScreenShakeOn = PlayerPrefs.GetInt(ScreenShakeKey, 1) == 1;
-        Settings = new OptionSettings(isTypingSoundOn, volume, isScreenShakeOn);
+        Settings = new OptionSettings(isTypingSoundOn, volume, isScreenShakeOn, musicVolume);
         Settings.Changed += SaveSettings;
 
         // GameManager가 먼저 만든 게임 상태에서 효과음을 낼 일을 받음
@@ -206,6 +208,7 @@ public class SoundManager : SingletonBehaviour<SoundManager>
     {
         PlayerPrefs.SetInt(TypingSoundKey, Settings.IsTypingSoundOn ? 1 : 0);
         PlayerPrefs.SetInt(VolumeKey, Settings.Volume);
+        PlayerPrefs.SetInt(MusicVolumeKey, Settings.MusicVolume);
         PlayerPrefs.SetInt(ScreenShakeKey, Settings.IsScreenShakeOn ? 1 : 0);
         PlayerPrefs.Save();
     }

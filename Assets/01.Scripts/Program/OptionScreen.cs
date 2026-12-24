@@ -48,15 +48,16 @@ public class OptionScreen
         _frame.Begin(lines, columns, rows);
         _frame.AddBorder("소리");
         AddSwitch(1, "타건음", settings.IsTypingSoundOn);
-        AddItem(2, "볼륨", $"{_frame.BuildBar(settings.Volume / MaxVolume, VolumeBarLength)} {settings.Volume}");
+        AddVolume(2, "볼륨", settings.Volume);
+        AddVolume(3, "배경음악", settings.MusicVolume);
 
         _frame.AddBorder("게임");
-        AddItem(3, isLocal ? "시작 메뉴로" : "로그아웃");
-        AddItem(4, "게임 종료");
-        AddItem(5, "진행도 초기화");
+        AddItem(4, isLocal ? "시작 메뉴로" : "로그아웃");
+        AddItem(5, "게임 종료");
+        AddItem(6, "진행도 초기화");
 
         _frame.AddBorder("화면");
-        AddSwitch(6, "화면 흔들림", settings.IsScreenShakeOn);
+        AddSwitch(7, "화면 흔들림", settings.IsScreenShakeOn);
         _frame.AddBorder();
         if (message.Length > 0)
         {
@@ -85,6 +86,12 @@ public class OptionScreen
     private void AddSwitch(int number, string name, bool isOn)
     {
         AddItem(number, name, ScreenFrame.Colorize(GetSwitchText(isOn), isOn ? OnColor : CostText.DimColor));
+    }
+
+    // 볼륨을 막대와 숫자로 넣는다
+    private void AddVolume(int number, string name, int volume)
+    {
+        AddItem(number, name, $"{_frame.BuildBar(volume / MaxVolume, VolumeBarLength)} {volume}");
     }
 
     // 번호, 이름, 현재 값을 넣는다

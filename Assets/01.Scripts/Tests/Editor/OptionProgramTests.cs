@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 
-// option이 타건음과 볼륨을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.7)
+// option이 타건음, 볼륨, 배경음악을 바꾸고, 로그아웃, 게임 종료, 진행도 초기화를 맡기는지 확인하는 테스트(GDD 3.7)
 public class OptionProgramTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -32,9 +32,10 @@ public class OptionProgramTests
         Assert.That(_session.IsProgramRunning, Is.True);
         Assert.That(GetLine("[1]"), Does.Contain("타건음").And.Contain("켜짐"));
         Assert.That(GetLine("[2]"), Does.Contain("볼륨").And.Contain("70"));
-        Assert.That(GetLine("[3]"), Does.Contain("시작 메뉴로"));
-        Assert.That(GetLine("[4]"), Does.Contain("게임 종료"));
-        Assert.That(GetLine("[5]"), Does.Contain("진행도 초기화"));
+        Assert.That(GetLine("[3]"), Does.Contain("배경음악").And.Contain("50"));
+        Assert.That(GetLine("[4]"), Does.Contain("시작 메뉴로"));
+        Assert.That(GetLine("[5]"), Does.Contain("게임 종료"));
+        Assert.That(GetLine("[6]"), Does.Contain("진행도 초기화"));
     }
 
     [Test]
@@ -52,11 +53,11 @@ public class OptionProgramTests
     [Test]
     public void ScreenShake_TogglesEachTime()
     {
-        Assert.That(GetLine("[6]"), Does.Contain("화면 흔들림").And.Contain("켜짐"));
-        _session.Submit("6");
+        Assert.That(GetLine("[7]"), Does.Contain("화면 흔들림").And.Contain("켜짐"));
+        _session.Submit("7");
         Assert.That(_settings.IsScreenShakeOn, Is.False);
-        Assert.That(GetLine("[6]"), Does.Contain("꺼짐"));
-        _session.Submit("6");
+        Assert.That(GetLine("[7]"), Does.Contain("꺼짐"));
+        _session.Submit("7");
         Assert.That(_settings.IsScreenShakeOn, Is.True);
     }
 
@@ -77,6 +78,34 @@ public class OptionProgramTests
         Assert.That(_settings.IsTypingSoundOn, Is.False);
     }
 
+    [TestCase("38", 30)]
+    [TestCase("0", 0)]
+    [TestCase("150", 100)]
+    public void MusicVolume_ChangesOnlyMusic(string input, int expected)
+    {
+        _session.Submit("3");
+        Assert.That(_session.LineInputPrompt, Does.Contain("배경음악"));
+        _session.Submit(input);
+        Assert.That(_settings.MusicVolume, Is.EqualTo(expected));
+        Assert.That(GetLine("[3]"), Does.Contain(expected.ToString()));
+        Assert.That(_settings.Volume, Is.EqualTo(OptionSettings.DefaultVolume));
+
+        // 이어서 볼륨을 바꿔도 배경음악은 그대로
+        _session.Submit("2");
+        _session.Submit("20");
+        Assert.That(_settings.Volume, Is.EqualTo(20));
+        Assert.That(_settings.MusicVolume, Is.EqualTo(expected));
+    }
+
+    [TestCase("")]
+    [TestCase("loud")]
+    public void MusicVolume_StaysWhenInputIsNotNumber(string input)
+    {
+        _session.Submit("3");
+        _session.Submit(input);
+        Assert.That(_settings.MusicVolume, Is.EqualTo(OptionSettings.DefaultMusicVolume));
+    }
+
     [Test]
     public void Volume_IgnoresTextThatIsNotNumber()
     {
@@ -90,7 +119,7 @@ public class OptionProgramTests
     public void WrongNumber_ShowsRange()
     {
         _session.Submit("9");
-        Assert.That(GetScreen(), Does.Contain("1부터 6 사이의 번호"));
+        Assert.That(GetScreen(), Does.Contain("1부터 7 사이의 번호"));
     }
 
     [Test]
@@ -99,20 +128,20 @@ public class OptionProgramTests
         // 계정으로 시작했으면 로그아웃이라고 보임
         _host.IsLocal = false;
         _session.Submit("1");
-        Assert.That(GetLine("[3]"), Does.Contain("로그아웃"));
+        Assert.That(GetLine("[4]"), Does.Contain("로그아웃"));
 
         // 고르면 저장 중임을 보이고 더 입력받지 않음
-        _session.Submit("3");
+        _session.Submit("4");
         Assert.That(_host.LogoutCount, Is.EqualTo(1));
         Assert.That(GetScreen(), Does.Contain("저장하는 중"));
-        _session.Submit("4");
+        _session.Submit("5");
         Assert.That(_host.QuitCount, Is.EqualTo(0));
     }
 
     [Test]
     public void Quit_IsHandedToHost()
     {
-        _session.Submit("4");
+        _session.Submit("5");
         Assert.That(_host.QuitCount, Is.EqualTo(1));
         Assert.That(_host.LogoutCount, Is.EqualTo(0));
     }
@@ -120,7 +149,7 @@ public class OptionProgramTests
     [Test]
     public void Reset_NeedsYesAfterShowingWhatIsLost()
     {
-        _session.Submit("5");
+        _session.Submit("6");
         Assert.That(GetScreen(), Does.Contain("되돌릴 수 없습니다").And.Contain("재화, 스킬, 버그"));
         Assert.That(_session.LineInputPrompt, Does.Contain("yes/no"));
         Assert.That(_host.ResetCount, Is.EqualTo(0));
@@ -130,16 +159,16 @@ public class OptionProgramTests
         Assert.That(GetScreen(), Does.Contain("초기화하는 중"));
 
         // 기다리는 동안에는 더 받지 않음
-        _session.Submit("4");
+        _session.Submit("5");
         Assert.That(_host.QuitCount, Is.EqualTo(0));
     }
 
     [TestCase("no")]
     [TestCase("")]
-    [TestCase("5")]
+    [TestCase("6")]
     public void Reset_IsCanceledByOtherAnswer(string answer)
     {
-        _session.Submit("5");
+        _session.Submit("6");
         _session.Submit(answer);
         Assert.That(_host.ResetCount, Is.EqualTo(0));
         Assert.That(GetScreen(), Does.Contain("취소").And.Contain("[1]"));
@@ -153,7 +182,7 @@ public class OptionProgramTests
     public void Reset_IsRefusedWhenSavingStopped()
     {
         _host.CanReset = false;
-        _session.Submit("5");
+        _session.Submit("6");
         _session.Submit("yes");
         Assert.That(_host.ResetCount, Is.EqualTo(0));
     }
@@ -162,7 +191,7 @@ public class OptionProgramTests
     public void Reset_FitsQuarterPane()
     {
         _session.Columns = 34;
-        _session.Submit("5");
+        _session.Submit("6");
         foreach (string line in _session.ScreenLines)
         {
             // 한글은 한 글자가 2칸

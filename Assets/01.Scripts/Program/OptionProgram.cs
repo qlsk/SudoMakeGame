@@ -2,12 +2,13 @@
 using System.Collections.Generic;
 using UnityEngine.InputSystem;
 
-// 타건음, 볼륨, 로그아웃, 게임 종료, 진행도 초기화, 화면 흔들림을 번호로 고르는 설정 프로그램(GDD 3.7)
+// 타건음, 볼륨, 배경음악, 로그아웃, 게임 종료, 진행도 초기화, 화면 흔들림을 번호로 고르는 설정 프로그램(GDD 3.7)
 public class OptionProgram : IProgram
 {
     private const string StatusText = "option";
     private const string MenuPrompt = "고를 번호:";
     private const string VolumePrompt = "볼륨 (0~100):";
+    private const string MusicVolumePrompt = "배경음악 (0~100):";
     private const string ResetPrompt = "초기화할까요? (yes/no):";
     private const string ConfirmAnswer = "yes";
     private const string SavingText = "저장하는 중입니다...";
@@ -16,10 +17,11 @@ public class OptionProgram : IProgram
     // 메뉴 번호
     private const string TypingSoundMenu = "1";
     private const string VolumeMenu = "2";
-    private const string LogoutMenu = "3";
-    private const string QuitMenu = "4";
-    private const string ResetMenu = "5";
-    private const string ScreenShakeMenu = "6";
+    private const string MusicVolumeMenu = "3";
+    private const string LogoutMenu = "4";
+    private const string QuitMenu = "5";
+    private const string ResetMenu = "6";
+    private const string ScreenShakeMenu = "7";
 
     private readonly OptionSettings _settings;
     private readonly IOptionHost _host;
@@ -33,8 +35,9 @@ public class OptionProgram : IProgram
     // 메뉴 아래에 보일 안내(없으면 빈 문자열)
     private string _message = string.Empty;
 
-    // 볼륨 값을 묻는 중인지, 초기화할지 묻는 중인지, 로그아웃이나 종료를 기다리는 중인지 여부
+    // 볼륨이나 배경음악 볼륨 값을 묻는 중인지, 초기화할지 묻는 중인지, 로그아웃이나 종료를 기다리는 중인지 여부
     private bool _isAskingVolume;
+    private bool _isAskingMusicVolume;
     private bool _isConfirmingReset;
     private bool _isLeaving;
 
@@ -66,7 +69,7 @@ public class OptionProgram : IProgram
             return;
         }
 
-        if (_isAskingVolume)
+        if (_isAskingVolume || _isAskingMusicVolume)
         {
             ApplyVolume(line);
             return;
@@ -118,6 +121,12 @@ public class OptionProgram : IProgram
                 _session.EnableLineInput(VolumePrompt);
                 Render();
                 return;
+            case MusicVolumeMenu:
+                _isAskingMusicVolume = true;
+                _message = string.Empty;
+                _session.EnableLineInput(MusicVolumePrompt);
+                Render();
+                return;
             case LogoutMenu:
                 Leave(_host.Logout, SavingText);
                 return;
@@ -135,30 +144,37 @@ public class OptionProgram : IProgram
                 _message = "다른 곳에서 로그인해 초기화할 수 없습니다.";
                 break;
             default:
-                _message = "1부터 6 사이의 번호를 입력하세요.";
+                _message = "1부터 7 사이의 번호를 입력하세요.";
                 break;
         }
 
         Render();
     }
 
-    // 입력한 볼륨을 맞춰 넣고 메뉴로 돌아간다(빈 줄이면 그대로)
+    // 입력한 볼륨을 물어본 항목에 맞춰 넣고 메뉴로 돌아간다(빈 줄이면 그대로)
     private void ApplyVolume(string line)
     {
+        bool isMusic = _isAskingMusicVolume;
         _isAskingVolume = false;
+        _isAskingMusicVolume = false;
         string text = line.Trim();
         if (text.Length == 0)
         {
             _message = string.Empty;
         }
-        else if (int.TryParse(text, out int volume))
+        else if (!int.TryParse(text, out int volume))
         {
-            _settings.SetVolume(volume);
-            _message = $"볼륨: {_settings.Volume}";
+            _message = "0부터 100 사이의 숫자를 입력하세요.";
+        }
+        else if (isMusic)
+        {
+            _settings.SetMusicVolume(volume);
+            _message = $"배경음악: {_settings.MusicVolume}";
         }
         else
         {
-            _message = "0부터 100 사이의 숫자를 입력하세요.";
+            _settings.SetVolume(volume);
+            _message = $"볼륨: {_settings.Volume}";
         }
 
         ShowMenu();
