@@ -37,8 +37,7 @@ public static class ReadmeText
         "[실행 제어]",
         "Ctrl + X          실행 중인 프로그램 중단",
         "",
-        "[복사 / 붙여넣기]",
-        "Ctrl + C          복사",
+        "[붙여넣기]",
         "Ctrl + V          붙여넣기",
         "",
     };
