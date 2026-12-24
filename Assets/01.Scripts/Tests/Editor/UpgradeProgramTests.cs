@@ -58,7 +58,7 @@ public class UpgradeProgramTests
             "====")));
         Assert.That(GetScreen(), Does.EndWith(string.Join("\n",
             "빌드 스크립트  Lv.3 / 10",
-            "효과 빌드 획득량 ×2.20 > ×2.60",
+            "효과 빌드 획득량 ×2.80 > ×3.40",
             "비용 패키지 256 (보유 310)")));
     }
 

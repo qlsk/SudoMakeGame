@@ -99,7 +99,7 @@ MonoBehaviour:
     _extraCosts: []
     _costGrowth: 2.7
     _maxLevel: 10
-    _effectPerLevel: 0.4
+    _effectPerLevel: 0.6
   - _type: 6
     _displayName: "\uBA40\uD2F0 \uD50C\uB7AB\uD3FC"
     _hasPrerequisite: 1

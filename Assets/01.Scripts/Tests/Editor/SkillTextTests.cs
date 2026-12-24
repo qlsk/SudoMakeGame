@@ -10,7 +10,7 @@ public class SkillTextTests
     [TestCase(SkillType.Intuition, 1, "코드 크리티컬 확률 10% > 20%")]
     [TestCase(SkillType.OpenSourceLibrary, 0, "코드 크리티컬 데미지 ×2.00 > ×3.00")]
     [TestCase(SkillType.DeepWork, 4, "몰입 최대 배율 ×2.30 > ×2.50")]
-    [TestCase(SkillType.BuildScript, 3, "빌드 획득량 ×2.20 > ×2.60")]
+    [TestCase(SkillType.BuildScript, 3, "빌드 획득량 ×2.80 > ×3.40")]
     [TestCase(SkillType.MultiPlatform, 1, "배포하고 남는 패키지 10% > 20%")]
     [TestCase(SkillType.Cpu, 1, "빌드 시간 -20% > -36%")]
     [TestCase(SkillType.Tmux, 0, "동시에 띄울 수 있는 pane 1개 > 2개")]
