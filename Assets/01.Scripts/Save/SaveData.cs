@@ -21,6 +21,11 @@ public class SaveData
     public double TotalCode { get; set; }
     public int BuildCount { get; set; }
     public int ReleaseCount { get; set; }
+
+    // 배포하고 남은 패키지가 다음 빌드를 기다리는지 여부(이 기록이 없던 예전 저장이면 false)
+    public bool IsReleaseLocked { get; set; }
+
+    // 직접 타이핑한 키 수
     public long TotalKeystrokes { get; set; }
 
     // 버그 목록

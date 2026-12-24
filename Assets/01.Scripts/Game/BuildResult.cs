@@ -8,9 +8,8 @@ public class BuildResult
 
     public GameScaleBalance Scale { get; }
 
-    // 기본 생산 개수에 곱한 획득량, 획득률, 크리티컬 배율
+    // 기본 생산 개수에 곱한 획득량, 크리티컬 배율
     public double AmountMultiplier { get; }
-    public double RateMultiplier { get; }
     public double CriticalMultiplier { get; }
 
     // 크리티컬이 터졌는지 여부
@@ -23,12 +22,11 @@ public class BuildResult
     {
         Scale = scale;
         AmountMultiplier = state.PackageAmountMultiplier;
-        RateMultiplier = state.PackageRateMultiplier;
         IsCritical = isCritical;
         CriticalMultiplier = isCritical ? state.BuildCriticalDamage : 1d;
 
         // 0.5는 올리고 최소 1개
-        double packages = scale.BasePackages * AmountMultiplier * RateMultiplier * CriticalMultiplier;
+        double packages = scale.BasePackages * AmountMultiplier * CriticalMultiplier;
         Packages = Math.Max(1, (int)Math.Floor(packages + 0.5d + RoundingTolerance));
     }
 }

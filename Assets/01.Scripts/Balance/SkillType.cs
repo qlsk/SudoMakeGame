@@ -8,7 +8,7 @@ public enum SkillType
     OpenSourceLibrary = 3, // 오픈 소스 라이브러리(코드 크리티컬 데미지)
     DeepWork = 4, // 딥 워크(몰입 최대 배율)
     BuildScript = 5, // 빌드 스크립트(빌드 획득량)
-    MultiPlatform = 6, // 멀티 플랫폼(빌드 획득률)
+    MultiPlatform = 6, // 멀티 플랫폼(배포하고 남는 패키지)
     CompilerOptimization = 7, // 컴파일러 최적화(빌드 크리티컬 확률)
     GoldMaster = 8, // 골드 마스터(빌드 크리티컬 데미지)
     Cpu = 9, // CPU(빌드 시간)

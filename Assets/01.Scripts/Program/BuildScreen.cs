@@ -131,7 +131,6 @@ public class BuildScreen
         // 1이 아닌 배율만 계산식에 보임
         string formula = $"기본 {TerminalFormat.Number(result.Scale.BasePackages)}"
             + FormatMultiplier("획득량", result.AmountMultiplier)
-            + FormatMultiplier("획득률", result.RateMultiplier)
             + FormatMultiplier("크리티컬", result.CriticalMultiplier);
         string packages = $"패키지 {TerminalFormat.Number(result.Packages * ratio)}개 ({formula})";
 

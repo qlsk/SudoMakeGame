@@ -53,6 +53,15 @@ public class SaveDataTests
     }
 
     [Test]
+    public void ReleaseLock_IsSavedAndOffInOldSaves()
+    {
+        // 게임을 다시 켜도 남은 패키지를 바로 배포할 수 없어야 함
+        _state.RecordRelease(true);
+        Assert.That(SaveAndRestore().IsReleaseLocked, Is.True);
+        Assert.That(new SaveData().IsReleaseLocked, Is.False);
+    }
+
+    [Test]
     public void Layout_IsSavedAndMissingInOldSaves()
     {
         SaveData data = _state.Capture();

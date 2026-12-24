@@ -32,21 +32,21 @@ public class BuildTests
     }
 
     [Test]
-    public void Result_MultipliesAmountAndRate()
+    public void Result_MultipliesAmountAndCritical()
     {
         Assert.That(GetResult(GameScale.Mini).Packages, Is.EqualTo(1));
 
-        // 기본 30 × 획득량 2.20 × 획득률 1.20 = 79.2
+        // 기본 30 × 획득량 2.20 = 66, 멀티 플랫폼은 생산 개수를 바꾸지 않음
         _state.RaiseSkill(SkillType.BuildScript, 3);
         _state.RaiseSkill(SkillType.MultiPlatform);
-        Assert.That(GetResult(GameScale.Indie).Packages, Is.EqualTo(79));
+        Assert.That(GetResult(GameScale.Indie).Packages, Is.EqualTo(66));
 
-        // 모두 최대: 600 × 5 × 2 × 7 = 42,000
+        // 모두 최대: 600 × 5 × 7 = 21,000
         _state.RaiseSkill(SkillType.BuildScript, 10);
         _state.RaiseSkill(SkillType.MultiPlatform, 5);
         _state.RaiseSkill(SkillType.GoldMaster, 5);
         BuildResult result = new(_state, GetScale(GameScale.TripleA), true);
-        Assert.That(result.Packages, Is.EqualTo(42000));
+        Assert.That(result.Packages, Is.EqualTo(21000));
     }
 
     [Test]
@@ -297,12 +297,11 @@ public class BuildTests
     public void Program_ShowsMultipliersAndCritical()
     {
         _state.RaiseSkill(SkillType.BuildScript, 5);
-        _state.RaiseSkill(SkillType.MultiPlatform);
         BuildResult normal = new(_state, GetScale(GameScale.Indie));
         BuildResult critical = new(_state, GetScale(GameScale.Indie), true);
-        Assert.That(FormatResult(normal), Does.EndWith("패키지 108개 (기본 30 × 획득량 3.00 × 획득률 1.20)"));
+        Assert.That(FormatResult(normal), Does.EndWith("패키지 90개 (기본 30 × 획득량 3.00)"));
         Assert.That(FormatResult(critical), Does.EndWith(
-            "CRITICAL! 패키지 216개 (기본 30 × 획득량 3.00 × 획득률 1.20 × 크리티컬 2.00)"));
+            "CRITICAL! 패키지 180개 (기본 30 × 획득량 3.00 × 크리티컬 2.00)"));
     }
 
     [Test]

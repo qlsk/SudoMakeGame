@@ -81,6 +81,12 @@ public class ReleaseProgram : IProgram
     // 가진 패키지를 모두 배포하고 결과 표를 아래에 남긴다
     private void Release()
     {
+        // 남은 패키지가 다음 빌드를 기다리는 동안에는 지난 결과를 그대로 둠(이유는 화면에 항상 보임)
+        if (_state.IsReleaseLocked)
+        {
+            return;
+        }
+
         _message = ReleaseResult.TryRelease(_state, out _lastResult)
             ? string.Empty
             : "배포할 패키지가 없습니다. 먼저 build로 빌드하세요.";
@@ -100,6 +106,7 @@ public class ReleaseProgram : IProgram
             _lastResult,
             1d - _rollSeconds / RollSeconds,
             _state.LiveStream,
+            _state.IsReleaseLocked,
             _message);
         _session.SetScreen(_lines);
     }

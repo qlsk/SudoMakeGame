@@ -98,6 +98,52 @@ public class ReleaseTests
         AssertClose(Release(10).Fans, 120d);
     }
 
+    // 레벨마다 10%씩 남고 소수는 버림
+    [TestCase(1, 9, 0)]
+    [TestCase(1, 19, 1)]
+    [TestCase(3, 10, 3)]
+    [TestCase(5, 101, 50)]
+    public void MultiPlatform_KeepsPackages(int level, int packages, int kept)
+    {
+        // 보상은 배포한 패키지 전부로 받음
+        _state.RaiseSkill(SkillType.MultiPlatform, level);
+        ReleaseResult result = Release(packages);
+        Assert.That(result.KeptPackages, Is.EqualTo(kept));
+        AssertAmount(ResourceType.Package, kept);
+        AssertClose(result.Fans, packages * 4d);
+        Assert.That(_state.IsReleaseLocked, Is.EqualTo(kept > 0));
+    }
+
+    [Test]
+    public void KeptPackages_WaitForNextBuild()
+    {
+        _state.RaiseSkill(SkillType.MultiPlatform, 5);
+        _state.Add(ResourceType.Package, 100d);
+        _session.Submit("./bin/release");
+        Assert.That(GetScreen(), Does.Contain("남는 패키지").And.Contain("지금 배포하면"));
+        _session.HandleKey(Key.Enter);
+        AssertAmount(ResourceType.Package, 50d);
+        AssertAmount(ResourceType.Fans, 400d);
+        Assert.That(GetScreen(), Does.Contain("남은 패키지").And.Contain("다음 빌드 뒤에 배포할 수 있습니다."));
+
+        // 바로 다시 누르면 아무것도 바뀌지 않고 지난 결과도 남음
+        _session.HandleKey(Key.Enter);
+        AssertAmount(ResourceType.Package, 50d);
+        AssertAmount(ResourceType.Fans, 400d);
+        Assert.That(_state.ReleaseCount, Is.EqualTo(1));
+        Assert.That(GetScreen(), Does.Contain("배포 완료"));
+
+        // 빌드가 끝나면 새 패키지와 함께 배포
+        _state.Add(ResourceType.Code, 30d);
+        GameScaleBalance mini = _state.Balance.Scales[0];
+        Assert.That(BuildJob.TryStart(_state, mini, out BuildJob job), Is.True);
+        Assert.That(_state.IsReleaseLocked, Is.True);
+        job.Advance(job.Seconds);
+        _session.HandleKey(Key.Enter);
+        AssertAmount(ResourceType.Fans, 604d);
+        AssertAmount(ResourceType.Package, 25d);
+    }
+
     [Test]
     public void LiveStream_GivesFansPerKeyForThirtySeconds()
     {

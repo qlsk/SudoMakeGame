@@ -49,7 +49,7 @@ public class SkillText
             SkillType.OpenSourceLibrary => "코드 크리티컬 데미지",
             SkillType.DeepWork => "몰입 최대 배율",
             SkillType.BuildScript => "빌드 획득량",
-            SkillType.MultiPlatform => "빌드 획득률",
+            SkillType.MultiPlatform => "배포하고 남는 패키지",
             SkillType.CompilerOptimization => "빌드 크리티컬 확률",
             SkillType.GoldMaster => "빌드 크리티컬 데미지",
             SkillType.Cpu => "빌드 시간",
@@ -92,6 +92,7 @@ public class SkillText
             case SkillType.CompilerOptimization:
             case SkillType.LiveStream:
             case SkillType.Multitasking:
+            case SkillType.MultiPlatform:
                 return Format("{0:0.##}%", effect * 100d);
             case SkillType.OpenSourceLibrary:
             case SkillType.GoldMaster:

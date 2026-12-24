@@ -68,6 +68,9 @@ public class GameState
     public int BuildCount { get; private set; }
     public int ReleaseCount { get; private set; }
 
+    // 배포하고 남은 패키지를 바로 다시 배포하지 못하게 막았는지 여부(다음 빌드가 끝나면 풀림)
+    public bool IsReleaseLocked { get; private set; }
+
     // 직접 타이핑한 키 수(엔딩 통계)
     public long TotalKeystrokes { get; private set; }
 
@@ -167,9 +170,11 @@ public class GameState
         1d + Math.Max(0, GetSkillLevel(SkillType.QualityAssurance) - 1)
             * _skills[SkillType.QualityAssurance].EffectPerLevel;
 
-    // 빌드로 얻는 패키지의 획득량과 획득률 배율
+    // 빌드로 얻는 패키지의 획득량 배율
     public double PackageAmountMultiplier => 1d + GetSkillEffect(SkillType.BuildScript);
-    public double PackageRateMultiplier => 1d + GetSkillEffect(SkillType.MultiPlatform);
+
+    // 배포한 패키지 중 멀티 플랫폼으로 남는 비율
+    public double PackageKeepRate => GetSkillEffect(SkillType.MultiPlatform);
 
     // 빌드가 끝날 때 한 번 판정하는 크리티컬의 확률과 데미지, 데미지를 키운 만큼 커지는 연출의 세기(0~1)
     public double BuildCriticalChance => GetSkillEffect(SkillType.CompilerOptimization);
@@ -347,16 +352,18 @@ public class GameState
         MarkCheckpoint();
     }
 
-    // 빌드를 하나 끝냈다고 기록한다
+    // 빌드를 하나 끝냈다고 기록하고, 남은 패키지도 다시 배포할 수 있게 한다
     public void RecordBuild()
     {
         BuildCount++;
+        IsReleaseLocked = false;
     }
 
-    // 배포를 한 번 했다고 기록한다
-    public void RecordRelease()
+    // 배포를 한 번 했다고 기록한다(패키지가 남았으면 다음 빌드까지 배포를 막음)
+    public void RecordRelease(bool hasKeptPackages = false)
     {
         ReleaseCount++;
+        IsReleaseLocked = hasKeptPackages;
         MarkCheckpoint();
     }
 
@@ -449,6 +456,7 @@ public class GameState
             TotalCode = TotalCode,
             BuildCount = BuildCount,
             ReleaseCount = ReleaseCount,
+            IsReleaseLocked = IsReleaseLocked,
             TotalKeystrokes = TotalKeystrokes,
             Bugs = Bugs.Capture(),
             IsCiEnabled = IsCiEnabled,
@@ -481,6 +489,7 @@ public class GameState
         TotalCode = data.TotalCode;
         BuildCount = data.BuildCount;
         ReleaseCount = data.ReleaseCount;
+        IsReleaseLocked = data.IsReleaseLocked;
         TotalKeystrokes = data.TotalKeystrokes;
         IsCiEnabled = data.IsCiEnabled;
         Flow = 0d;

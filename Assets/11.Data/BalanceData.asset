@@ -112,7 +112,7 @@ MonoBehaviour:
     _extraCosts: []
     _costGrowth: 5.3
     _maxLevel: 5
-    _effectPerLevel: 0.2
+    _effectPerLevel: 0.1
   - _type: 7
     _displayName: "\uCEF4\uD30C\uC77C\uB7EC \uCD5C\uC801\uD654"
     _hasPrerequisite: 1
