@@ -125,6 +125,35 @@ public class CodeProgramTests
     }
 
     [Test]
+    public void NarrowStatus_LeavesRoomForExitGuide()
+    {
+        // 4분할의 34칸에서 종료 안내 13칸을 빼면 21칸
+        _state.Add(ResourceType.Code, 9990d);
+        _state.RaiseSkill(SkillType.BasicProgramming, 10);
+        _state.RaiseSkill(SkillType.FileSystem);
+        _state.RaiseSkill(SkillType.Compression);
+        _session.Columns = 34;
+        _session.Tick(0.1f);
+        Assert.That(_session.StatusText, Is.EqualTo("9.99k 키당 840"));
+
+        // 크리티컬은 얻은 코드만, 몰입 폭발은 남은 시간까지 보임
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        for (int i = 0; i < 100 && !_session.StatusText.Contains("<color"); i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(_session.StatusText, Does.Contain("k <color=#E3B341>+").And.Not.Contain("CRITICAL!"));
+        _state.RaiseSkill(SkillType.FlowBurst, 5);
+        for (int i = 0; i < 250; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(_session.StatusText, Does.EndWith("k <color=#E3B341>몰입 폭발 10초</color>"));
+    }
+
+    [Test]
     public void Restart_KeepsCode()
     {
         _session.HandleKey(Key.A);

@@ -8,6 +8,9 @@ public class CodeProgram : IProgram
     // 키 1번에 써지는 글자 수
     private const int CharactersPerKey = 3;
 
+    // 상태 줄을 줄이지 않고 다 보이는 최소 폭
+    private const int FullStatusColumns = 50;
+
     // 크리티컬로 얻은 코드를 상태 줄에 보이는 시간(초), 크리티컬과 몰입 폭발의 색
     private const float CriticalSeconds = 1.5f;
     private const string CriticalColor = "#E3B341";
@@ -63,7 +66,7 @@ public class CodeProgram : IProgram
         // 연달아 터지면 마지막 것만 보임
         if (gain.IsCritical)
         {
-            _critical = $"CRITICAL! +{TerminalFormat.Compact(gain.Amount)}";
+            _critical = $"+{TerminalFormat.Compact(gain.Amount)}";
             _criticalSeconds = CriticalSeconds;
         }
 
@@ -77,14 +80,15 @@ public class CodeProgram : IProgram
 
     public void Tick(float deltaTime)
     {
-        // 화면은 pane 크기가 달라졌을 때만 다시 그림
+        // 화면은 pane 크기가 달라졌을 때만 다시 그림(상태 줄도 폭에 맞춤)
+        bool isChanged = false;
         if (!_screen.HasSameSize(_session.Columns, _session.Rows))
         {
             Render();
+            isChanged = true;
         }
 
         // 시간이 지난 크리티컬 표시를 지움
-        bool isChanged = false;
         if (_criticalSeconds > 0f)
         {
             _criticalSeconds -= deltaTime;
@@ -123,11 +127,15 @@ public class CodeProgram : IProgram
         _shownCode = Math.Floor(_state.GetAmount(ResourceType.Code));
         _shownCodePerKey = _state.CodePerKey;
         _shownBurstSeconds = Math.Ceiling(_state.FlowBurstSeconds);
-        _session.SetStatus($"코드 {TerminalFormat.Number(_shownCode)}  {GetDetail()}");
+
+        // 좁은 pane에서는 오른쪽 종료 안내와 겹치지 않게 이름을 뺌
+        bool isFull = _session.Columns >= FullStatusColumns;
+        string code = TerminalFormat.Number(_shownCode);
+        _session.SetStatus(isFull ? $"코드 {code}  {GetDetail(true)}" : $"{code} {GetDetail(false)}");
     }
 
-    // 좁은 pane에서도 종료 안내와 겹치지 않게 몰입 폭발, 크리티컬, 키당 코드 중 하나만 고른다
-    private string GetDetail()
+    // 몰입 폭발, 크리티컬, 키당 코드 중 하나만 고른다
+    private string GetDetail(bool isFull)
     {
         // 폭발 중에는 모든 키가 크리티컬이므로 남은 시간을 먼저 보임
         if (_shownBurstSeconds > 0d)
@@ -136,7 +144,7 @@ public class CodeProgram : IProgram
         }
 
         return _critical.Length > 0
-            ? ScreenFrame.Colorize(_critical, CriticalColor)
+            ? ScreenFrame.Colorize(isFull ? $"CRITICAL! {_critical}" : _critical, CriticalColor)
             : $"키당 {TerminalFormat.Compact(_shownCodePerKey)}";
     }
 }
