@@ -25,6 +25,9 @@ public class BootProgramTests
     private SaveData _readyData;
     private string _readyNotice;
 
+    // 게임 종료를 고른 횟수
+    private int _quitCount;
+
     [SetUp]
     public void SetUp()
     {
@@ -52,13 +55,32 @@ public class BootProgramTests
             + "\n[  OK  ] Started Terminal Service.\n"
             + "[  OK  ] Mounted /home.\n"
             + "[  OK  ] Reached target SudoMakeGame.\n"
-            + "\n 1. 로그인\n 2. 회원가입\n 3. 로컬\n"));
+            + "\n 1. 로그인\n 2. 회원가입\n 3. 로컬\n 4. 게임 종료\n"));
         Assert.That(_session.LineInputPrompt, Is.EqualTo("선택:"));
 
         // 터미널 명령어는 번호로 받아들이지 않음
         Submit("ls");
-        Assert.That(GetScreen(), Does.Contain("1부터 3 사이의 번호"));
+        Assert.That(GetScreen(), Does.Contain("1부터 4 사이의 번호"));
         Assert.That(_readyStore, Is.Null);
+    }
+
+    [Test]
+    public void Quit_IsChosenFromMenu()
+    {
+        Submit("4");
+        Assert.That(_quitCount, Is.EqualTo(1));
+        Assert.That(_readyStore, Is.Null);
+    }
+
+    [Test]
+    public void Quit_IsHiddenWhereGameCannotBeClosed()
+    {
+        // 웹에서는 끌 수 없으므로 메뉴에 없고 번호도 받지 않음
+        Boot(false);
+        Assert.That(GetScreen(), Does.Contain(" 3. 로컬\n").And.Not.Contain("게임 종료"));
+        Submit("4");
+        Assert.That(GetScreen(), Does.Contain("1부터 3 사이의 번호"));
+        Assert.That(_quitCount, Is.EqualTo(0));
     }
 
     [Test]
@@ -283,8 +305,9 @@ public class BootProgramTests
     }
 
     // 게임을 새로 켠 것처럼 부팅 화면을 다시 띄운다
-    private void Boot()
+    private void Boot(bool canQuit = true)
     {
+        _quitCount = 0;
         _readyStore = null;
         _readyData = null;
         _readyNotice = null;
@@ -301,7 +324,8 @@ public class BootProgramTests
                 _readyStore = store;
                 _readyData = data;
                 _readyNotice = notice;
-            }));
+            },
+            canQuit ? () => _quitCount++ : null));
     }
 
     private void SignUp()

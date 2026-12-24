@@ -29,6 +29,7 @@ public class BootProgram : IProgram
     private const string FirstMenu = "1";
     private const string SecondMenu = "2";
     private const string LocalMenu = "3";
+    private const string QuitMenu = "4";
 
     // 로고와 게임 이름의 색(육각형 위쪽과 sudo는 파랑, 아래쪽과 make는 노랑, G와 game은 초록)
     private static readonly TextGradient Blue = new(
@@ -101,6 +102,9 @@ public class BootProgram : IProgram
     // 불러오기가 끝나면 저장할 곳과 불러온 진행(없으면 null), 안내(없으면 빈 문자열)를 넘김
     private readonly Action<ISaveStore, SaveData, string> _onReady;
 
+    // 게임을 끔(끌 수 없는 웹에서는 null이고 메뉴에도 보이지 않음)
+    private readonly Action _onQuit;
+
     // 화면 줄을 만들 때 재사용하는 목록
     private readonly List<string> _lines = new();
 
@@ -133,12 +137,14 @@ public class BootProgram : IProgram
         Account account,
         ISaveStore localStore,
         CloudSaveStore cloudStore,
-        Action<ISaveStore, SaveData, string> onReady)
+        Action<ISaveStore, SaveData, string> onReady,
+        Action onQuit = null)
     {
         _account = account;
         _localStore = localStore;
         _cloudStore = cloudStore;
         _onReady = onReady;
+        _onQuit = onQuit;
     }
 
     public void Start(TerminalSession session)
@@ -224,8 +230,11 @@ public class BootProgram : IProgram
             case LocalMenu:
                 Load(_localStore);
                 break;
+            case QuitMenu when _onQuit != null:
+                _onQuit();
+                break;
             default:
-                ShowMenu("1부터 3 사이의 번호를 입력하세요.");
+                ShowMenu($"1부터 {(_onQuit != null ? QuitMenu : LocalMenu)} 사이의 번호를 입력하세요.");
                 break;
         }
     }
@@ -382,6 +391,11 @@ public class BootProgram : IProgram
         _lines.Add(HasLogin ? $" 1. 이어하기 (<noparse>{_account.Id}</noparse>)" : " 1. 로그인");
         _lines.Add(HasLogin ? " 2. 로그아웃" : " 2. 회원가입");
         _lines.Add(" 3. 로컬");
+        if (_onQuit != null)
+        {
+            _lines.Add(" 4. 게임 종료");
+        }
+
         _lines.Add(string.Empty);
         _lines.Add(message);
         _session.SetScreen(_lines);

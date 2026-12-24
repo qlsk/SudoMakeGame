@@ -123,7 +123,12 @@ public class SaveManager : SingletonBehaviour<SaveManager>, IOptionHost
     // 게임을 시작할 곳을 고르는 부팅 화면을 만든다
     public BootProgram CreateBootProgram()
     {
+#if UNITY_WEBGL && !UNITY_EDITOR
+        // 웹에서는 게임을 끌 수 없으므로 종료 메뉴를 넣지 않음
         return new BootProgram(_account, _localStore, _cloudStore, BeginGame);
+#else
+        return new BootProgram(_account, _localStore, _cloudStore, BeginGame, Quit);
+#endif
     }
 
     // 불러온 진행으로 게임을 시작하고 같은 곳에 자동으로 저장한다
