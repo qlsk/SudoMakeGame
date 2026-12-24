@@ -130,7 +130,7 @@ public class TerminalManager : MonoBehaviour
         _programInstaller.Update();
     }
 
-    // 부팅 화면을 닫고 셸로 넘어가면서 저장할 때 하던 일을 다시 띄운다
+    // 부팅 화면을 닫고 셸로 넘어간다
     private void FinishBoot()
     {
         // 불러온 진행으로 이미 열려 있던 프로그램은 공지 없이 넣음
@@ -141,12 +141,6 @@ public class TerminalManager : MonoBehaviour
         if (SaveManager.Instance.StartNotice.Length > 0)
         {
             _focusedPane.Session.AppendOutput(SaveManager.Instance.StartNotice);
-        }
-
-        // 저장할 때 하던 빌드
-        if (_state.CurrentBuild != null)
-        {
-            _focusedPane.Session.StartProgram(new BuildProgram(_state, _state.CurrentBuild));
         }
     }
 

@@ -6,7 +6,6 @@ using UnityEditor;
 public class SaveDataTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
-    private const double Tolerance = 1e-9;
 
     private BalanceData _balance;
     private GameState _state;
@@ -129,67 +128,38 @@ public class SaveDataTests
     }
 
     [Test]
-    public void Restore_ContinuesBuild()
+    public void Restore_DropsBuildAndRefundsCode()
     {
+        // 절반쯤 진행한 빌드를 저장하면 빌드는 없어지고 낸 코드 30은 돌아옴
         StartMiniBuild(out BuildJob job);
         _state.Tick(job.Seconds / 2d);
+        double totalCode = _state.TotalCode;
 
         GameState restored = SaveAndRestore();
-        Assert.That(restored.CurrentBuild.Progress, Is.EqualTo(0.5d).Within(Tolerance));
-        Assert.That(restored.GetAmount(ResourceType.Package), Is.EqualTo(0d));
-
-        // 남은 절반이 지나면 패키지를 받음
-        restored.Tick(job.Seconds / 2d + 0.001d);
-        Assert.That(restored.CurrentBuild, Is.Null);
-        Assert.That(restored.BuildCount, Is.EqualTo(1));
-        Assert.That(restored.GetAmount(ResourceType.Package), Is.EqualTo(1d));
-    }
-
-    [Test]
-    public void Restore_ShowsBuildLogWithoutRepeatingFile()
-    {
-        // 미니게임 로그 10줄 중 절반까지 나온 상태에서 저장
-        VirtualFileSystem fileSystem = new();
-        TerminalSession session = new(new CommandShell(_state), fileSystem);
-        _state.Add(ResourceType.Code, 1000d);
-        session.StartProgram(new BuildProgram(_state));
-        session.Submit("1");
-        BuildJob job = _state.CurrentBuild;
-        _state.Tick(job.Seconds / 2d);
-        session.Tick(0.1f);
-        string logBeforeQuit = fileSystem.GetBuildLog();
-        string screenBeforeQuit = string.Join("\n", session.ScreenLines);
-        Assert.That(logBeforeQuit, Does.Contain("[ 50%]").And.Not.Contain("[ 60%]"));
-
-        GameState restored = SaveAndRestore();
-        VirtualFileSystem restoredFiles = new();
-        restoredFiles.RestoreBuildLog(logBeforeQuit);
-        TerminalSession restoredSession = new(new CommandShell(restored), restoredFiles);
-        restoredSession.StartProgram(new BuildProgram(restored, restored.CurrentBuild));
-        restoredSession.Tick(0.1f);
-        Assert.That(string.Join("\n", restoredSession.ScreenLines), Is.EqualTo(screenBeforeQuit));
-        Assert.That(restoredFiles.GetBuildLog(), Is.EqualTo(logBeforeQuit));
-        Assert.That(restoredSession.StatusText, Does.Contain("50%"));
-
-        // 끝나면 결과가 나오고 로그는 한 번씩만 남음
-        restored.Tick(job.Seconds);
-        restoredSession.Tick(0.1f);
-        Assert.That(string.Join("\n", restoredSession.ScreenLines), Does.Contain("규모"));
-        string[] log = restoredFiles.GetBuildLog().Split('\n');
-        Assert.That(log.Count(line => line.StartsWith("[")), Is.EqualTo(10));
-        Assert.That(log.Last(), Does.StartWith("Build succeeded"));
-    }
-
-    [Test]
-    public void Restore_RefundsCanceledBuild()
-    {
-        // 되살린 빌드를 중단해도 낸 코드가 돌아옴
-        StartMiniBuild(out _);
-        GameState restored = SaveAndRestore();
-        Assert.That(restored.GetAmount(ResourceType.Code), Is.EqualTo(0d));
-        restored.CurrentBuild.Cancel();
         Assert.That(restored.CurrentBuild, Is.Null);
         Assert.That(restored.GetAmount(ResourceType.Code), Is.EqualTo(30d));
+        Assert.That(restored.TotalCode, Is.EqualTo(totalCode));
+
+        // 시간이 지나도 패키지를 받지 않음
+        restored.Tick(job.Seconds);
+        Assert.That(restored.BuildCount, Is.EqualTo(0));
+        Assert.That(restored.GetAmount(ResourceType.Package), Is.EqualTo(0d));
+
+        // 저장해도 하던 빌드와 가진 코드는 그대로임
+        Assert.That(_state.CurrentBuild, Is.SameAs(job));
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(0d));
+    }
+
+    [Test]
+    public void Restore_RefundsBuildOfOldSave()
+    {
+        // 진행 중인 빌드를 저장하던 때의 저장(인디 300)은 한 번만 돌려받음
+        const string json = "{\"version\":2,\"amounts\":{\"Code\":100.0},"
+            + "\"build\":{\"scale\":\"Indie\",\"seconds\":20.0,\"elapsedSeconds\":9.0}}";
+        _state.Restore(SaveJson.Deserialize(json));
+        Assert.That(_state.CurrentBuild, Is.Null);
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(400d));
+        Assert.That(SaveAndRestore().GetAmount(ResourceType.Code), Is.EqualTo(400d));
     }
 
     [Test]

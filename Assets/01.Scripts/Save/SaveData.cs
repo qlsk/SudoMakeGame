@@ -24,8 +24,10 @@ public class SaveData
     public int ReleaseCount { get; set; }
     public long TotalKeystrokes { get; set; }
 
-    // 버그 목록과 진행 중인 빌드(없으면 null)
+    // 버그 목록
     public BugListSaveData Bugs { get; set; } = new();
+
+    // 진행 중인 빌드를 저장하던 예전 저장에만 있는 값(새로 저장할 때는 항상 null)
     public BuildSaveData Build { get; set; }
 
     // CI로 다음 빌드를 자동으로 시작할지 여부

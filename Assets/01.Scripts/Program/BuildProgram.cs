@@ -74,27 +74,13 @@ public class BuildProgram : IProgram, IFlowProgram
         _screen = new BuildScreen(state);
     }
 
-    // 저장했다가 되살린 빌드를 이어서 보여 준다
-    public BuildProgram(GameState state, BuildJob job) : this(state)
-    {
-        _job = job;
-    }
-
     public void Start(TerminalSession session)
     {
         // 코드가 바뀌면 규모 목록의 보유 코드와 모자란 코드 표시를 다시 그림
         _session = session;
         _state.ResourceChanged += OnResourceChanged;
 
-        // 이어서 할 빌드가 없으면 규모를 고르는 화면부터 시작
-        if (_job == null)
-        {
-            ShowScales();
-        }
-        else
-        {
-            ResumeBuild();
-        }
+        ShowScales();
     }
 
     public void HandleKey(Key key)
@@ -277,21 +263,6 @@ public class BuildProgram : IProgram, IFlowProgram
         _notes.Clear();
         _session.DisableLineInput();
         WriteLog($"make {BuildLogText.GetTarget(scale.Scale)}");
-        ShowProgress();
-    }
-
-    // 저장하기 전까지 나온 로그를 다시 보인다(build.log에는 이미 있으므로 화면에만 그림)
-    private void ResumeBuild()
-    {
-        GameScale scale = _job.Scale.Scale;
-        _writtenLogLines = (int)(_job.Progress * BuildLogText.GetLineCount(scale));
-        _logLines.Add($"make {BuildLogText.GetTarget(scale)}");
-        for (int i = Math.Max(0, _writtenLogLines - MaxLogLines); i < _writtenLogLines; i++)
-        {
-            _logLines.Add(BuildLogText.GetLine(scale, i));
-        }
-
-        _isLogChanged = true;
         ShowProgress();
     }
 

@@ -430,7 +430,7 @@ public class GameState
         CurrentBuild?.Advance(deltaTime);
     }
 
-    // 저장할 진행을 담아 돌려준다(몰입, 잠깐 붙는 배율, 방송은 타이핑하는 동안만 유지되므로 저장하지 않음)
+    // 저장할 진행을 담아 돌려준다(진행 중인 빌드는 저장하지 않음. 몰입, 잠깐 붙는 배율, 방송은 타이핑하는 동안만 유지되므로 저장하지 않음)
     public SaveData Capture()
     {
         SaveData data = new()
@@ -444,7 +444,6 @@ public class GameState
             ReleaseCount = ReleaseCount,
             TotalKeystrokes = TotalKeystrokes,
             Bugs = Bugs.Capture(),
-            Build = CurrentBuild?.Capture(),
             IsCiEnabled = IsCiEnabled,
             AdminPassword = Secret.Password,
             ZipPassword = Secret.ZipPassword,
@@ -454,6 +453,13 @@ public class GameState
         foreach (ResourceBalance resource in _balance.Resources)
         {
             data.Amounts[resource.Type] = GetAmount(resource.Type);
+        }
+
+        // 다시 켜면 빌드가 없으므로 이미 낸 코드를 돌려받은 것으로 저장
+        if (CurrentBuild != null)
+        {
+            ResourceAmount cost = BuildJob.GetCost(CurrentBuild.Scale);
+            data.Amounts[cost.Type] += cost.Amount;
         }
 
         return data;
@@ -496,9 +502,15 @@ public class GameState
             SetAmount(resource.Type, amount);
         }
 
-        // 하던 일과 암호, 단서를 이어받음
+        // 빌드는 이어서 하지 않음(예전 저장에 남은 빌드는 낸 코드를 돌려줌)
+        CurrentBuild = null;
+        if (data.Build != null)
+        {
+            Refund(BuildJob.GetCost(_balance.Scales.First(item => item.Scale == data.Build.Scale)));
+        }
+
+        // 버그와 암호, 단서를 이어받음
         Bugs.Restore(data.Bugs);
-        CurrentBuild = data.Build == null ? null : BuildJob.Restore(this, data.Build);
         Secret.Restore(data.AdminPassword, data.ZipPassword, data.HasExtractedNote);
     }
 

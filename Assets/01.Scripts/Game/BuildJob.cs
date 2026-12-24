@@ -1,5 +1,4 @@
 ﻿using System;
-using System.Linq;
 
 // 시작한 빌드 하나의 진행 시간을 재고, 끝나면 패키지를 주고 중단하면 코드를 돌려주는 클래스
 public class BuildJob
@@ -58,24 +57,6 @@ public class BuildJob
         job = new BuildJob(state, scale, GetSeconds(state, scale));
         state.SetBuild(job);
         return true;
-    }
-
-    // 저장한 빌드를 되살린다(코드는 시작할 때 이미 냈음)
-    public static BuildJob Restore(GameState state, BuildSaveData data)
-    {
-        GameScaleBalance scale = state.Balance.Scales.First(item => item.Scale == data.Scale);
-        return new BuildJob(state, scale, data.Seconds) { ElapsedSeconds = data.ElapsedSeconds };
-    }
-
-    // 저장할 규모와 시간을 담아 돌려준다
-    public BuildSaveData Capture()
-    {
-        return new BuildSaveData
-        {
-            Scale = Scale.Scale,
-            Seconds = Seconds,
-            ElapsedSeconds = ElapsedSeconds,
-        };
     }
 
     // 시간만큼 진행하고, 다 되면 패키지를 준다
