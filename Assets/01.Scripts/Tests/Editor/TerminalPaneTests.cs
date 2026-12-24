@@ -1,4 +1,5 @@
-﻿using NUnit.Framework;
+﻿using DG.Tweening;
+using NUnit.Framework;
 using TMPro;
 using UnityEditor;
 using UnityEngine;
@@ -27,6 +28,8 @@ public class TerminalPaneTests
     [TearDown]
     public void TearDown()
     {
+        // 편집 모드에서는 OnDisable이 불리지 않으므로 떠오르던 글자의 트윈도 직접 멈춤
+        DOTween.KillAll();
         Object.DestroyImmediate(_canvas);
     }
 
@@ -94,6 +97,39 @@ public class TerminalPaneTests
         Assert.That(GetScrollY(), Is.GreaterThan(newBottom));
         _pane.ScrollLines(-1000f);
         Assert.That(GetScrollY(), Is.EqualTo(0f));
+    }
+
+    [Test]
+    public void Popup_AvoidsLinesAboveAndStaysInsidePane()
+    {
+        _pane.RectTransform.sizeDelta = new Vector2(800f, 400f);
+        _pane.Bind(_session);
+        _session.StartProgram(new CodeProgram(new GameState(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath))));
+        _session.SetScreen(new[] { "+------------+", "first", "abc_" });
+        _session.ShowPopup("+1", false);
+        GainPopup popup = _pane.GetComponentInChildren<GainPopup>();
+        TMP_Text output = (TMP_Text)new SerializedObject(_pane).FindProperty("_outputText").objectReferenceValue;
+        TMP_CharacterInfo cursor = output.textInfo.characterInfo[24];
+        TMP_CharacterInfo lineEnd = output.textInfo.characterInfo[19];
+        Vector3 position = output.transform.InverseTransformPoint(popup.transform.position);
+        Assert.That(cursor.character, Is.EqualTo('_'));
+
+        // 윗줄 first보다는 오른쪽, 상자 테두리보다는 왼쪽
+        Assert.That(lineEnd.character, Is.EqualTo('t'));
+        Assert.That(position.x, Is.InRange(lineEnd.bottomRight.x, output.textInfo.characterInfo[13].bottomLeft.x));
+        Assert.That(position.y, Is.InRange(cursor.descender, cursor.ascender));
+
+        // 오른쪽 끝에서는 pane 안으로 당김
+        popup.Hide();
+        _session.SetScreen(new[] { new string('a', _session.Columns - 1) });
+        _session.ShowPopup("+123k", false);
+        popup = _pane.GetComponentInChildren<GainPopup>();
+        float right = popup.transform.localPosition.x + popup.GetComponent<TMP_Text>().preferredWidth;
+        Assert.That(right, Is.LessThanOrEqualTo(((RectTransform)popup.transform.parent).rect.xMax + 0.1f));
+
+        // 프로그램을 나가면 남은 글자도 사라짐
+        _session.InterruptProgram();
+        Assert.That(_pane.GetComponentInChildren<GainPopup>(), Is.Null);
     }
 
     private float GetScrollY()

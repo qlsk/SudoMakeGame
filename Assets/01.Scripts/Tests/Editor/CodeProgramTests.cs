@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using NUnit.Framework;
 using UnityEditor;
 using UnityEngine.InputSystem;
@@ -82,6 +83,50 @@ public class CodeProgramTests
         Assert.That(_session.StatusText, Does.Contain("CRITICAL!"));
         _session.Tick(1f);
         Assert.That(_session.StatusText, Does.Not.Contain("CRITICAL!").And.Contain("키당"));
+    }
+
+    [Test]
+    public void HandleKey_ShowsGainPopupIncludingBonus()
+    {
+        List<(string Text, bool IsCritical)> popups = new();
+        _session.PopupRequested += (text, isCritical) => popups.Add((text, isCritical));
+        _session.HandleKey(Key.A);
+        Assert.That(popups, Is.EqualTo(new[] { ("+1", false) }));
+
+        // 30타째에는 자동 완성으로 얻은 코드까지 합쳐 보임
+        _state.RaiseSkill(SkillType.AutoCompletion);
+        for (int i = 0; i < 29; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        double before = _state.GetAmount(ResourceType.Code);
+        _session.HandleKey(Key.A);
+        double gained = _state.GetAmount(ResourceType.Code) - before;
+        Assert.That(gained, Is.GreaterThan(2d));
+        Assert.That(popups[^1].Text, Is.EqualTo($"+{TerminalFormat.Compact(gained)}"));
+
+        // 크리티컬이면 따로 표시
+        _state.RaiseSkill(SkillType.Intuition, 5);
+        for (int i = 0; i < 100 && !popups[^1].IsCritical; i++)
+        {
+            _session.HandleKey(Key.A);
+        }
+
+        Assert.That(popups[^1].IsCritical, Is.True);
+
+        // 10부터는 소수점을 빼고 보임
+        GameState state = new(_state.Balance);
+        state.RaiseSkill(SkillType.BasicProgramming, 10);
+        for (int i = 0; i < 40; i++)
+        {
+            state.RecordKeystroke();
+        }
+
+        _session.InterruptProgram();
+        _session.StartProgram(new CodeProgram(state));
+        _session.HandleKey(Key.A);
+        Assert.That(popups[^1].Text, Does.Match(@"^\+\d{2}$"));
     }
 
     [Test]

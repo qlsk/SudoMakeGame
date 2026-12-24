@@ -15,6 +15,9 @@ public class CodeProgram : IProgram
     private const float CriticalSeconds = 1.5f;
     private const string CriticalColor = "#E3B341";
 
+    // 커서 옆에 띄우는 코드에서 소수점을 빼기 시작하는 값
+    private const double PopupIntegerFrom = 10d;
+
     // 화면에 보이는 소스 코드
     private readonly SourceWriter _source = new();
     private readonly CodeScreen _screen = new();
@@ -66,6 +69,9 @@ public class CodeProgram : IProgram
         }
 
         Render();
+
+        // 자동 완성까지 합쳐 이번 키로 얻은 코드를 커서 옆에 띄움
+        _session.ShowPopup(FormatPopup(gain.Amount + gain.Bonus), gain.IsCritical);
 
         // 연달아 터지면 마지막 것만 보임
         if (gain.IsCritical)
@@ -141,6 +147,12 @@ public class CodeProgram : IProgram
         bool isFull = _session.Columns >= FullStatusColumns;
         string code = TerminalFormat.Number(_shownCode);
         _session.SetStatus(isFull ? $"코드 {code}  {GetDetail(true)}" : $"{code} {GetDetail(false)}");
+    }
+
+    // 이어 뜨는 글자가 겹치지 않게 10부터는 소수점을 뺀다
+    private static string FormatPopup(double amount)
+    {
+        return amount < PopupIntegerFrom ? $"+{TerminalFormat.Compact(amount)}" : $"+{TerminalFormat.Number(amount)}";
     }
 
     // 몰입 폭발, 크리티컬, 키당 코드 중 하나만 고른다
