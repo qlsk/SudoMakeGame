@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 using NUnit.Framework;
 using UnityEditor;
 
-// grep이 포맷 업그레이드로 열리고 긴 build.log에서 뒷 조각을 찾아 주는지 확인하는 테스트(GDD 6.2)
+// grep이 이정표로 열리고 긴 build.log에서 뒷 조각을 찾아 주는지 확인하는 테스트(GDD 6.2)
 public class GrepTests
 {
     private const string BalancePath = "Assets/11.Data/BalanceData.asset";
@@ -31,8 +31,9 @@ public class GrepTests
     }
 
     [Test]
-    public void Grep_IsLockedBeforeUpgrade()
+    public void Grep_IsLockedBeforeMilestone()
     {
+        _state.Add(ResourceType.Fans, 19999999d);
         _session.Submit("grep BUILD_ID logs/build.log");
         Assert.That(GetOutput(), Is.EqualTo("bash: grep: command not found"));
     }
@@ -43,7 +44,7 @@ public class GrepTests
     public void Grep_FindsLastPieceInLongLog(string command)
     {
         // 수천 줄 속에서 BUILD_ID 줄 하나만 찾고 검색어를 색으로 표시
-        _state.AddFormatUpgrade(FormatUpgradeType.Grep);
+        _state.Add(ResourceType.Fans, 20000000d);
         _session.Submit(command);
         Assert.That(GetOutput(), Is.EqualTo("BUILD_ID: PASS[6:10] = \"f94b\""));
         Assert.That(string.Join("\n", _session.OutputLines), Does.Contain("<color=#F85149><noparse>BUILD_ID</noparse></color>"));
@@ -52,7 +53,7 @@ public class GrepTests
     [Test]
     public void Grep_PrefixesFileNamesWhenSearchingSeveralFiles()
     {
-        _state.AddFormatUpgrade(FormatUpgradeType.Grep);
+        _state.Add(ResourceType.Fans, 20000000d);
         _session.Submit("grep README docs/README.txt logs/build.log");
         Assert.That(GetOutput(), Does.StartWith("docs/README.txt:").And.Not.Contain("build.log:"));
     }
@@ -61,7 +62,7 @@ public class GrepTests
     public void Grep_KeepsTagLikeTextAsIs()
     {
         // 검색어와 줄 속의 < > 가 태그로 처리되지 않음
-        _state.AddFormatUpgrade(FormatUpgradeType.Grep);
+        _state.Add(ResourceType.Fans, 20000000d);
         _session.Submit("grep <파일> docs/README.txt");
         Assert.That(string.Join("\n", _session.OutputLines), Does.Contain("<noparse><파일></noparse>"));
     }
@@ -72,7 +73,7 @@ public class GrepTests
     [TestCase("grep nothing-here logs/build.log", "")]
     public void Grep_ExplainsWrongInput(string command, string expected)
     {
-        _state.AddFormatUpgrade(FormatUpgradeType.Grep);
+        _state.Add(ResourceType.Fans, 20000000d);
         _session.Submit(command);
         Assert.That(GetOutput(), Is.EqualTo(expected));
     }

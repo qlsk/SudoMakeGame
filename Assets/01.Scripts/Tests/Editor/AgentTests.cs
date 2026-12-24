@@ -196,7 +196,7 @@ public class AgentTests
         AssertClose(_state.HallucinationChance, 0.15d);
         _state.AddUpgradeLevel(UpgradeType.ModelOptimization);
         AssertClose(_state.HallucinationChance, 0.16d);
-        _state.AddFormatUpgrade(FormatUpgradeType.Grep);
+        _state.Add(ResourceType.Fans, 20000000d);
         AssertClose(_state.HallucinationChance, 0.06d);
     }
 

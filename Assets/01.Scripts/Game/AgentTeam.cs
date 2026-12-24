@@ -98,17 +98,6 @@ public class AgentTeam
         return true;
     }
 
-    // Agent를 모두 없앤다(하던 업무는 배치를 뺐을 때처럼 정리됨)
-    public void Reset()
-    {
-        for (int i = 0; i < TaskCount; i++)
-        {
-            TryAssign((AgentTask)i, 0);
-        }
-
-        Count = 0;
-    }
-
     // 저장할 Agent 수와 업무 배치를 담아 돌려준다
     public AgentSaveData Capture()
     {

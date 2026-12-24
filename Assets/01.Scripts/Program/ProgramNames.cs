@@ -10,5 +10,4 @@ public static class ProgramNames
     public const string Upgrade = "upgrade";
     public const string Debug = "debug";
     public const string Ai = "ai";
-    public const string Format = "format";
 }

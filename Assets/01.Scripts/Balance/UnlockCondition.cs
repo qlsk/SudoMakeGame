@@ -6,5 +6,4 @@ public enum UnlockCondition
     Knowledge = 2, // 지식 습득
     Code = 3, // code 해금
     FirstBuild = 4, // 첫 빌드
-    Format = 5, // format 해금
 }

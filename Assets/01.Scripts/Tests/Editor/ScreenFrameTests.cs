@@ -51,7 +51,7 @@ public class ScreenFrameTests
 
     [Test]
     public void EveryScreen_FitsInColumns(
-        [Values("option", "stats", "build", "release", "debug", "ai", "format")] string program,
+        [Values("option", "stats", "build", "release", "debug", "ai")] string program,
         [Values(145, 71, 34)] int columns)
     {
         _session.Columns = columns;

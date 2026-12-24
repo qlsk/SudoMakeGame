@@ -41,12 +41,12 @@ public class CloudSaveTests
     {
         CloudSaveStore first = Login(_firstPath, out SaveData empty);
         Assert.That(empty, Is.Null);
-        SaveData data = new() { FormatCount = 2, TotalCode = 0.1d + 0.2d };
+        SaveData data = new() { BuildCount = 2, TotalCode = 0.1d + 0.2d };
         data.Amounts[ResourceType.Money] = 1e20;
         first.SaveAsync(data).Wait();
 
         Login(_secondPath, out SaveData loaded);
-        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+        Assert.That(loaded.BuildCount, Is.EqualTo(2));
         Assert.That(loaded.TotalCode, Is.EqualTo(0.1d + 0.2d));
         Assert.That(loaded.Amounts[ResourceType.Money], Is.EqualTo(1e20));
     }
@@ -62,7 +62,7 @@ public class CloudSaveTests
         AssertFails(first.SaveAsync(CreateData(9)), ServerError.SavedElsewhere);
         Assert.That(GetPendingFiles(_firstPath), Is.Empty);
         Save(second, 2);
-        Assert.That(GetServerFormatCount(), Is.EqualTo(2));
+        Assert.That(GetServerBuildCount(), Is.EqualTo(2));
     }
 
     [Test]
@@ -76,9 +76,9 @@ public class CloudSaveTests
 
         _server.IsOffline = false;
         CloudSaveStore restarted = Login(_firstPath, out SaveData loaded);
-        Assert.That(loaded.FormatCount, Is.EqualTo(5));
+        Assert.That(loaded.BuildCount, Is.EqualTo(5));
         Assert.That(restarted.HasDiscardedPending, Is.False);
-        Assert.That(GetServerFormatCount(), Is.EqualTo(5));
+        Assert.That(GetServerBuildCount(), Is.EqualTo(5));
         Assert.That(GetPendingFiles(_firstPath), Is.Empty);
     }
 
@@ -92,7 +92,7 @@ public class CloudSaveTests
         Save(store, 2);
         Assert.That(GetPendingFiles(_firstPath), Is.Empty);
         Login(_firstPath, out SaveData loaded);
-        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+        Assert.That(loaded.BuildCount, Is.EqualTo(2));
     }
 
     [Test]
@@ -104,7 +104,7 @@ public class CloudSaveTests
         Save(Login(_secondPath, out _), 2);
 
         CloudSaveStore restarted = Login(_firstPath, out SaveData loaded);
-        Assert.That(loaded.FormatCount, Is.EqualTo(2));
+        Assert.That(loaded.BuildCount, Is.EqualTo(2));
         Assert.That(restarted.HasDiscardedPending, Is.True);
         Assert.That(GetPendingFiles(_firstPath), Is.Empty);
     }
@@ -115,7 +115,7 @@ public class CloudSaveTests
         CloudSaveStore store = Login(_firstPath, out _);
         _server.ExpireAccessTokens();
         Save(store, 3);
-        Assert.That(GetServerFormatCount(), Is.EqualTo(3));
+        Assert.That(GetServerBuildCount(), Is.EqualTo(3));
     }
 
     [Test]
@@ -129,7 +129,7 @@ public class CloudSaveTests
 
         // 다시 로그인하면 마지막 진행이 올라감
         Login(_firstPath, out SaveData loaded);
-        Assert.That(loaded.FormatCount, Is.EqualTo(5));
+        Assert.That(loaded.BuildCount, Is.EqualTo(5));
     }
 
     [Test]
@@ -160,9 +160,9 @@ public class CloudSaveTests
         return new SupabaseClient(FakeSupabase.CreateSettings(), _server);
     }
 
-    private int GetServerFormatCount()
+    private int GetServerBuildCount()
     {
-        return (int)_server.Rows[UserId]["data"]["formatCount"];
+        return (int)_server.Rows[UserId]["data"]["buildCount"];
     }
 
     private static string[] GetPendingFiles(string path)
@@ -170,14 +170,14 @@ public class CloudSaveTests
         return Directory.GetFiles(path, "pending-*");
     }
 
-    private static void Save(CloudSaveStore store, int formatCount)
+    private static void Save(CloudSaveStore store, int buildCount)
     {
-        store.SaveAsync(CreateData(formatCount)).GetAwaiter().GetResult();
+        store.SaveAsync(CreateData(buildCount)).GetAwaiter().GetResult();
     }
 
-    private static SaveData CreateData(int formatCount)
+    private static SaveData CreateData(int buildCount)
     {
-        return new SaveData { FormatCount = formatCount };
+        return new SaveData { BuildCount = buildCount };
     }
 
     private static void AssertFails(Task task, ServerError expected)

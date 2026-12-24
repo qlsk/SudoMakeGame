@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Linq;
 
 // 재화, 능력치, 배운 지식, 업그레이드 레벨을 보관하고 밸런스 데이터로 현재 수치를 계산하는 클래스
 public class GameState
@@ -10,15 +11,13 @@ public class GameState
     // 초당 증감량을 잴 때 쓰는 짧은 시간(초)
     private const double RateSampleSeconds = 1e-3;
 
-    private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Length;
+    // 재화별 배열의 크기(ResourceType에 비어 있는 번호가 있어도 가장 큰 번호까지 담음)
+    private static readonly int ResourceCount = Enum.GetValues(typeof(ResourceType)).Cast<int>().Max() + 1;
 
     // 한계치에 처음 닿았을 때 알림(아래로 내려갔다가 다시 닿으면 또 알림)
     public event Action<ResourceType> LimitReached;
 
-    // 포맷으로 상태를 초기화한 뒤 알림
-    public event Action Formatted;
-
-    // 구매, 배포, 포맷처럼 바로 저장해야 하는 일이 생겼을 때 알림
+    // 구매, 배포처럼 바로 저장해야 하는 일이 생겼을 때 알림
     public event Action CheckpointReached;
 
     // 재화의 양이나 한계치가 바뀌었을 때 알림(화면을 매 프레임 비교하지 않고 바뀔 때만 다시 그림)
@@ -29,7 +28,7 @@ public class GameState
     private readonly Dictionary<ResourceType, ResourceBalance> _resources = new();
     private readonly Dictionary<KnowledgeType, KnowledgeBalance> _knowledge = new();
     private readonly Dictionary<UpgradeType, UpgradeBalance> _upgrades = new();
-    private readonly Dictionary<FormatUpgradeType, FormatUpgradeBalance> _formatUpgrades = new();
+    private readonly Dictionary<MilestoneType, MilestoneBalance> _milestones = new();
 
     // 진행 중인 빌드(시작한 순서)
     private readonly List<BuildJob> _builds = new();
@@ -42,10 +41,9 @@ public class GameState
     private readonly double[] _gains = new double[ResourceCount];
     private readonly double[] _drains = new double[ResourceCount];
 
-    // 배운 지식, 업그레이드 레벨, 산 포맷 업그레이드
+    // 배운 지식, 업그레이드 레벨
     private readonly HashSet<KnowledgeType> _learnedKnowledge = new();
     private readonly Dictionary<UpgradeType, int> _upgradeLevels = new();
-    private readonly HashSet<FormatUpgradeType> _ownedFormatUpgrades = new();
 
     // 마지막 타이핑 뒤로 흐른 시간(초)
     private double _idleSeconds;
@@ -56,24 +54,20 @@ public class GameState
     // README.txt를 읽었는지 여부(code의 해금 조건)
     public bool HasReadReadme { get; private set; }
 
-    // 마지막으로 포맷한 뒤 stats를 실행했는지 여부(build의 해금 조건)
+    // stats를 실행했는지 여부(build의 해금 조건)
     public bool HasRunStats { get; private set; }
 
     // 빌드로 쌓였지만 다음 배포 때 받을 평판(품질이 낮으면 음수)
     public double PendingReputation { get; private set; }
 
-    // 마지막으로 포맷한 뒤 끝낸 빌드와 배포 횟수
+    // 끝낸 빌드와 배포 횟수(해금 조건이자 엔딩 통계)
     public int BuildCount { get; private set; }
     public int ReleaseCount { get; private set; }
 
-    // 지금까지 포맷한 횟수
-    public int FormatCount { get; private set; }
-
-    // 엔딩 통계: 처음부터 직접 타이핑한 키 수와 배포 횟수(포맷해도 남음)
+    // 직접 타이핑한 키 수(엔딩 통계)
     public long TotalKeystrokes { get; private set; }
-    public int TotalReleases { get; private set; }
 
-    // 마지막으로 포맷한 뒤 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
+    // 지금까지 얻은 코드(써도 줄지 않고, 한계치를 넘어 버려진 양은 세지 않음)
     public double TotalCode { get; private set; }
 
     // 직접 타이핑하는 동안 쌓이는 몰입(딥 워크를 배우기 전에는 0)
@@ -91,12 +85,12 @@ public class GameState
     // AI Agent가 하는 빌드, 배포, 디버깅
     public AgentWork AgentWork { get; }
 
-    // 세이브마다 다른 관리자 암호와 단서(포맷해도 남음)
+    // 세이브마다 다른 관리자 암호와 단서
     public AdminSecret Secret { get; }
 
-    // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(ls -a와 unzip을 서로 곱함)
+    // 코드에는 그대로, 패키지 생산 개수에는 제곱근으로 곱하는 배율(이정표 파일 시스템과 압축을 서로 곱함)
     public double ProductionMultiplier =>
-        GetFormatMultiplier(FormatUpgradeType.ListAll) * GetFormatMultiplier(FormatUpgradeType.Unzip);
+        GetMilestoneMultiplier(MilestoneType.FileSystem) * GetMilestoneMultiplier(MilestoneType.Compression);
 
     // 타이핑, 오픈 소스 기여자, AI 코딩에 함께 곱하는 learn 배율
     public double KnowledgeCodeMultiplier =>
@@ -163,10 +157,10 @@ public class GameState
     // 배치된 Agent들이 나눠 쓰는 총 연산력
     public double ComputePower => _balance.BaseComputePower + GetLevelEffect(UpgradeType.Gpu);
 
-    // AI가 빌드하거나 디버깅할 때 할루시네이션이 날 확률(grep을 사면 줄고 모델 경량화로 늘어남)
+    // AI가 빌드하거나 디버깅할 때 할루시네이션이 날 확률(이정표 정규표현식을 달성하면 줄고 모델 경량화로 늘어남)
     public double HallucinationChance =>
-        (HasFormatUpgrade(FormatUpgradeType.Grep)
-            ? _formatUpgrades[FormatUpgradeType.Grep].Effect
+        (HasMilestone(MilestoneType.RegularExpression)
+            ? _milestones[MilestoneType.RegularExpression].Effect
             : _balance.HallucinationChance)
         + GetLevelPenalty(UpgradeType.ModelOptimization);
 
@@ -193,7 +187,7 @@ public class GameState
         FillTable(_resources, balance.Resources, item => item.Type);
         FillTable(_knowledge, balance.Knowledge, item => item.Type);
         FillTable(_upgrades, balance.Upgrades, item => item.Type);
-        FillTable(_formatUpgrades, balance.FormatUpgrades, item => item.Type);
+        FillTable(_milestones, balance.Milestones, item => item.Type);
 
         ResetAmounts();
     }
@@ -367,16 +361,10 @@ public class GameState
         MarkCheckpoint();
     }
 
-    public bool HasFormatUpgrade(FormatUpgradeType type)
+    // 누적 팬을 채워 이정표를 달성했는지 확인한다(팬은 줄지 않으므로 따로 저장하지 않음)
+    public bool HasMilestone(MilestoneType type)
     {
-        return _ownedFormatUpgrades.Contains(type);
-    }
-
-    // 포맷 업그레이드를 산 상태로 만든다(비용은 부르는 쪽에서 냄)
-    public void AddFormatUpgrade(FormatUpgradeType type)
-    {
-        _ownedFormatUpgrades.Add(type);
-        MarkCheckpoint();
+        return GetAmount(ResourceType.Fans) >= _milestones[type].RequiredFans;
     }
 
     // 바로 저장해야 하는 일이 생겼다고 알린다
@@ -397,34 +385,6 @@ public class GameState
         HasRunStats = true;
     }
 
-    // 포맷해서 배운 지식, 권한 조각, 포맷 업그레이드만 남기고 처음으로 되돌린다(조건은 부르는 쪽에서 확인)
-    public void Format()
-    {
-        // 진행 중이던 일을 없앰(돌려받은 재료도 아래에서 함께 초기화됨)
-        Agents.Reset();
-        _builds.Clear();
-        Bugs.Clear();
-        _upgradeLevels.Clear();
-
-        // 권한 조각만 남기고 재화와 능력치를 시작 값으로 되돌림
-        double fragments = GetAmount(ResourceType.PermissionFragment);
-        ResetAmounts();
-        _amounts[(int)ResourceType.PermissionFragment] = fragments;
-
-        // 지난 기록을 지움
-        PendingReputation = 0d;
-        TotalCode = 0d;
-        HasRunStats = false;
-        Flow = 0d;
-        _idleSeconds = 0d;
-        BuildCount = 0;
-        ReleaseCount = 0;
-
-        FormatCount++;
-        Formatted?.Invoke();
-        MarkCheckpoint();
-    }
-
     // 저장할 진행을 담아 돌려준다(몰입은 타이핑하는 동안만 유지되므로 저장하지 않음)
     public SaveData Capture()
     {
@@ -434,14 +394,11 @@ public class GameState
             HasRunStats = HasRunStats,
             Knowledge = new List<KnowledgeType>(_learnedKnowledge),
             UpgradeLevels = new Dictionary<UpgradeType, int>(_upgradeLevels),
-            FormatUpgrades = new List<FormatUpgradeType>(_ownedFormatUpgrades),
             PendingReputation = PendingReputation,
             TotalCode = TotalCode,
             BuildCount = BuildCount,
             ReleaseCount = ReleaseCount,
-            FormatCount = FormatCount,
             TotalKeystrokes = TotalKeystrokes,
-            TotalReleases = TotalReleases,
             Bugs = Bugs.Capture(),
             Builds = _builds.ConvertAll(job => job.Capture()),
             Agents = Agents.Capture(),
@@ -467,20 +424,16 @@ public class GameState
         TotalCode = data.TotalCode;
 
         // 기록이 없던 예전 저장은 코드를 얻었거나 빌드했으면 stats를 실행한 것으로 봄
-        HasRunStats = data.HasRunStats ?? (data.TotalCode > 0d || data.BuildCount > 0 || data.FormatCount > 0);
+        HasRunStats = data.HasRunStats ?? (data.TotalCode > 0d || data.BuildCount > 0);
         BuildCount = data.BuildCount;
         ReleaseCount = data.ReleaseCount;
-        FormatCount = data.FormatCount;
         TotalKeystrokes = data.TotalKeystrokes;
-        TotalReleases = data.TotalReleases;
         Flow = 0d;
         _idleSeconds = 0d;
 
         // 지식과 업그레이드를 먼저 되살려야 한계치가 맞음
         _learnedKnowledge.Clear();
         _learnedKnowledge.UnionWith(data.Knowledge);
-        _ownedFormatUpgrades.Clear();
-        _ownedFormatUpgrades.UnionWith(data.FormatUpgrades);
         _upgradeLevels.Clear();
         foreach (KeyValuePair<UpgradeType, int> upgrade in data.UpgradeLevels)
         {
@@ -503,7 +456,7 @@ public class GameState
         _builds.AddRange(data.Builds.ConvertAll(build => BuildJob.Restore(this, build)));
         AgentWork.Restore(data.Agents.ReleaseProgress, _builds.Find(job => job.Plan.IsByAgent));
 
-        // 암호와 단서는 포맷과 상관없이 이어받음
+        // 암호와 단서를 이어받음
         Secret.Restore(data.AdminPassword, data.ZipPassword, data.HasExtractedNote);
     }
 
@@ -541,7 +494,6 @@ public class GameState
     public void RecordRelease()
     {
         ReleaseCount++;
-        TotalReleases++;
         MarkCheckpoint();
     }
 
@@ -865,10 +817,10 @@ public class GameState
         return GetUpgradeLevel(type) * _upgrades[type].PenaltyPerLevel;
     }
 
-    // 샀으면 포맷 업그레이드의 생산량 배율, 아니면 1을 돌려준다
-    private double GetFormatMultiplier(FormatUpgradeType type)
+    // 달성했으면 이정표의 생산량 배율, 아니면 1을 돌려준다
+    private double GetMilestoneMultiplier(MilestoneType type)
     {
-        return HasFormatUpgrade(type) ? _formatUpgrades[type].Effect : 1d;
+        return HasMilestone(type) ? _milestones[type].Effect : 1d;
     }
 
     // 밸런스 목록을 종류로 찾는 표에 넣고, 빠지거나 겹친 항목이 있으면 바로 알린다

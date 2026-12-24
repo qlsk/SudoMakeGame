@@ -5,11 +5,15 @@ using Newtonsoft.Json.Serialization;
 // 저장 데이터를 JSON으로 바꾸고 되돌리는 클래스
 public static class SaveJson
 {
+    // 포맷을 없애면서 뺀 재화(권한 조각). 예전 저장에 남아 있으면 이 값만 건너뜀
+    private const string RemovedResource = "PermissionFragment";
+
     // 키는 camelCase, enum은 숫자 대신 이름으로 저장
     private static readonly JsonSerializerSettings Settings = new()
     {
         ContractResolver = new DefaultContractResolver { NamingStrategy = new CamelCaseNamingStrategy() },
         Converters = { new StringEnumConverter() },
+        Error = SkipRemovedResource,
     };
 
     public static string Serialize(SaveData data)
@@ -42,5 +46,14 @@ public static class SaveJson
         }
 
         return data;
+    }
+
+    // 없앤 재화 때문에 예전 저장 전체를 읽지 못하는 일을 막는다(다른 오류는 그대로 알림)
+    private static void SkipRemovedResource(object sender, ErrorEventArgs args)
+    {
+        if (Equals(args.ErrorContext.Member, RemovedResource))
+        {
+            args.ErrorContext.Handled = true;
+        }
     }
 }

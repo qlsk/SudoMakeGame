@@ -133,18 +133,9 @@ public class BalanceData : ScriptableObject
     // 할루시네이션 1회를 막는 데 쓰는 테스트 케이스
     [SerializeField] private double _testCasesPerHallucination;
 
-    [Header("포맷")]
-    // 포맷 업그레이드
-    [SerializeField] private FormatUpgradeBalance[] _formatUpgrades;
-
-    // 포맷에 필요한 누적 팬(첫 번째부터 순서대로, 마지막 다음부터는 마지막 값)
-    [SerializeField] private double[] _formatRequiredFans;
-
-    // 조건만 채웠을 때 받는 권한 조각
-    [SerializeField][Min(0)] private int _baseFragments;
-
-    // 권한 조각이 1개 늘어나는 팬 배수
-    [SerializeField] private double _fragmentFanGrowth;
+    [Header("이정표")]
+    // 암호 탐색 명령어를 여는 이정표
+    [SerializeField] private MilestoneBalance[] _milestones;
 
     [Header("관리자 암호")]
     // 세이브마다 만드는 관리자 암호의 최소, 최대 자릿수(세 조각으로 나누므로 3 이상)
@@ -225,10 +216,7 @@ public class BalanceData : ScriptableObject
     public double WontfixIdeaReward => _wontfixIdeaReward;
     public double TestCasesPerBug => _testCasesPerBug;
     public double TestCasesPerHallucination => _testCasesPerHallucination;
-    public IReadOnlyList<FormatUpgradeBalance> FormatUpgrades => _formatUpgrades;
-    public IReadOnlyList<double> FormatRequiredFans => _formatRequiredFans;
-    public int BaseFragments => _baseFragments;
-    public double FragmentFanGrowth => _fragmentFanGrowth;
+    public IReadOnlyList<MilestoneBalance> Milestones => _milestones;
     public int PasswordMinLength => _passwordMinLength;
     public int PasswordMaxLength => _passwordMaxLength;
     public IReadOnlyList<ResourceAmount> AgentCosts => _agentCosts;

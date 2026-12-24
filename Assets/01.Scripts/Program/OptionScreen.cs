@@ -73,7 +73,6 @@ public class OptionScreen
         _frame.AddBorder(LostTitle, CostText.ShortageColor);
         _frame.AddFramed("재화, 능력치, 업그레이드");
         _frame.AddFramed("배운 지식, AI Agent");
-        _frame.AddFramed("포맷 횟수, 포맷 업그레이드");
         _frame.AddFramed("build.log, 찾은 암호 단서");
         _frame.AddBorder(KeptTitle, OnColor);
         _frame.AddFramed("소리 설정, 계정");

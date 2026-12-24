@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 
-// 정해진 간격마다, 그리고 구매·배포·포맷 직후에 진행을 저장하는 클래스
+// 정해진 간격마다, 그리고 구매·배포 직후에 진행을 저장하는 클래스
 public class AutoSaver
 {
     // 저절로 저장하는 간격(초)
@@ -36,7 +36,7 @@ public class AutoSaver
         _capture = capture;
     }
 
-    // 구매, 배포, 포맷 직후에 저장하도록 예약한다
+    // 구매, 배포 직후에 저장하도록 예약한다
     public void Request()
     {
         _isRequested = true;

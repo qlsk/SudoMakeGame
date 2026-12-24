@@ -85,51 +85,6 @@ public class UnlockTests
         AssertInstalled(ProgramNames.Ai, true);
     }
 
-    [Test]
-    public void Format_NeedsOnlyFans()
-    {
-        // 지식과 상관없이 누적 팬 400이면 열림
-        _state.Add(ResourceType.Fans, 399d);
-        AssertInstalled(ProgramNames.Format, false);
-        _state.Add(ResourceType.Fans, 1d);
-        AssertInstalled(ProgramNames.Format, true);
-    }
-
-    [Test]
-    public void Format_KeepsOnlyUnlockedPrograms()
-    {
-        // 모든 프로그램과 build.log가 있는 상태에서 포맷
-        _state.MarkReadmeRead();
-        _state.Add(ResourceType.Code, 30d);
-        _state.MarkStatsRun();
-        _state.RecordBuild();
-        _state.RecordRelease();
-        _state.AddKnowledge(KnowledgeType.QualityAssurance);
-        _state.Add(ResourceType.Fans, 400d);
-        _fileSystem.AppendBuildLog(new[] { "make minigame" });
-        AssertInstalled(ProgramNames.Upgrade, true);
-        _state.Format();
-
-        // debug는 지식이 조건이라 남음
-        foreach (string name in new[] { "option", "code", "stats", "format", "debug" })
-        {
-            AssertInstalled(name, true);
-        }
-
-        Assert.That(_fileSystem.GetBuildLog(), Is.EqualTo("make minigame"));
-
-        foreach (string name in new[] { "build", "release", "learn", "upgrade" })
-        {
-            AssertInstalled(name, false);
-        }
-
-        // 코드만으로는 돌아오지 않고, stats를 다시 실행하면 돌아옴
-        _state.Add(ResourceType.Code, 30d);
-        AssertInstalled(ProgramNames.Build, false);
-        _session.Submit("./bin/stats");
-        AssertInstalled(ProgramNames.Build, true);
-    }
-
     // 해금을 반영한 뒤 실행 파일이 bin/에 있는지 확인한다
     private void AssertInstalled(string name, bool isInstalled)
     {

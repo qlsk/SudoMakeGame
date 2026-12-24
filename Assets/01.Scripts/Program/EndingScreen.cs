@@ -51,7 +51,7 @@ public class EndingScreen
         lines.Add($"<color={SuccessColor}>{SuccessLine}</color>");
     }
 
-    // 플레이 통계 화면을 그린다(총 타이핑, 배포 수, 포맷 횟수)
+    // 플레이 통계 화면을 그린다(총 타이핑, 빌드 수, 배포 수)
     public void BuildStats(List<string> lines)
     {
         lines.Clear();
@@ -61,8 +61,8 @@ public class EndingScreen
         lines.Add(string.Empty);
         lines.Add("플레이 통계");
         lines.Add(FormatRow("총 타이핑", $"{TerminalFormat.Number(_state.TotalKeystrokes)}회"));
-        lines.Add(FormatRow("배포 수", $"{TerminalFormat.Number(_state.TotalReleases)}회"));
-        lines.Add(FormatRow("포맷 횟수", $"{TerminalFormat.Number(_state.FormatCount)}회"));
+        lines.Add(FormatRow("빌드 수", $"{TerminalFormat.Number(_state.BuildCount)}회"));
+        lines.Add(FormatRow("배포 수", $"{TerminalFormat.Number(_state.ReleaseCount)}회"));
     }
 
     // 크레딧을 앞에서부터 count줄까지 그린다

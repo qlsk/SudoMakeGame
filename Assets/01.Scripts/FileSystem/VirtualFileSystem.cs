@@ -33,7 +33,7 @@ public class VirtualFileSystem
     // 루트의 .secret.zip(unzip으로 design_note.txt를 꺼냄, 단서를 넣기 전이면 null)
     public VirtualFile SecretZip { get; private set; }
 
-    // 숨김 파일을 찾을 수 있는지 여부(포맷 업그레이드 ls -a를 사기 전에는 이름을 직접 입력해도 없는 파일로 처리)
+    // 숨김 파일을 찾을 수 있는지 여부(이정표 파일 시스템을 달성하기 전에는 이름을 직접 입력해도 없는 파일로 처리)
     public bool CanSeeHidden { get; set; }
 
     public VirtualFileSystem()

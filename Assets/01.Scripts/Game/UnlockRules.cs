@@ -5,11 +5,6 @@ public class UnlockRules
 {
     private readonly GameState _state;
 
-    // format은 첫 포맷 조건을 채우면 나타나고, 한 번 포맷한 뒤에는 항상 남음
-    private bool IsFormatUnlocked =>
-        _state.FormatCount > 0
-        || _state.GetAmount(ResourceType.Fans) >= _state.Balance.FormatRequiredFans[0];
-
     public UnlockRules(GameState state)
     {
         _state = state;
@@ -22,13 +17,12 @@ public class UnlockRules
         {
             ProgramNames.Option => true,
             ProgramNames.Code => _state.HasReadReadme,
-            ProgramNames.Stats => _state.TotalCode > 0d || _state.FormatCount > 0,
+            ProgramNames.Stats => _state.TotalCode > 0d,
             ProgramNames.Build => _state.HasRunStats,
             ProgramNames.Release => _state.BuildCount > 0,
             ProgramNames.Learn or ProgramNames.Upgrade => _state.ReleaseCount > 0,
             ProgramNames.Debug => _state.HasKnowledge(KnowledgeType.QualityAssurance),
             ProgramNames.Ai => _state.HasKnowledge(KnowledgeType.ArtificialIntelligence),
-            ProgramNames.Format => IsFormatUnlocked,
             _ => throw new ArgumentOutOfRangeException(nameof(name), name, "해금 조건이 없는 프로그램입니다."),
         };
     }
@@ -76,7 +70,6 @@ public class UnlockRules
             UnlockCondition.Knowledge => _state.HasKnowledge(knowledge),
             UnlockCondition.Code => IsProgramUnlocked(ProgramNames.Code),
             UnlockCondition.FirstBuild => _state.BuildCount > 0,
-            UnlockCondition.Format => IsFormatUnlocked,
             _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "처리하지 않은 해금 조건입니다."),
         };
     }

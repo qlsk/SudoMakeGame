@@ -72,7 +72,7 @@ public class ShellPathTests
         Assert.That(_session.CurrentProgram, Is.TypeOf<CodeProgram>());
     }
 
-    [TestCase("format")]
+    [TestCase("debug")]
     [TestCase("nothing")]
     public void NameOnly_DoesNotRevealLockedProgram(string name)
     {

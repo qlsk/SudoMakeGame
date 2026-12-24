@@ -56,7 +56,6 @@ public class DevActionsTests
     [TestCase(ProgramNames.Upgrade)]
     [TestCase(ProgramNames.Debug)]
     [TestCase(ProgramNames.Ai)]
-    [TestCase(ProgramNames.Format)]
     public void UnlockProgram_MeetsUnlockRule(string program)
     {
         UnlockRules rules = new(_state);
@@ -111,26 +110,6 @@ public class DevActionsTests
     }
 
     [Test]
-    public void TryFormat_NeedsFansAndStopsRunningBuild()
-    {
-        _state.Add(ResourceType.Code, 400d);
-        TerminalSession session = CreateSession(new BuildProgram(_state));
-        session.Submit("1");
-        Assert.That(_state.Builds, Is.Not.Empty);
-
-        // 조건을 채우기 전에는 하던 일도 그대로
-        Assert.That(_actions.TryFormat(new[] { session }), Is.False);
-        Assert.That(session.IsProgramRunning, Is.True);
-
-        _actions.FillFormatFans();
-        Assert.That(_actions.TryFormat(new[] { session }), Is.True);
-        Assert.That(session.IsProgramRunning, Is.False);
-        Assert.That(_state.Builds, Is.Empty);
-        Assert.That(_state.FormatCount, Is.EqualTo(1));
-        Assert.That(_state.GetAmount(ResourceType.PermissionFragment), Is.GreaterThan(0d));
-    }
-
-    [Test]
     public void CreateBug_MakesOnlyRequestedSeverityUntilFull()
     {
         for (int i = 0; i < _state.Balance.MaxBugs; i++)
@@ -167,7 +146,6 @@ public class DevActionsTests
             new LearnProgram(_state),
             new UpgradeProgram(_state),
             new AiProgram(_state, () => true),
-            new FormatProgram(_state),
         };
         foreach (IProgram program in programs)
         {

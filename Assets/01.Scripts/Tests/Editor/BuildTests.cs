@@ -32,7 +32,7 @@ public class BuildTests
         AssertClose(plan.Quality, 1.3d);
         Assert.That(plan.Packages, Is.EqualTo(13));
 
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
+        _state.Add(ResourceType.Fans, 400d);
         plan = CreatePlan(GameScale.Indie, new BuildMaterials(6, 0, 0));
         Assert.That(plan.Packages, Is.EqualTo(29));
     }

@@ -8,7 +8,6 @@ public enum ResourceType
     Fans = 3, // 누적 팬(쓰지 않고 쌓이기만 함)
     Asset = 4, // 에셋
     Idea = 5, // 아이디어
-    PermissionFragment = 6, // 권한 조각
     CodingPower = 7, // 코딩력
     PlanningPower = 8, // 기획력
     MarketingPower = 9, // 홍보력

@@ -168,12 +168,12 @@ public class OptionProgramTests
         old.MarkReadmeRead();
         old.AddKnowledge(KnowledgeType.Terminal);
         old.Add(ResourceType.Money, 100d);
-        old.Format();
+        old.RecordBuild();
 
         // 저장했다가 불러온 것처럼 새 진행을 적용
         GameState state = new(balance);
         state.Restore(SaveJson.Deserialize(SaveJson.Serialize(GameManager.CreateNewSave(balance))));
-        Assert.That(state.FormatCount, Is.EqualTo(0));
+        Assert.That(state.BuildCount, Is.EqualTo(0));
         Assert.That(state.HasKnowledge(KnowledgeType.Terminal), Is.False);
         Assert.That(state.GetAmount(ResourceType.Money), Is.EqualTo(0d));
         Assert.That(new UnlockRules(state).IsProgramUnlocked(ProgramNames.Code), Is.False);

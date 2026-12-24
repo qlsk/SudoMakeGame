@@ -62,7 +62,6 @@ public class EndingTests
         _session.Tick(2f);
         Assert.That(_session.IsProgramRunning, Is.False);
         Assert.That(GetOutput(), Does.EndWith("[sudo] password for user:\nsudo: 3 incorrect password attempts"));
-        Assert.That(_state.FormatCount, Is.Zero);
     }
 
     [Test]
@@ -87,8 +86,10 @@ public class EndingTests
         // 통계에 쓸 기록
         _state.WriteCode();
         _state.WriteCode();
+        _state.RecordBuild();
+        _state.RecordBuild();
+        _state.RecordBuild();
         _state.RecordRelease();
-        _state.Format();
 
         // 암호를 맞히면 엔딩이 시작되고 입력한 암호는 남지 않음
         _session.Submit("sudo make game");
@@ -102,7 +103,7 @@ public class EndingTests
 
         // 플레이 통계
         _session.Tick(2f);
-        Assert.That(GetScreen(), Does.Contain("총 타이핑2회").And.Contain("배포 수1회").And.Contain("포맷 횟수1회"));
+        Assert.That(GetScreen(), Does.Contain("총 타이핑2회").And.Contain("빌드 수3회").And.Contain("배포 수1회"));
 
         // 크레딧이 끝나면 터미널로 돌아와 계속 플레이
         _session.Tick(6f);

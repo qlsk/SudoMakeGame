@@ -1,6 +1,6 @@
 ﻿using System.Collections.Generic;
 
-// 압축 파일을 비밀번호로 푸는 명령어(포맷 업그레이드 unzip을 사야 쓸 수 있음)
+// 압축 파일을 비밀번호로 푸는 명령어(이정표 압축을 달성해야 쓸 수 있음)
 public class UnzipCommand : ICommand
 {
     private readonly GameState _state;

@@ -32,7 +32,7 @@ public class ResourceBalance
     // 비용으로 쓴 뒤 남아 있어야 하는 최소값(코딩력이 0이 되어 막히는 것을 방지)
     [SerializeField] private double _minimumAfterSpending;
 
-    // 한계치가 있는지 여부(돈, 팬, 노하우, 권한 조각은 없음)
+    // 한계치가 있는지 여부(돈, 팬, 노하우는 없음)
     [SerializeField] private bool _hasLimit;
 
     // 기본 한계치

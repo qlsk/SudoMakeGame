@@ -19,7 +19,7 @@ public class AutoSaverTests
     {
         _store = new FakeStore();
         _progress = 0;
-        _saver = new AutoSaver(_store, () => new SaveData { FormatCount = _progress });
+        _saver = new AutoSaver(_store, () => new SaveData { BuildCount = _progress });
     }
 
     [Test]
@@ -125,7 +125,7 @@ public class AutoSaverTests
     }
 
     [Test]
-    public void GameState_AsksToSaveAfterPurchaseReleaseAndFormat()
+    public void GameState_AsksToSaveAfterPurchaseAndRelease()
     {
         GameState state = new(AssetDatabase.LoadAssetAtPath<BalanceData>(BalancePath));
         int requests = 0;
@@ -135,25 +135,21 @@ public class AutoSaverTests
         Assert.That(requests, Is.EqualTo(1));
         state.AddUpgradeLevel(UpgradeType.Hdd);
         Assert.That(requests, Is.EqualTo(2));
-        state.AddFormatUpgrade(FormatUpgradeType.ListAll);
-        Assert.That(requests, Is.EqualTo(3));
         foreach (ResourceAmount cost in state.Agents.GetCosts())
         {
             state.Add(cost.Type, cost.Amount);
         }
 
         Assert.That(state.Agents.TryBuy(), Is.True);
-        Assert.That(requests, Is.EqualTo(4));
+        Assert.That(requests, Is.EqualTo(3));
         state.Add(ResourceType.Package, 1d);
         Assert.That(ReleaseResult.TryRelease(state, out _), Is.True);
-        Assert.That(requests, Is.EqualTo(5));
-        state.Format();
-        Assert.That(requests, Is.EqualTo(6));
+        Assert.That(requests, Is.EqualTo(4));
 
         // 타이핑처럼 자주 일어나는 일은 30초마다 하는 저장에 맡김
         state.WriteCode();
         state.Tick(1d);
-        Assert.That(requests, Is.EqualTo(6));
+        Assert.That(requests, Is.EqualTo(4));
     }
 
     // 저장한 값을 기록하고 실패와 기다림을 흉내 내는 저장소
@@ -171,13 +167,13 @@ public class AutoSaverTests
 
         public Task SaveAsync(SaveData data)
         {
-            Saved.Add(data.FormatCount);
+            Saved.Add(data.BuildCount);
             return Error != null ? Task.FromException(Error) : Waiting?.Task ?? Task.CompletedTask;
         }
 
         public void SaveToDisk(SaveData data)
         {
-            Disk.Add(data.FormatCount);
+            Disk.Add(data.BuildCount);
         }
     }
 }

@@ -54,9 +54,9 @@ public class CommandShell
         Register(new CatCommand(state));
         Register(new ClearCommand());
 
-        // 암호 탐색 명령어는 포맷 업그레이드를 사야 쓸 수 있음
-        Register(new UnzipCommand(state), () => state.HasFormatUpgrade(FormatUpgradeType.Unzip));
-        Register(new GrepCommand(), () => state.HasFormatUpgrade(FormatUpgradeType.Grep));
+        // 암호 탐색 명령어는 이정표를 달성해야 쓸 수 있음
+        Register(new UnzipCommand(state), () => state.HasMilestone(MilestoneType.Compression));
+        Register(new GrepCommand(), () => state.HasMilestone(MilestoneType.RegularExpression));
 
         // 최종 명령어는 처음부터 쓸 수 있고 암호를 맞혀야 엔딩
         Register(new SudoCommand(state));
@@ -70,7 +70,6 @@ public class CommandShell
         _programs.Add(ProgramNames.Upgrade, () => new UpgradeProgram(state));
         _programs.Add(ProgramNames.Debug, () => new DebugProgram(state));
         _programs.Add(ProgramNames.Ai, () => new AiProgram(state, hasPaneRoom ?? (() => true)));
-        _programs.Add(ProgramNames.Format, () => new FormatProgram(state));
         if (createOption != null)
         {
             _programs.Add(ProgramNames.Option, createOption);

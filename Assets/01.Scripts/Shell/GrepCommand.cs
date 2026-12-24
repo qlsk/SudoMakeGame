@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 
-// 파일에서 검색어가 들어간 줄을 찾아 검색어를 색으로 표시하는 명령어(포맷 업그레이드 grep을 사야 쓸 수 있음)
+// 파일에서 검색어가 들어간 줄을 찾아 검색어를 색으로 표시하는 명령어(이정표 정규표현식을 달성해야 쓸 수 있음)
 public class GrepCommand : ICommand
 {
     private const char LineSeparator = '\n';

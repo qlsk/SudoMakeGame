@@ -12,27 +12,22 @@ public class SaveData
     // README.txt를 읽었는지 여부
     public bool HasReadReadme { get; set; }
 
-    // 마지막으로 포맷한 뒤 stats를 실행했는지 여부(기록이 없던 예전 저장이면 null)
+    // stats를 실행했는지 여부(기록이 없던 예전 저장이면 null)
     public bool? HasRunStats { get; set; }
 
     // 재화와 능력치의 현재 양
     public Dictionary<ResourceType, double> Amounts { get; set; } = new();
 
-    // 배운 지식, 업그레이드 레벨, 산 포맷 업그레이드
+    // 배운 지식, 업그레이드 레벨
     public List<KnowledgeType> Knowledge { get; set; } = new();
     public Dictionary<UpgradeType, int> UpgradeLevels { get; set; } = new();
-    public List<FormatUpgradeType> FormatUpgrades { get; set; } = new();
 
-    // 해금과 보상 계산에 쓰는 기록
+    // 해금과 보상 계산, 엔딩 통계에 쓰는 기록
     public double PendingReputation { get; set; }
     public double TotalCode { get; set; }
     public int BuildCount { get; set; }
     public int ReleaseCount { get; set; }
-    public int FormatCount { get; set; }
-
-    // 엔딩 통계(포맷해도 남는 총 타이핑과 배포 횟수)
     public long TotalKeystrokes { get; set; }
-    public int TotalReleases { get; set; }
 
     // 버그 목록, 진행 중인 빌드, AI Agent
     public BugListSaveData Bugs { get; set; } = new();

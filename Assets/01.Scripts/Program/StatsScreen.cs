@@ -74,10 +74,9 @@ public class StatsScreen
         _frame.InsertFittingHeader();
     }
 
-    // 포맷 횟수와 누적 값을 넣는다
+    // 누적 값을 넣는다
     private void AddSummary()
     {
-        string format = $"포맷 {_state.FormatCount}회";
         string code = $"누적 코드 {TerminalFormat.Number(_state.TotalCode, 0)}";
         string fans = _rules.IsResourceUnlocked(ResourceType.Fans)
             ? $"누적 팬 {TerminalFormat.Number(_state.GetAmount(ResourceType.Fans), 0)}"
@@ -87,7 +86,6 @@ public class StatsScreen
         _frame.AddBorder("기록");
         if (_frame.IsCompact)
         {
-            _frame.AddFramed(format);
             _frame.AddFramed(code);
             if (fans.Length > 0)
             {
@@ -97,7 +95,7 @@ public class StatsScreen
             return;
         }
 
-        _frame.AddFramed($"{format}{TerminalColumns.At(BarColumn)}{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
+        _frame.AddFramed($"{code}{TerminalColumns.At(TotalFansColumn)}{fans}");
     }
 
     // 해금된 재화만 데이터에 적힌 순서대로 상자 하나에 넣는다(보일 것이 없으면 상자도 넣지 않음)

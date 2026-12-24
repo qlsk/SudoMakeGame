@@ -52,12 +52,17 @@ public class GameStateTests
     }
 
     [Test]
-    public void ProductionMultiplier_StacksFormatUpgrades()
+    public void ProductionMultiplier_StacksMilestones()
     {
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
+        // 누적 팬이 기준에 닿는 순간부터 배율이 붙음
+        _state.Add(ResourceType.Fans, 399d);
+        AssertClose(_state.ProductionMultiplier, 1d);
+        _state.Add(ResourceType.Fans, 1d);
         AssertClose(_state.ProductionMultiplier, 5d);
 
-        _state.AddFormatUpgrade(FormatUpgradeType.Unzip);
+        _state.Add(ResourceType.Fans, 49599d);
+        AssertClose(_state.ProductionMultiplier, 5d);
+        _state.Add(ResourceType.Fans, 1d);
         AssertClose(_state.ProductionMultiplier, 40d);
     }
 

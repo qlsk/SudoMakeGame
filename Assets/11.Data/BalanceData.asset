@@ -223,20 +223,6 @@ MonoBehaviour:
     _limitUpgrade: 0
     _limitMultiplierPerLevel: 1
     _limitBonusPerLevel: 0
-  - _type: 6
-    _displayName: "\uAD8C\uD55C \uC870\uAC01"
-    _shortName: 
-    _decimals: 0
-    _statsSection: 0
-    _unlockCondition: 5
-    _unlockKnowledge: 0
-    _startAmount: 0
-    _minimumAfterSpending: 0
-    _hasLimit: 0
-    _baseLimit: 0
-    _limitUpgrade: 0
-    _limitMultiplierPerLevel: 1
-    _limitBonusPerLevel: 0
   - _type: 7
     _displayName: "\uCF54\uB529\uB825"
     _shortName: 
@@ -1666,22 +1652,16 @@ MonoBehaviour:
   _wontfixIdeaReward: 1
   _testCasesPerBug: 1
   _testCasesPerHallucination: 5
-  _formatUpgrades:
+  _milestones:
   - _type: 0
-    _cost: 2
+    _requiredFans: 400
     _effect: 5
   - _type: 1
-    _cost: 2
+    _requiredFans: 50000
     _effect: 8
   - _type: 2
-    _cost: 3
+    _requiredFans: 20000000
     _effect: 0.05
-  _formatRequiredFans:
-  - 400
-  - 50000
-  - 20000000
-  _baseFragments: 3
-  _fragmentFanGrowth: 3
   _passwordMinLength: 8
   _passwordMaxLength: 12
   _agentCosts:

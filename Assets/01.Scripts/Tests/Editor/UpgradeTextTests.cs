@@ -55,8 +55,8 @@ public class UpgradeTextTests
     {
         // 오픈 소스 기여자는 learn 배율, 굿즈 스토어는 √팬을 곱함
         _state.AddKnowledge(KnowledgeType.CodingSkill);
-        _state.Add(ResourceType.Fans, 400d);
         Assert.That(_text.GetGain(Find(UpgradeType.OpenSource)), Is.EqualTo("코드 +1/초"));
+        _state.Add(ResourceType.Fans, 400d);
         Assert.That(_text.GetGain(Find(UpgradeType.MerchandiseStore)), Is.EqualTo("돈 +0.4/초"));
     }
 

@@ -56,12 +56,11 @@ public class AdminSecretTests
     }
 
     [Test]
-    public void Restore_KeepsSecretThroughSaveAndFormat()
+    public void Restore_KeepsSecretThroughSave()
     {
         // 저장했다가 다른 게임 상태로 되살려도 같은 암호
         GameState state = new(_balance);
         state.Secret.MarkNoteExtracted();
-        state.Format();
         SaveData data = SaveJson.Deserialize(SaveJson.Serialize(state.Capture()));
         GameState loaded = new(_balance);
         loaded.Restore(data);

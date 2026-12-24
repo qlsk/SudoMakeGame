@@ -66,10 +66,10 @@ public class BootProgramTests
         Assert.That(_server.Requests, Is.Empty);
 
         // 저장한 진행이 있으면 다음에 이어짐
-        _readyStore.SaveToDisk(new SaveData { FormatCount = 3 });
+        _readyStore.SaveToDisk(new SaveData { BuildCount = 3 });
         Boot();
         Submit("3");
-        Assert.That(_readyData.FormatCount, Is.EqualTo(3));
+        Assert.That(_readyData.BuildCount, Is.EqualTo(3));
         Assert.That(_readyNotice, Is.Empty);
     }
 
@@ -162,14 +162,14 @@ public class BootProgramTests
     {
         SignUp();
         Login(Password);
-        _readyStore.SaveAsync(new SaveData { FormatCount = 2 }).Wait();
+        _readyStore.SaveAsync(new SaveData { BuildCount = 2 }).Wait();
 
         // 다시 켜면 번호만 눌러 이어서 시작
         Boot();
         Assert.That(GetScreen(), Does.Contain($"1. 이어하기 ({Id})").And.Contain("2. 로그아웃"));
         Submit("1");
         Assert.That(_readyStore, Is.InstanceOf<CloudSaveStore>());
-        Assert.That(_readyData.FormatCount, Is.EqualTo(2));
+        Assert.That(_readyData.BuildCount, Is.EqualTo(2));
 
         Boot();
         Submit("2");
@@ -205,7 +205,7 @@ public class BootProgramTests
     {
         SignUp();
         Login(Password);
-        _readyStore.SaveToDisk(new SaveData { FormatCount = 9 });
+        _readyStore.SaveToDisk(new SaveData { BuildCount = 9 });
 
         // 다른 PC에서 로그인해 접속 번호가 바뀐 상황
         _server.Rows[FakeSupabase.GetUserId(Id)]["session_id"] = "other-pc";

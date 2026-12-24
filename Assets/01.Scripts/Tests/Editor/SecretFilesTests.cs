@@ -41,8 +41,8 @@ public class SecretFilesTests
     [Test]
     public void ListAll_ShowsHiddenFilesWithClues()
     {
-        // ls -a를 사면 점 파일이 보이고 앞 조각과 zip 비밀번호를 읽을 수 있음
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
+        // 누적 팬 400이면 점 파일이 보이고 앞 조각과 zip 비밀번호를 읽을 수 있음
+        _state.Add(ResourceType.Fans, 400d);
         _installer.Update();
         _session.Submit("ls");
         Assert.That(GetOutput(), Is.EqualTo("bin/  docs/"));
@@ -57,7 +57,7 @@ public class SecretFilesTests
     [Test]
     public void ListAll_RejectsOtherOptions()
     {
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
+        _state.Add(ResourceType.Fans, 400d);
         _installer.Update();
         _session.Submit("ls -la");
         Assert.That(GetOutput(), Is.EqualTo("ls: invalid option -- 'l'"));
@@ -84,21 +84,6 @@ public class SecretFilesTests
         string log = _fileSystem.GetBuildLog();
         Assert.That(log, Does.StartWith("BUILD_ID: PASS[6:10] = \"f94b\"\nmake minigame"));
         Assert.That(Regex.Matches(log, "BUILD_ID").Count, Is.EqualTo(1));
-    }
-
-    [Test]
-    public void Format_KeepsClues()
-    {
-        // 포맷해도 숨김 파일, 꺼낸 기획 메모, build.log는 남음
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
-        _state.Secret.MarkNoteExtracted();
-        _fileSystem.ExtractDesignNote(_state.Secret);
-        _fileSystem.AppendBuildLog(new[] { "make minigame" });
-        _state.Format();
-        _installer.Update();
-        Assert.That(_fileSystem.Resolve(_fileSystem.Root, ".bash_history"), Is.Not.Null);
-        Assert.That(_fileSystem.Resolve(_fileSystem.Root, "design_note.txt"), Is.Not.Null);
-        Assert.That(_fileSystem.GetBuildLog(), Does.Contain("BUILD_ID"));
     }
 
     // 셸 출력을 태그 없이 한 덩어리로 돌려준다

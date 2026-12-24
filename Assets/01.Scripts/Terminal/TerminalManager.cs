@@ -72,7 +72,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerPressed += FocusClickedPane;
         _inputHandler.PointerScrolled += ScrollPointedPane;
         _state.Agents.AssignmentChanged += UpdateAgentPane;
-        _state.Formatted += CloseOtherPanes;
         _state.LimitReached += NotifyLimitReached;
         _programInstaller.ProgramInstalled += NotifyProgramInstalled;
     }
@@ -98,7 +97,6 @@ public class TerminalManager : MonoBehaviour
         _inputHandler.PointerPressed -= FocusClickedPane;
         _inputHandler.PointerScrolled -= ScrollPointedPane;
         _state.Agents.AssignmentChanged -= UpdateAgentPane;
-        _state.Formatted -= CloseOtherPanes;
         _state.LimitReached -= NotifyLimitReached;
         _programInstaller.ProgramInstalled -= NotifyProgramInstalled;
     }
@@ -327,18 +325,6 @@ public class TerminalManager : MonoBehaviour
         TerminalPane nextFocus = RemovePane(_focusedPane);
         _focusedPane = null;
         Focus(FindFocusablePane(_panes.IndexOf(nextFocus)));
-    }
-
-    // 포맷하면 활성 pane만 남기고 모두 닫는다(AI pane은 Agent가 초기화될 때 먼저 닫힘)
-    private void CloseOtherPanes()
-    {
-        foreach (TerminalPane pane in _panes.ToArray())
-        {
-            if (pane != _focusedPane)
-            {
-                RemovePane(pane);
-            }
-        }
     }
 
     // pane을 닫고 그 자리를 채운 pane을 돌려준다

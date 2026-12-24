@@ -27,9 +27,6 @@ public class SaveDataTests
         _state.AddKnowledge(KnowledgeType.QualityAssurance);
         _state.AddUpgradeLevel(UpgradeType.Hdd);
         _state.AddUpgradeLevel(UpgradeType.Hdd);
-        _state.AddFormatUpgrade(FormatUpgradeType.ListAll);
-        _state.Format();
-        _state.AddUpgradeLevel(UpgradeType.Hdd);
         foreach (ResourceBalance resource in _balance.Resources)
         {
             _state.Add(resource.Type, 1d / 3d + (int)resource.Type);
@@ -49,14 +46,11 @@ public class SaveDataTests
         Assert.That(restored.HasReadReadme, Is.True);
         Assert.That(restored.HasKnowledge(KnowledgeType.Terminal), Is.True);
         Assert.That(restored.HasKnowledge(KnowledgeType.Refactoring), Is.False);
-        Assert.That(restored.GetUpgradeLevel(UpgradeType.Hdd), Is.EqualTo(1));
-        Assert.That(restored.HasFormatUpgrade(FormatUpgradeType.ListAll), Is.True);
-        Assert.That(restored.HasFormatUpgrade(FormatUpgradeType.Unzip), Is.False);
+        Assert.That(restored.GetUpgradeLevel(UpgradeType.Hdd), Is.EqualTo(2));
         Assert.That(restored.TotalCode, Is.EqualTo(_state.TotalCode));
         Assert.That(restored.PendingReputation, Is.EqualTo(-2.5d));
         Assert.That(restored.BuildCount, Is.EqualTo(2));
         Assert.That(restored.ReleaseCount, Is.EqualTo(1));
-        Assert.That(restored.FormatCount, Is.EqualTo(1));
     }
 
     [Test]
@@ -254,13 +248,33 @@ public class SaveDataTests
     }
 
     [Test]
+    public void OldSaveWithFormat_KeepsOtherProgress()
+    {
+        // 포맷이 있던 예전 저장은 권한 조각, 포맷 기록만 버리고 앞뒤의 재화와 나머지 진행을 이어받음
+        _state.Restore(SaveJson.Deserialize(
+            "{\"version\":1,\"amounts\":{\"Code\":12.0,\"PermissionFragment\":3.0,\"Fans\":400.0,\"Caffeine\":7.0},"
+            + "\"knowledge\":[\"Terminal\"],\"formatUpgrades\":[\"ListAll\"],"
+            + "\"buildCount\":2,\"formatCount\":1,\"totalReleases\":5}"));
+
+        Assert.That(_state.GetAmount(ResourceType.Code), Is.EqualTo(12d));
+        Assert.That(_state.GetAmount(ResourceType.Fans), Is.EqualTo(400d));
+        Assert.That(_state.GetAmount(ResourceType.Caffeine), Is.EqualTo(7d));
+        Assert.That(_state.HasKnowledge(KnowledgeType.Terminal), Is.True);
+        Assert.That(_state.BuildCount, Is.EqualTo(2));
+        Assert.That(_state.HasMilestone(MilestoneType.FileSystem), Is.True);
+
+        // 다른 모르는 재화는 지금처럼 깨진 데이터로 알림
+        Assert.Throws<SaveDataException>(
+            () => SaveJson.Deserialize("{\"version\":1,\"amounts\":{\"Unknown\":3.0}}"));
+    }
+
+    [Test]
     public void HasRunStats_SurvivesSaveAndOldSaveGuessesFromProgress()
     {
-        // 실행한 기록은 저장되고 포맷하면 지워짐
+        // 실행한 기록은 저장됨
+        Assert.That(SaveAndRestore().HasRunStats, Is.False);
         _state.MarkStatsRun();
         Assert.That(SaveAndRestore().HasRunStats, Is.True);
-        _state.Format();
-        Assert.That(SaveAndRestore().HasRunStats, Is.False);
 
         // 기록이 없던 예전 저장은 코드를 얻은 적이 있으면 실행한 것으로 봄
         GameState restored = new(_balance);

@@ -35,12 +35,12 @@ public class LocalSaveTests
     [Test]
     public void Save_ReplacesPreviousFile()
     {
-        _store.SaveAsync(new SaveData { FormatCount = 1 }).Wait();
-        _store.SaveAsync(new SaveData { FormatCount = 2 }).Wait();
+        _store.SaveAsync(new SaveData { BuildCount = 1 }).Wait();
+        _store.SaveAsync(new SaveData { BuildCount = 2 }).Wait();
 
         // 게임을 다시 켠 것처럼 새로 만든 저장소로 읽음
         ISaveStore reopened = new LocalSaveStore(new SaveFolder(_path));
-        Assert.That(reopened.LoadAsync().Result.FormatCount, Is.EqualTo(2));
+        Assert.That(reopened.LoadAsync().Result.BuildCount, Is.EqualTo(2));
         Assert.That(Directory.GetFiles(_path), Has.Length.EqualTo(1));
     }
 
@@ -48,31 +48,31 @@ public class LocalSaveTests
     public void Save_WaitsForBrieflyLockedFile()
     {
         // 백신처럼 다른 프로그램이 저장 파일을 잠깐 잡고 있는 상황
-        _store.SaveToDisk(new SaveData { FormatCount = 1 });
+        _store.SaveToDisk(new SaveData { BuildCount = 1 });
         FileStream locked = Lock();
         Task unlocking = Task.Run(() =>
         {
             Thread.Sleep(50);
             locked.Dispose();
         });
-        _store.SaveToDisk(new SaveData { FormatCount = 2 });
+        _store.SaveToDisk(new SaveData { BuildCount = 2 });
         unlocking.Wait();
-        Assert.That(_store.LoadAsync().Result.FormatCount, Is.EqualTo(2));
+        Assert.That(_store.LoadAsync().Result.BuildCount, Is.EqualTo(2));
     }
 
     [Test]
     public void Save_KeepsPreviousFileWhenLockedForLong()
     {
         // 계속 잠겨 있으면 멈추지 않고 오류를 내며, 이전 파일은 그대로 남음
-        _store.SaveToDisk(new SaveData { FormatCount = 1 });
+        _store.SaveToDisk(new SaveData { BuildCount = 1 });
         using (Lock())
         {
             Assert.That(
-                () => _store.SaveToDisk(new SaveData { FormatCount = 2 }),
+                () => _store.SaveToDisk(new SaveData { BuildCount = 2 }),
                 Throws.InstanceOf<IOException>().Or.InstanceOf<System.UnauthorizedAccessException>());
         }
 
-        Assert.That(_store.LoadAsync().Result.FormatCount, Is.EqualTo(1));
+        Assert.That(_store.LoadAsync().Result.BuildCount, Is.EqualTo(1));
     }
 
     [Test]

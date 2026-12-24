@@ -93,10 +93,6 @@ public class UpgradeShopTests
         _state.Add(ResourceType.Package, 30d);
         Assert.That(_shop.IsMaxLevel(mouse), Is.True);
         Assert.That(_shop.TryBuy(mouse), Is.False);
-
-        // 포맷하면 다시 사야 함
-        _state.Format();
-        Assert.That(_state.HasMouse, Is.False);
     }
 
     [Test]
