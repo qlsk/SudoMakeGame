@@ -24,9 +24,6 @@ public class HelpCommand : ICommand
         "",
         "[실행 제어]",
         "Ctrl + X          실행 중인 프로그램 중단",
-        "",
-        "[붙여넣기]",
-        "Ctrl + V          붙여넣기",
     };
 
     // 화면 분할 안내(화면을 나눌 수 있게 된 뒤에만 표시)
@@ -50,7 +47,6 @@ public class HelpCommand : ICommand
         "초록색    실행 파일 (bin/code)      ./bin/code 처럼 실행할 수 있습니다",
         "하늘색    바로가기",
         "빨간색    압축파일",
-        "보라색    이미지, 미디어",
         "",
         "※ 모든 파일이 눈에 보이는 것은 아닙니다.",
     };

@@ -33,9 +33,6 @@ public class HelpTests
             "\n[실행 제어]\n"
             + "Ctrl + X          실행 중인 프로그램 중단\n"
             + "\n"
-            + "[붙여넣기]\n"
-            + "Ctrl + V          붙여넣기\n"
-            + "\n"
             + "[파일 색]\n"));
         Assert.That(help, Does.EndWith("\n※ 모든 파일이 눈에 보이는 것은 아닙니다."));
     }
