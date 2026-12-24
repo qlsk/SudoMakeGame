@@ -45,8 +45,8 @@ public class CommandShell
         _getLoginId = getLoginId;
         _autoCompleter = new AutoCompleter(this);
 
-        // 기본 명령어 등록(README의 기본 명령어 순서)
-        Register(new HelpCommand(this));
+        // 기본 명령어 등록(help에 나오는 순서)
+        Register(new HelpCommand(this, state));
         Register(new LsCommand());
         Register(new CdCommand());
         Register(new CatCommand(state));
